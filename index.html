@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#19253a">
+<meta name="theme-color" content="#080b0f">
 <meta name="description" content="N5 SCOUTING NOTEBOOK。海外フットボールの若手・有望株を、紹介日の残るスカウティングノートとして検索・閲覧できるアーカイブ。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gooner1031.github.io/n5-archive1/">
@@ -121,6 +121,83 @@ main{display:flex;flex-direction:column}
 .hero-title{font-size:24px}.hero-copy{font-size:12px;margin-top:10px;line-height:1.7}.hero-copy br{display:none}.page-code{font-size:10px}
 .entry-card{padding:12px}.entry-card b{font-size:13px}.entry-card small{display:none}
 .filters-fold>summary{padding:12px 15px}}
+
+/* ===== BOLD REDESIGN: PITCH & DATA ===== */
+:root{--desk:#0a0d12;--desk2:#080b0f;--paper:#131921;--paper2:#18202a;--ink:#eef2f6;--ink2:#a9b4c2;--blue:#c6f432;--blue2:#a3d11c;--red:#ff6b57;--red2:#ff6b57;--yellow:#c6f432;--line:#263140;--line2:#263140;--white:#0e131a;--shadow:rgba(0,0,0,.4)}
+body{background:radial-gradient(60rem 30rem at 85% -5%,rgba(198,244,50,.09),transparent 60%),radial-gradient(50rem 30rem at 0% 0%,rgba(60,110,255,.10),transparent 60%),#080b0f}
+.site-header{background:rgba(8,11,15,.86)}
+.brand-n5{color:#c6f432}
+/* hero */
+.notebook{background:transparent;box-shadow:none;border-radius:0;overflow:visible;grid-template-columns:1.25fr .75fr;gap:28px}
+.notebook::before,.note-page.left::after{display:none}
+.note-page,.note-page.right{background:none;background-color:transparent;padding:30px 0 10px}
+.note-page.right{background:#131921;border:1px solid #263140;border-radius:16px;padding:22px 24px}
+.page-code{color:#c6f432;border-bottom:0;font-weight:700}
+.hero-title{color:#fff;font-size:clamp(30px,4.6vw,58px);line-height:1.12;letter-spacing:-.04em}
+.hero-title em{color:#c6f432;font-family:var(--mono);font-weight:700;letter-spacing:.04em;font-size:.26em;margin-top:14px}
+.hero-copy{color:#a9b4c2;border-left:3px solid #c6f432;font-family:var(--sans);font-weight:500}
+.desk-head h2{color:#fff;font-family:var(--sans);font-size:18px}.desk-head div small{color:#7f8c9d}
+.desk-head span{color:#080b0f;background:#c6f432;border:0;transform:none;border-radius:99px;padding:5px 9px}
+.desk-player{border-bottom-color:#263140;color:#eef2f6}.desk-player:hover{background:rgba(198,244,50,.06)}
+.desk-name b{font-family:var(--sans);font-weight:700;color:#fff}.desk-name small,.desk-pot small{color:#8b97a7}.desk-pot b{color:#c6f432}.desk-no{color:#ff6b57}
+/* search */
+.search-board{background:#131921;border:1px solid #263140;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.search-head{background:transparent;border-bottom:1px solid #263140}
+.search-title b{font-family:var(--sans);color:#fff}.search-title small{color:#c6f432}
+.search-box{background:#0b1016;border:1px solid #33425a;border-radius:12px;box-shadow:none;color:#fff}.search-box:focus-within{border-color:#c6f432;box-shadow:0 0 0 3px rgba(198,244,50,.18)}
+.search-box input{color:#fff}.search-box input::placeholder{color:#6f7c8e}.search-icon{color:#c6f432}.search-box kbd{background:#1b2430;color:#a9b4c2;border:1px solid #33425a;border-radius:6px}
+.quick-row,.filters-fold>summary{border-color:#263140}.quick-row>span{color:#7f8c9d}.filters-fold>summary{color:#c6f432}
+.quick-chip,.pot-chip{background:transparent;border:1px solid #33425a;color:#c3ccd8;border-radius:99px}.pot-chip{border-radius:8px}
+.quick-chip.is-active,.pot-chip.is-active{background:#c6f432;border-color:#c6f432;color:#0a0d12}
+.filter-grid select,.sort-control select,.toolbar select{background:#0b1016;color:#eef2f6;border:1px solid #33425a;border-radius:10px}
+.filter-grid label span,.sort-control span{color:#7f8c9d}
+.toolbar{background:#0f141b;border-top:1px solid #263140}
+.saved-toggle,.reset-btn,.share-btn{background:transparent;border:1px solid #33425a;color:#c3ccd8;border-radius:10px}.saved-toggle.is-active{background:#c6f432;color:#0a0d12;border-color:#c6f432}
+.view-toggle button,.view-switch button,.toolbar-right button:not(.reset-btn){color:#c3ccd8}
+.is-active{--x:1}
+/* shortcuts */
+.entry-card{background:#131921;border:1px solid #263140;border-radius:14px;color:#fff}.entry-card:hover{border-color:#c6f432;transform:translateY(-2px)}
+.entry-card small{color:#c6f432}.entry-card b{font-family:var(--sans);font-weight:700}
+/* cards */
+.players-grid{gap:14px}
+.player-card{background:#131921;color:#eef2f6;border:1px solid #263140;border-radius:16px;box-shadow:none;transition:.18s}.player-card:hover{border-color:#c6f432;transform:translateY(-2px)}
+.player-card::before,.player-card::after{display:none}
+.player-card-button{padding:22px 20px 22px 22px}
+.card-topline,.card-topline span{color:#8b97a7}.card-index{color:#ff6b57}
+.card-name-ja{color:#fff;font-family:var(--sans);font-weight:800;letter-spacing:-.02em}.card-name-en{color:#8b97a7}
+.card-meta span{color:#c3ccd8}.card-meta b{color:#6f7c8e}
+.card-note{color:#a9b4c2;font-family:var(--sans)}
+.potential-label strong{color:#c6f432;font-size:30px}.potential-label span,.potential-label small{color:#8b97a7}
+.potential-track{background:#263140;border-radius:99px;overflow:hidden}.potential-track span{background:#c6f432}
+.potential-stars{color:#c6f432}.market-value small{color:#6f7c8e}.market-value strong{color:#fff}
+.open-note{color:#c6f432}.save-btn{color:#8b97a7;background:transparent}.save-btn.is-saved{color:#c6f432}
+/* memory */
+.memory-sheet{background:#131921;border:1px solid #263140;border-radius:18px;box-shadow:none;transform:none;color:#eef2f6}
+.memory-sheet *{border-color:#263140}.memory-title h2{color:#fff;font-family:var(--sans)}.memory-title p,.memory-title small{color:#a9b4c2}
+.memory-sheet button,.memory-list>*{background:#0f141b;color:#eef2f6}
+.results-head h2{color:#fff;font-family:var(--sans)}.section-kicker{color:#c6f432}
+/* modal */
+.player-modal{background:#131921;color:#eef2f6;border:1px solid #263140;border-radius:18px}
+.modal-hero{background:#0f141b;background-image:none;border-bottom:1px solid #263140;color:#fff}.modal-hero::before{display:none}.modal-hero{padding-left:46px}
+.modal-title-row h2{font-family:var(--sans);color:#fff}.modal-potential{border-color:#c6f432;background:transparent;transform:none}.modal-potential strong{color:#c6f432}
+.modal-summary-grid,.modal-summary-grid>div,.modal-fact,.modal-facts{border-color:#263140}.modal-summary-grid strong,.modal-fact strong{color:#fff}
+.scout-note{background:rgba(198,244,50,.1);color:#eef2f6;transform:none;font-family:var(--sans);border-left:3px solid #c6f432}
+.modal-actions a,.modal-actions button{border-color:#33425a;color:#eef2f6}.modal-actions .primary{background:#c6f432;color:#0a0d12;border-color:#c6f432}
+.modal-close{background:#1b2430;color:#fff;border-color:#33425a}
+:focus-visible{outline-color:#c6f432}
+
+.potential-box{border:0;background:transparent;transform:none;padding:0;width:116px}
+.card-note{background:rgba(255,255,255,.04);border-left:3px solid #c6f432;transform:none;font-family:var(--sans);color:#c3ccd8;border-radius:0 8px 8px 0}
+.entry-card,.entry-card:nth-child(n){background:#131921;border:1px solid #263140;border-radius:14px}.entry-card small{color:#c6f432}
+.save-btn{right:12px;top:12px;border:1px solid #33425a}.player-card-button{padding-right:56px}
+.players-grid.list-view .player-card-button{padding-right:56px}
+.view-toggle{border:1px solid #33425a;border-radius:10px;overflow:hidden}.view-toggle button{background:transparent;color:#a9b4c2;border-right:1px solid #33425a}.view-toggle button.is-active{background:#c6f432;color:#0a0d12}
+.memory-sheet::before,.memory-sheet::after{display:none}
+.memory-sheet{padding:28px 30px}.memory-list>*{border:1px solid #263140;border-radius:12px}
+.results{padding:48px 0 70px}.memory-zone{padding:40px 0 18px}
+.results-head h2{font-size:clamp(26px,4vw,40px);letter-spacing:-.03em}
+@media(max-width:620px){.player-card-button{padding:18px 48px 18px 18px;grid-template-columns:1fr 96px;gap:14px}.potential-box{width:96px}.note-page.right{display:none}}
+@media(max-width:620px){.player-card-button{grid-template-columns:1fr;padding:18px 52px 18px 18px;gap:12px}.card-side{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid #263140;padding-top:12px}.potential-box{width:auto;flex:1 1 120px}.market-value{text-align:right}.card-name-ja{font-size:22px}.card-topline{flex-wrap:wrap;gap:6px 10px}.hero-title{font-size:26px}}
 </style>
 </head>
 <body>
