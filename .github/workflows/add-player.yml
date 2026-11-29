@@ -44,4 +44,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           ISSUE: ${{ github.event.issue.number }}
           REASON: ${{ steps.build.outputs.reason }}
-        run: gh issue comment "$ISSUE" --body "追加できませんでした: ${REASON:-不明なエラー}"
+        run: |
+          gh issue comment "$ISSUE" --body "追加できませんでした: ${REASON:-不明なエラー}"
