@@ -1,0 +1,47 @@
+name: Add player from X post
+
+on:
+  issues:
+    types: [opened, labeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  add:
+    if: contains(github.event.issue.labels.*.name, 'add-player')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build player entry
+        id: build
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python3 scripts/add_player.py
+      - name: Open PR
+        if: steps.build.outputs.added == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+          NAME: ${{ steps.build.outputs.name }}
+        run: |
+          BR="add-player/issue-${ISSUE}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BR"
+          git add players.js
+          git commit -m "Add player: ${NAME}"
+          git push -u origin "$BR"
+          gh pr create --title "Add player: ${NAME}" --base main --head "$BR" \
+            --body "Closes #${ISSUE}. Auto-generated from the X post. Please check the values (potential / market value / club) before merging." \
+            || gh issue comment "$ISSUE" --body "ブランチ ${BR} にコミットしました。Actionsの設定でPR作成が許可されていないため、手動でPRを作成してください。"
+      - name: Report failure
+        if: steps.build.outputs.added != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+          REASON: ${{ steps.build.outputs.reason }}
+        run: gh issue comment "$ISSUE" --body "追加できませんでした: ${REASON:-不明なエラー}"
