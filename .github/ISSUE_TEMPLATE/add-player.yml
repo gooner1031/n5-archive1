@@ -1,0 +1,18 @@
+name: 選手を追加（X投稿URL）
+description: X投稿のURLを貼るだけで、選手をノートに追加するPRを自動作成します
+title: "選手追加: "
+labels: ["add-player"]
+body:
+  - type: input
+    id: url
+    attributes:
+      label: X投稿のURL
+      description: "例: https://x.com/N5Scouting/status/1234567890123456789"
+      placeholder: https://x.com/...
+    validations:
+      required: true
+  - type: textarea
+    id: memo
+    attributes:
+      label: 補足（任意）
+      description: 自動で読み取れない情報（ポテンシャルなど）があれば書いてください。
