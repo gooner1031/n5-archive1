@@ -1,0 +1,23 @@
+{
+  "name": "N5｜Football Scouting",
+  "short_name": "N5",
+  "description": "数字から現在地を見つけ、戦術から意味を読む。若手フットボーラーのデータベース。",
+  "lang": "ja",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080b0f",
+  "theme_color": "#080b0f",
+  "categories": ["sports", "news"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "選手を探す", "url": "./?focus=search", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "保存した選手", "url": "./?saved=1", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

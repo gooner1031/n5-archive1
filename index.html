@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#080b0f">
 <meta name="description" content="数字から現在地を見つけ、戦術から意味を読む。国籍・ポジション・生年・リーグ・ポテンシャルで若手フットボーラーを検索できるN5のデータベース。">
 <meta property="og:type" content="website">
@@ -16,7 +16,12 @@
 <meta property="og:site_name" content="N5｜Football Scouting 若手選手データベース">
 <link rel="canonical" href="https://gooner1031.github.io/n5-archive1/">
 <link rel="icon" type="image/png" href="favicon.png">
-<link rel="apple-touch-icon" href="favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="N5">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@N5Scouting">
 <meta name="twitter:title" content="N5｜Football Scouting 若手選手データベース">
@@ -228,6 +233,14 @@ main{display:flex}.angles-zone{order:4;padding:18px 0 6px}.results{order:5}.memo
 .header-search{white-space:nowrap}@media(max-width:620px){.brand-copy{display:none}.header-inner{gap:8px}.hero-title{font-size:24px;letter-spacing:-.02em}.hero-title br{display:none}.hero-title em{font-size:11px;letter-spacing:.1em}}
 @media(max-width:900px){.notebook{grid-template-columns:1fr;gap:0}}@media(max-width:620px){.brand-rule{display:none}.hero-title{font-size:26px}}
 @media(max-width:620px){.hero-title br{display:inline}.hero-title{font-size:25px}}
+
+/* ===== APP / PWA ===== */
+.site-header{padding-top:env(safe-area-inset-top)}
+body{padding-bottom:env(safe-area-inset-bottom)}
+.install-bar{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:120;display:flex;align-items:center;gap:10px;background:#131921;border:1px solid #c6f432;border-radius:14px;padding:12px 14px;color:#eef2f6;font:600 13px/1.4 var(--sans);box-shadow:0 14px 40px rgba(0,0,0,.5)}.install-bar[hidden]{display:none}.install-bar span{flex:1}.install-bar button{border:0;border-radius:99px;padding:9px 16px;background:#c6f432;color:#0a0d12;font:700 13px/1 var(--sans)}.install-bar #installClose{background:transparent;color:#a9b4c2;padding:6px 8px;font-size:18px}
+.install-help{padding:0 0 30px}.install-card{background:#131921;border:1px solid #263140;border-radius:16px;padding:6px 18px;color:#eef2f6}.install-card summary{cursor:pointer;padding:14px 0;font:700 14px/1.4 var(--sans)}.install-steps{display:grid;grid-template-columns:1fr 1fr;gap:6px 24px;padding:0 0 16px}.install-steps h3{margin:6px 0;color:#c6f432;font:700 13px/1.4 var(--sans)}.install-steps ol{margin:0;padding-left:20px;color:#c3ccd8;font-size:13px;line-height:1.9}.install-note{grid-column:1/-1;margin:4px 0 0;color:#8b97a7;font-size:12px}
+@media(max-width:620px){.install-steps{grid-template-columns:1fr}}
+@media(display-mode:standalone){.install-help{display:none}}
 </style>
 </head>
 <body>
@@ -293,9 +306,11 @@ main{display:flex}.angles-zone{order:4;padding:18px 0 6px}.results{order:5}.memo
   <section class="follow-zone"><div class="shell"><div class="follow-card"><img src="n5-icon.png" alt="" width="64" height="54"><div><h2>次の主役を、毎日。</h2><p>新しく追加した選手や、データで見る若手の動きを @N5Scouting で発信しています。</p></div><a class="follow-btn" href="https://x.com/intent/follow?screen_name=N5Scouting" target="_blank" rel="noopener noreferrer">𝕏 でフォローする</a></div></div></section>
 </main>
 
+<section class="install-help"><div class="shell"><details class="install-card"><summary>📱 アプリとしてホーム画面に追加する</summary><div class="install-steps"><div><h3>iPhone（Safari）</h3><ol><li>Safariでこのページを開く</li><li>下の共有ボタン（□に↑）をタップ</li><li>「ホーム画面に追加」を選ぶ</li><li>右上の「追加」をタップ</li></ol></div><div><h3>Android（Chrome）</h3><ol><li>Chromeでこのページを開く</li><li>右上の︙メニューをタップ</li><li>「アプリをインストール」または「ホーム画面に追加」を選ぶ</li><li>「インストール」をタップ</li></ol></div><p class="install-note">追加すると、アイコンから全画面で開けて、電波が弱い場所でも前回見た内容を表示できます。</p></div></details></div></section>
 <footer class="site-footer"><div class="shell footer-inner"><div><strong>N5｜Football Scouting</strong><span>数字から現在地を見つけ、戦術から意味を読む。若手フットボーラーのデータベース。</span></div><p>X / @N5Scouting</p></div></footer>
 
 <div id="modalBackdrop" class="modal-backdrop" hidden><section class="player-modal" role="dialog" aria-modal="true" aria-labelledby="modalPlayerName"><button id="modalClose" class="modal-close" type="button" aria-label="Close profile">×</button><div id="modalContent"></div></section></div>
+<div id="installBar" class="install-bar" hidden><span id="installText">N5をアプリとして追加</span><button id="installBtn" type="button">追加</button><button id="installClose" type="button" aria-label="閉じる">×</button></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="players.js"></script>
 <script src="clubs.js"></script>
@@ -374,4 +389,19 @@ function init(){hydrateFilters();renderDesk();renderMemory();const open=loadUrlS
 })();
 </script>
 <script>if(matchMedia("(max-width:620px)").matches){var f=document.querySelector(".filters-fold");if(f)f.removeAttribute("open")}</script>
+<script>
+(()=>{const bar=document.getElementById('installBar'),btn=document.getElementById('installBtn'),txt=document.getElementById('installText');let dp=null;
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+let dismissed=false;try{dismissed=localStorage.getItem('n5-install-dismissed')==='1'}catch{}
+const show=()=>{if(!standalone&&!dismissed)bar.hidden=false};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;show()});
+addEventListener('appinstalled',()=>{bar.hidden=true});
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!/crios|fxios/i.test(navigator.userAgent);
+if(ios&&!standalone){txt.textContent='共有ボタン →「ホーム画面に追加」でアプリになります';btn.hidden=true;setTimeout(show,2500)}
+btn.addEventListener('click',async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;bar.hidden=true});
+document.getElementById('installClose').addEventListener('click',()=>{bar.hidden=true;try{localStorage.setItem('n5-install-dismissed','1')}catch{}});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+const q=new URLSearchParams(location.search);if(q.get('focus')==='search'){addEventListener('load',()=>setTimeout(()=>{const i=document.getElementById('searchInput');i&&i.focus()},600))}
+})();
+</script>
 </body></html>
