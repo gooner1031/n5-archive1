@@ -83,7 +83,7 @@ def js_value(v):
 
 
 ORDER = ["nameJa", "nameEn", "flag", "nationality", "birthYear", "birthDate", "height", "foot", "position",
-         "club", "clubFlag", "league", "marketValue", "marketValueNum", "potential", "comment", "xUrl", "postedAt"]
+         "club", "clubFlag", "league", "marketValue", "marketValueNum", "valueAtPostNum", "potential", "comment", "xUrl", "postedAt"]
 
 
 def main():
@@ -115,6 +115,8 @@ def main():
         fail(f"{p['nameEn']} は登録済みです")
     p["xUrl"] = xurl
     p["postedAt"] = posted_at(tid)
+    if p.get("marketValueNum") is not None:
+        p["valueAtPostNum"] = p["marketValueNum"]  # value on the day N5 introduced the player
     lines = [f"    {k}: {js_value(p[k])}" for k in ORDER if p.get(k) is not None]
     entry = "  {\n" + ",\n".join(lines) + "\n  }"
     idx = src.rindex("];")
