@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#080b0f">
+<meta name="theme-color" content="#f4f1ea">
 <meta name="description" content="数字から現在地を見つけ、戦術から意味を読む。国籍・ポジション・生年・リーグ・ポテンシャルで若手フットボーラーを検索できるN5のデータベース。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gooner1031.github.io/n5-archive1/">
@@ -21,7 +21,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="N5">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@N5Scouting">
 <meta name="twitter:title" content="N5｜Football Scouting 若手選手データベース">
@@ -30,286 +30,383 @@
 <title>N5｜Football Scouting 若手選手データベース</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
+/* ============ N5 design system: "scout notebook" ============
+   Colour: warm paper, ink-black text, lime used like a highlighter pen (actions, current tab, marks).
+   Rising values use a dark green that reads on paper. Club colours appear only as thin marks.
+   Type: Noto Sans JP for reading, Barlow Condensed for names and numbers. */
 :root{
-  --bg:#080b0f; --bg2:#0d1117; --card:#12171e; --card2:#171d26; --line:#232c38; --line2:#2e3947;
-  --text:#eef2f6; --sub:#a3aebb; --mute:#6f7b8a; --lime:#c6f432; --lime-ink:#0a0d12; --red:#ff5a5f;
+  --bg:#f4f1ea; --surface:#fffdf8; --surface-2:#ece8dd; --surface-3:#dcd7ca;
+  --line:rgba(21,23,26,.09); --line-2:rgba(21,23,26,.2); --ink:#15171a;
+  --text:#15171a; --text-2:#545b63; --text-3:#8b9096;
+  --lime:#c6f432; --lime-ink:#15171a; --lime-soft:rgba(198,244,50,.32); --up:#3d7a0c; --red:#d43d3d;
   --sans:"Noto Sans JP",system-ui,-apple-system,"Hiragino Sans",sans-serif;
-  --mono:"IBM Plex Mono",ui-monospace,monospace; --cond:"Barlow Condensed","Noto Sans JP",sans-serif;
-  --tabbar:64px; --safe-b:env(safe-area-inset-bottom,0px);
-  color-scheme:dark;
+  --num:"Barlow Condensed","Noto Sans JP",sans-serif;
+  --r-lg:18px; --r-md:14px; --r-sm:10px; --edge:0 0 0 1px var(--line),0 1px 2px rgba(21,23,26,.04);
+  --tabbar:62px; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+  color-scheme:light;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--text);font:400 14px/1.6 var(--sans);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.6 var(--sans);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 a{color:inherit}
 [hidden]{display:none!important}
-.app{max-width:560px;margin:0 auto;min-height:100vh;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(var(--tabbar) + var(--safe-b) + 28px)}
-.kicker{margin:0 0 10px;font:700 11px/1.2 var(--mono);letter-spacing:.16em;color:var(--lime);text-transform:uppercase}
-.kicker span{color:var(--lime)}
-.label{margin:18px 0 8px;font:600 11px/1.2 var(--sans);color:var(--mute);letter-spacing:.04em}
-.view{animation:fade .18s ease}
-@keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.hl{background:linear-gradient(transparent 58%,var(--lime) 58%,var(--lime) 92%,transparent 92%);padding:0 .08em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.app{max-width:560px;margin:0 auto;min-height:100vh;padding:calc(var(--safe-t) + 12px) 18px calc(var(--tabbar) + var(--safe-b) + 32px)}
+.view{animation:fade .2s ease}
+@keyframes fade{from{opacity:.3;transform:translateY(6px)}to{opacity:1;transform:none}}
 
-/* header */
-.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
-.brand{display:flex;align-items:center;gap:8px;text-decoration:none}
-.brand img{width:40px;height:34px;object-fit:contain}
-.brand b{display:block;font:700 9px/1.25 var(--mono);letter-spacing:.14em;color:var(--sub)}
-.icon-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line2);background:var(--card);display:inline-grid;place-items:center;text-decoration:none;position:relative;flex:none}
-.icon-btn svg{width:18px;height:18px}
-.icon-btn .badge{position:absolute;top:-3px;right:-3px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--lime);color:var(--lime-ink);font:700 10px/17px var(--mono);text-align:center}
-.icon-btn.is-on{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
-.top-actions{display:flex;gap:8px}
+/* ---------- headers ---------- */
+.top{display:flex;align-items:center;justify-content:space-between;height:48px;margin-bottom:10px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand img{width:36px;height:36px;border-radius:10px}
+.brand span{font:700 10px/1.25 var(--sans);letter-spacing:.16em;color:var(--text-2);text-transform:uppercase}
+.top-actions{display:flex;gap:6px}
+.icon-btn{width:40px;height:40px;border-radius:50%;border:0;background:var(--surface);box-shadow:var(--edge);display:inline-grid;place-items:center;text-decoration:none;position:relative;flex:none;color:var(--text)}
+.icon-btn:active{background:var(--surface-2)}
+.icon-btn svg{width:19px;height:19px}
+.icon-btn.is-saved{background:var(--lime);color:var(--lime-ink)}
+.icon-btn.is-saved svg path{fill:currentColor}
+.badge{position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--lime);color:var(--lime-ink);font:700 11px/18px var(--num);text-align:center}
+.page-head{margin:6px 0 18px}
+.page-head small{display:block;font:700 11px/1 var(--sans);letter-spacing:.18em;color:var(--text-3);text-transform:uppercase}
+.page-head h1{margin:6px 0 0;font:800 28px/1.2 var(--sans);letter-spacing:.01em}
+.page-head p{margin:6px 0 0;color:var(--text-2);font-size:13px}
+.sec{margin-top:32px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.sec-head h2{margin:0;font:800 18px/1.3 var(--sans)}
+.sec-head h2 small{margin-left:8px;font:700 11px/1 var(--sans);letter-spacing:.14em;color:var(--text-3);text-transform:uppercase}
+.link-btn{border:0;background:none;padding:2px 1px;color:var(--text);box-shadow:inset 0 -7px 0 var(--lime);font:700 13px/1 var(--sans);white-space:nowrap;text-decoration:none}
 
-/* pick card */
-.pick{position:relative;border-radius:18px;padding:16px 16px 16px;background:linear-gradient(150deg,color-mix(in srgb,var(--club) 30%,transparent) 0%,transparent 60%),var(--card);border:1px solid var(--line);border-top:4px solid var(--club);overflow:hidden;cursor:pointer}
-.pick-top{display:flex;align-items:center;gap:6px}
-.chip-s{display:inline-block;padding:3px 9px;border-radius:99px;border:1px solid var(--line2);font:700 11px/1.3 var(--mono);color:var(--text);background:rgba(0,0,0,.25)}
-.pick-nat{margin-left:auto;font-size:13px;font-weight:700}
-.pick-body{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:14px}
-.pick-first{font:700 19px/1 var(--cond);letter-spacing:.02em;text-transform:uppercase}
-.pick-last{font:800 54px/.95 var(--cond);letter-spacing:.005em;text-transform:uppercase;word-break:break-word}
-.pick-ja{margin:6px 0 0;color:var(--sub);font-size:13px}
-.pot{text-align:right;flex:none}
-.pot b{font:800 64px/.9 var(--cond);color:var(--lime)}
-.pot b small{font-size:22px;color:var(--sub);margin-left:2px}
-.pot span{display:block;font:600 10px/1.2 var(--mono);letter-spacing:.14em;color:var(--sub);margin-top:4px}
-.pick-note{margin:12px 0 14px;font-size:14px;line-height:1.6}
-.pick-actions{display:flex;gap:8px;align-items:center}
-.btn-lime{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:46px;border-radius:99px;border:0;background:var(--lime);color:var(--lime-ink);font:800 15px/1 var(--sans);text-decoration:none}
-.btn-lime[aria-disabled="true"]{opacity:.5;pointer-events:none}
-.btn-line{display:flex;align-items:center;justify-content:center;gap:6px;height:46px;padding:0 18px;border-radius:99px;border:1px solid var(--line2);background:var(--card2);font:700 14px/1 var(--sans);text-decoration:none}
-.heart-btn{width:46px;height:46px;border-radius:50%;border:1px solid var(--line2);background:rgba(0,0,0,.3);display:grid;place-items:center;flex:none}
-.heart-btn svg{width:19px;height:19px}
-.heart-btn.is-saved{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 20px;border-radius:99px;border:0;font:700 15px/1 var(--sans);text-decoration:none;white-space:nowrap}
+.btn svg{width:17px;height:17px}
+.btn-primary{background:var(--lime);color:var(--lime-ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.btn-primary:active{filter:brightness(.92)}
+.btn-primary[aria-disabled="true"]{opacity:.45;pointer-events:none}
+.btn-secondary{background:var(--surface);color:var(--text);box-shadow:inset 0 0 0 1px var(--line-2)}
+.btn-secondary:active{background:var(--surface-3)}
+.btn-block{display:flex;width:100%}
+.btn-sm{height:38px;padding:0 14px;font-size:13px}
+.round{width:48px;height:48px;padding:0;border-radius:50%;flex:none}
+.heart-btn{width:48px;height:48px;border-radius:50%;border:0;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line-2);display:grid;place-items:center;flex:none;color:var(--text)}
+.heart-btn svg{width:20px;height:20px}
+.heart-btn.is-saved{background:var(--lime);color:var(--lime-ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
 .heart-btn.is-saved svg path{fill:currentColor}
 
-/* track record */
-.track{margin-top:4px;border-radius:16px;padding:14px 16px;background:linear-gradient(120deg,rgba(198,244,50,.08),transparent 60%),var(--card);border:1px solid var(--line);border-top:3px solid var(--lime);cursor:pointer;display:block;width:100%;text-align:left}
-.track small{display:block;color:var(--sub);font-size:11px}
-.track-row{display:flex;justify-content:space-between;align-items:flex-end;margin-top:6px}
-.track-n{font:800 46px/1 var(--cond)}
-.track-n small{display:inline;font:600 16px/1 var(--sans);color:var(--sub);margin-left:4px}
-.track-avg{text-align:right}
-.track-avg b{display:block;font:800 32px/1 var(--cond);color:var(--lime)}
-.track-note{margin-top:8px;color:var(--mute);font-size:11px}
+/* ---------- small pieces ---------- */
+.tag{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;border-radius:7px;background:var(--surface-2);font:700 12px/1 var(--sans);color:var(--text);white-space:nowrap}
+.pips{display:inline-flex;gap:3px;vertical-align:middle}
+.pips i{width:7px;height:12px;border-radius:2px;background:var(--surface-3)}
+.pips i.on{background:var(--ink)}
+.up{color:var(--up)} .down{color:var(--red)} .flat{color:var(--text-3)}
+.empty{padding:44px 16px;text-align:center;color:var(--text-2);font-size:14px}
+.empty b{display:block;font:800 18px/1.4 var(--sans);color:var(--text);margin-bottom:6px}
+.empty .btn{margin-top:16px}
+.fine{margin:14px 0 0;color:var(--text-3);font-size:12px;line-height:1.6}
 
-/* rows (new list / table) */
-.rows{border-top:1px solid var(--line)}
-.row{display:flex;align-items:center;gap:12px;width:100%;padding:12px 2px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
-.row:active{background:var(--card)}
-.bar{width:4px;align-self:stretch;min-height:36px;border-radius:2px;background:var(--club);flex:none}
+/* ---------- home: pick ---------- */
+.pick{position:relative;border-radius:var(--r-lg);padding:20px 18px 18px;background:radial-gradient(110% 80% at 100% 0%,color-mix(in srgb,var(--club) 16%,transparent) 0%,transparent 60%),var(--surface);box-shadow:var(--edge);overflow:hidden;cursor:pointer}
+.pick::before,.phero::before{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:var(--club);box-shadow:0 1px 0 rgba(21,23,26,.12)}
+.pick-tags{display:flex;flex-wrap:wrap;gap:6px}
+.pick-first{margin-top:16px;font:700 20px/1 var(--num);letter-spacing:.04em;text-transform:uppercase;color:var(--text-2)}
+.pick-last{font:800 58px/1 var(--num);text-transform:uppercase;word-break:break-word;margin-top:2px}
+.pick-ja{margin:8px 0 0;color:var(--text-2);font-size:13px}
+.pick-note{margin:16px 0 0;font-size:15px;line-height:1.7}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.stats3>div+div{padding-left:14px;border-left:1px solid var(--line)}
+.stats3 small{display:block;font:500 11px/1.2 var(--sans);color:var(--text-3)}
+.stats3 b{display:block;margin-top:6px;font:700 26px/1 var(--num);font-variant-numeric:tabular-nums}
+.stats3 b small{display:inline;font-size:14px;color:var(--text-3);margin-left:2px}
+.stats3 .pips{margin-top:8px}
+.pick-actions{display:flex;gap:8px;margin-top:18px}
+.pick-actions .btn-primary{flex:1}
+
+/* ---------- home: track record ---------- */
+.track{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;padding:0;border:0;background:none;text-align:left}
+.track>span{display:block;padding:14px 14px 12px;border-radius:var(--r-md);background:var(--surface);box-shadow:var(--edge)}
+.track small{display:block;font:500 11px/1.3 var(--sans);color:var(--text-2)}
+.track b{display:block;margin-top:6px;font:800 34px/1 var(--num)}
+.track b small{display:inline;font:600 13px/1 var(--sans);color:var(--text-3);margin-left:3px}
+.track-note{margin:8px 2px 0;color:var(--text-3);font-size:12px}
+
+/* ---------- quick entries ---------- */
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.quick button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border:0;border-radius:var(--r-md);background:var(--surface);box-shadow:var(--edge);text-align:left}
+.quick button:active{background:var(--surface-2)}
+.quick b{font:700 15px/1.3 var(--sans)}
+.quick span{font-size:12px;color:var(--text-3)}
+
+/* ---------- list rows ---------- */
+.rows{border-radius:var(--r-md);background:var(--surface);box-shadow:var(--edge);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border:0;background:none;text-align:left}
+.row+.row{border-top:1px solid var(--line)}
+.row:active{background:var(--surface-2)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--club);flex:none;box-shadow:0 0 0 1px rgba(21,23,26,.25)}
 .row-main{flex:1;min-width:0}
-.row-name{display:block;font:700 15px/1.35 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row-sub{display:block;font:500 11px/1.5 var(--mono);color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row-val{text-align:right;flex:none;font:700 15px/1.2 var(--mono)}
-.row-val.lime{color:var(--lime);font-size:17px}
-.row-val small{display:block;font-size:12px;margin-top:2px}
-.up{color:var(--lime)} .down{color:var(--red)} .flat{color:var(--sub)}
-.more-link{display:block;margin:12px auto 0;padding:10px 18px;border-radius:99px;border:1px solid var(--line2);background:none;font:700 13px/1 var(--sans);color:var(--sub)}
-.table-head{display:flex;gap:12px;padding:0 2px 6px;font:600 11px/1 var(--sans);color:var(--mute)}
-.table-head span:first-child{flex:1;padding-left:16px}
+.row-name{display:block;font:700 15px/1.4 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-sub{display:block;font:500 12px/1.5 var(--sans);color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-val{text-align:right;flex:none;font:700 19px/1.1 var(--num);font-variant-numeric:tabular-nums}
+.row-val small{display:block;font:700 14px/1.2 var(--num);margin-top:2px}
+.row-chev{color:var(--text-3);flex:none;font-size:18px;line-height:1}
 
-/* support card */
-.support{margin-top:22px;display:flex;gap:12px;align-items:center;padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
-.support p{margin:0;flex:1;font-size:12px;color:var(--sub);line-height:1.5}
-.support p b{display:block;color:var(--text);font-size:14px;margin-bottom:2px}
-.support .btn-lime{flex:none;padding:0 16px;height:40px;font-size:13px}
+/* ---------- support ---------- */
+.support{margin-top:32px;display:flex;gap:14px;align-items:center;padding:16px;border-radius:var(--r-md);background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.support p{margin:0;flex:1;font-size:12px;color:var(--text-2);line-height:1.55}
+.support p b{display:block;color:var(--text);font-size:15px;margin-bottom:2px}
 
-/* find */
-.search{display:flex;align-items:center;gap:8px;height:48px;padding:0 14px;border-radius:12px;background:var(--card);border:1px solid var(--line2)}
-.search:focus-within{border-color:var(--lime)}
-.search svg{width:17px;height:17px;color:var(--sub);flex:none}
+/* ---------- find ---------- */
+.find-head{position:sticky;top:0;z-index:20;margin:0 -18px;padding:calc(var(--safe-t) + 8px) 18px 10px;background:linear-gradient(var(--bg) 84%,rgba(244,241,234,0))}
+.search{display:flex;align-items:center;gap:8px;height:48px;padding:0 14px;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--line-2)}
+.search:focus-within{border-color:var(--ink);box-shadow:0 0 0 3px var(--lime-soft)}
+.search svg{width:18px;height:18px;color:var(--text-2);flex:none}
 .search input{flex:1;min-width:0;border:0;background:none;outline:0;font-size:16px}
-.search input::placeholder{color:var(--mute)}
-.search .clear{border:0;background:none;color:var(--sub);font-size:18px;padding:4px}
-.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}
+.search input::placeholder{color:var(--text-3)}
+.search input::-webkit-search-cancel-button{display:none}
+.search .clear{border:0;background:var(--surface-3);color:var(--text-2);width:24px;height:24px;border-radius:50%;font-size:14px;line-height:1;padding:0}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px -18px 0;padding:0 18px}
 .chips::-webkit-scrollbar{display:none}
-.chips.wrap{flex-wrap:wrap;overflow:visible;margin:0;padding:0}
-.chip{flex:none;display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line2);background:var(--card);font:700 13px/1 var(--sans);white-space:nowrap}
-.chip.is-on{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
-.chip-sel{position:relative;flex:none}
-.chip-sel select{appearance:none;-webkit-appearance:none;height:36px;padding:0 28px 0 14px;border-radius:99px;border:1px solid var(--line2);background:var(--card);font:700 13px/1 var(--sans);max-width:136px;text-overflow:ellipsis}
-.chip-sel::after{content:"▾";position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:11px;pointer-events:none}
-.chip-sel.is-on select{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
-.chip-sel.is-on::after{color:var(--lime-ink)}
-.chip-sel option{color:#111;background:#fff}
-.seg{display:grid;grid-template-columns:1fr 1fr;margin-top:18px;border-radius:12px;border:1px solid var(--line2);background:var(--card);overflow:hidden}
-.seg button{height:42px;border:0;background:none;font:700 13px/1 var(--sans);color:var(--sub);border-bottom:3px solid transparent}
-.seg button.is-on{background:var(--card2);color:var(--text);border-bottom-color:var(--lime)}
-.result-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 10px}
-.result-bar p{margin:0;font:600 12px/1.3 var(--mono);color:var(--sub)}
-.result-bar .mini{display:flex;gap:6px}
-.mini button{height:30px;padding:0 10px;border-radius:99px;border:1px solid var(--line2);background:none;font:700 11px/1 var(--sans);color:var(--sub)}
-.reset{border:0;background:none;color:var(--lime);font:700 12px/1 var(--sans);padding:6px 0}
-.empty{padding:40px 10px;text-align:center;color:var(--sub)}
-.empty b{display:block;font:800 28px/1 var(--cond);color:var(--text);margin-bottom:8px;letter-spacing:.04em}
-.mock-note{margin-top:14px;color:var(--mute);font-size:11px}
+.chip{flex:none;display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 13px;border-radius:99px;border:1px solid var(--line-2);background:var(--surface);font:700 13px/1 var(--sans);white-space:nowrap;color:var(--text)}
+.chip.is-on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip .cnt{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--lime);color:var(--lime-ink);font:700 11px/18px var(--num)}
+.chip-div{flex:none;width:1px;background:var(--line-2);margin:6px 2px}
+.more-filters{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sel{position:relative}
+.sel select{appearance:none;-webkit-appearance:none;width:100%;height:42px;padding:0 30px 0 12px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--surface);font:700 13px/1 var(--sans);text-overflow:ellipsis}
+.sel::after{content:"";position:absolute;right:13px;top:50%;width:7px;height:7px;border-right:2px solid var(--text-2);border-bottom:2px solid var(--text-2);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.sel.is-on select{border-color:var(--ink);background:var(--lime-soft);color:var(--text)}
+.sel option{color:#111;background:#fff}
+.result-bar{display:flex;align-items:center;gap:8px;margin:14px 0 12px}
+.result-bar .count{flex:1;margin:0;font:600 13px/1.3 var(--sans);color:var(--text-2)}
+.result-bar .count b{font:700 20px/1 var(--num);color:var(--text);margin-right:2px}
+.sort-sel{position:relative;display:flex;align-items:center;height:36px;border-radius:99px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line-2)}
+.sort-sel select{appearance:none;-webkit-appearance:none;height:36px;padding:0 6px 0 14px;border:0;background:none;font:700 13px/1 var(--sans);outline:0}
+.sort-sel button{height:36px;min-width:34px;padding:0 12px 0 4px;border:0;background:none;color:var(--text);font:800 16px/1 var(--sans)}
+.sort-sel option{color:#111;background:#fff}
+.vtoggle{display:flex;height:36px;padding:3px;border-radius:99px;background:var(--surface-2)}
+.vtoggle button{width:34px;border:0;border-radius:99px;background:none;color:var(--text-3);display:grid;place-items:center}
+.vtoggle button svg{width:17px;height:17px}
+.vtoggle button.is-on{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(21,23,26,.15)}
+.reset{border:0;background:none;color:var(--text);text-decoration:underline;text-decoration-color:var(--lime);text-decoration-thickness:3px;font:700 13px/1 var(--sans);padding:6px 0}
+.share-row{display:flex;gap:8px;margin-top:16px}
+.share-row .btn{flex:1}
 
-/* cards (find card view) */
+/* ---------- player cards ---------- */
 .cards{display:grid;gap:10px}
-.pcard{position:relative;border-radius:14px;background:linear-gradient(120deg,color-mix(in srgb,var(--club) 18%,transparent),transparent 55%),var(--card);border:1px solid var(--line);border-left:4px solid var(--club)}
-.pcard-open{display:block;width:100%;padding:12px 56px 12px 14px;border:0;background:none;text-align:left}
-.pcard-top{display:flex;gap:6px;align-items:center;font:600 11px/1.2 var(--mono);color:var(--sub)}
-.pcard-name{margin:6px 0 0;font:800 18px/1.3 var(--sans)}
-.pcard-en{margin:0;font:700 14px/1.2 var(--cond);letter-spacing:.04em;color:var(--sub);text-transform:uppercase}
-.pcard-note{margin:8px 0 0;font-size:12px;color:var(--sub);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.pcard-stats{display:flex;gap:16px;margin-top:10px}
-.pcard-stats div small{display:block;font:600 10px/1.2 var(--mono);color:var(--mute);letter-spacing:.08em}
-.pcard-stats div b{font:700 15px/1.3 var(--mono)}
-.pcard .heart-btn{position:absolute;top:10px;right:10px;width:38px;height:38px}
-.pcard .heart-btn svg{width:16px;height:16px}
+.pcard{position:relative;border-radius:var(--r-md);background:var(--surface);box-shadow:var(--edge);overflow:hidden}
+.pcard::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 3px 3px 0;background:var(--club)}
+.pcard-open{display:block;width:100%;padding:14px 64px 14px 18px;border:0;background:none;text-align:left}
+.pcard-top{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font:500 12px/1.3 var(--sans);color:var(--text-2)}
+.pcard-name{margin:6px 0 0;font:800 18px/1.35 var(--sans)}
+.pcard-en{margin:0;font:600 13px/1.3 var(--sans);color:var(--text-3)}
+.pcard-note{margin:8px 0 0;font-size:13px;color:var(--text-2);line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pcard-stats{display:flex;gap:18px;margin-top:12px;padding-right:0}
+.pcard-stats small{display:block;font:500 11px/1.2 var(--sans);color:var(--text-3)}
+.pcard-stats b{display:block;margin-top:3px;font:700 19px/1 var(--num);font-variant-numeric:tabular-nums}
+.pcard-stats .pips{margin-top:6px}
+.pcard .heart-btn{position:absolute;top:12px;right:12px;width:40px;height:40px}
+.pcard .heart-btn svg{width:17px;height:17px}
 
-/* angles */
-.angles{margin-top:26px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
-.angles summary{list-style:none;padding:14px 16px;font:700 14px/1.3 var(--sans);cursor:pointer;display:flex;justify-content:space-between}
+/* ---------- angles ---------- */
+.angles{margin-top:28px;border-radius:var(--r-md);background:var(--surface);box-shadow:var(--edge)}
+.angles summary{list-style:none;padding:16px;font:700 15px/1.3 var(--sans);cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.angles summary small{display:block;margin-top:2px;font-weight:500;font-size:12px;color:var(--text-3)}
 .angles summary::-webkit-details-marker{display:none}
-.angles summary::after{content:"＋";color:var(--lime)}
-.angles[open] summary::after{content:"－"}
+.angles summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--text-2);border-bottom:2px solid var(--text-2);transform:rotate(45deg);margin-right:4px}
+.angles[open] summary::after{transform:rotate(-135deg)}
 .angles-inner{padding:0 16px 16px}
-.angle-row{display:grid;grid-template-columns:110px 1fr 26px;gap:10px;align-items:center;width:100%;padding:6px 0;border:0;background:none;text-align:left;font-size:12px}
-.angle-row .t{height:8px;border-radius:4px;background:var(--line)}
-.angle-row .t i{display:block;height:100%;border-radius:4px;background:var(--bar,var(--lime))}
-.angle-row b{font:700 12px/1 var(--mono);text-align:right}
-.angle-row.is-on{color:var(--lime)}
+.angles-inner .chips{margin:0 -16px 12px;padding:0 16px}
+.angle-row{display:grid;grid-template-columns:112px 1fr 28px;gap:10px;align-items:center;width:100%;padding:7px 0;border:0;background:none;text-align:left;font-size:13px}
+.angle-row .t{height:8px;border-radius:4px;background:var(--surface-3)}
+.angle-row .t i{display:block;height:100%;border-radius:4px;background:var(--bar,var(--text-2))}
+.angle-row b{font:700 16px/1 var(--num);text-align:right}
+.angle-row.is-on{color:var(--text);font-weight:700}
+.angle-row.is-on .t i{background:var(--ink)}
 .angle-row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* board / more */
-.panel{border-radius:16px;background:var(--card);border:1px solid var(--line);padding:16px;margin-bottom:12px}
-.panel.lime{border-color:var(--lime)}
-.panel h2{margin:0 0 6px;font:800 16px/1.4 var(--sans)}
-.panel p{margin:0 0 12px;color:var(--sub);font-size:13px}
-.panel .btn-lime,.panel .btn-line{height:44px}
-.links{display:grid;gap:8px}
-.install-steps h3{margin:12px 0 4px;color:var(--lime);font:700 13px/1.4 var(--sans)}
-.install-steps ol{margin:0;padding-left:20px;color:var(--sub);font-size:13px;line-height:1.9}
-.foot{margin-top:20px;color:var(--mute);font-size:11px;text-align:center}
+/* ---------- board / more ---------- */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:99px;background:var(--surface-2);margin-bottom:16px}
+.seg button{height:38px;border:0;border-radius:99px;background:none;font:700 13px/1 var(--sans);color:var(--text-3)}
+.seg button.is-on{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(21,23,26,.15)}
+.seg button em{font-style:normal;font-size:10px;margin-left:3px;color:var(--text-3)}
+.panel{border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--edge);padding:20px 18px;margin-bottom:12px}
+.panel.accent{background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.panel h2{margin:0 0 6px;font:800 18px/1.4 var(--sans)}
+.panel p{margin:0 0 16px;color:var(--text-2);font-size:14px}
+.soon{display:grid;gap:8px}
+.soon div{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:var(--r-md);background:var(--surface);box-shadow:var(--edge)}
+.soon b{display:block;font:700 15px/1.4 var(--sans)}
+.soon span{display:block;font-size:12px;color:var(--text-2)}
+.soon i{flex:none;width:36px;height:36px;border-radius:10px;background:var(--surface-2);display:grid;place-items:center;font-style:normal;font-size:17px}
+.group-label{margin:26px 4px 8px;font:700 12px/1 var(--sans);color:var(--text-3);letter-spacing:.06em}
+.list{border-radius:var(--r-md);background:var(--surface);box-shadow:var(--edge);overflow:hidden}
+.item{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border:0;background:none;text-align:left;text-decoration:none;color:var(--text)}
+.item+.item,.list>details+.item,.list>.item+details{border-top:1px solid var(--line)}
+.item:active{background:var(--surface-2)}
+.item i{flex:none;width:34px;height:34px;border-radius:10px;background:var(--surface-2);display:grid;place-items:center;font-style:normal;font-size:16px}
+.item i svg{width:16px;height:16px}
+.item i.lime{background:var(--lime);color:var(--lime-ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.item div{flex:1;min-width:0}
+.item b{display:block;font:700 15px/1.4 var(--sans)}
+.item span{display:block;font-size:12px;color:var(--text-2);line-height:1.5}
+.item::after{content:"";width:7px;height:7px;border-right:2px solid var(--text-3);border-top:2px solid var(--text-3);transform:rotate(45deg);flex:none}
+details.item-wrap summary{list-style:none;cursor:pointer}
+details.item-wrap summary::-webkit-details-marker{display:none}
+details.item-wrap[open] .item::after{transform:rotate(135deg)}
+.install-steps{padding:0 16px 16px 64px}
+.install-steps h3{margin:10px 0 4px;color:var(--text);font:700 13px/1.4 var(--sans)}
+.install-steps ol{margin:0;padding-left:18px;color:var(--text-2);font-size:13px;line-height:1.9}
+.about{padding:16px;border-radius:var(--r-md);background:var(--surface);box-shadow:var(--edge);color:var(--text-2);font-size:13px;line-height:1.75}
+.foot{margin-top:28px;color:var(--text-3);font-size:12px;text-align:center}
+.foot img{display:block;width:40px;height:40px;border-radius:11px;margin:0 auto 8px}
 
-/* tab bar */
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(10,13,18,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
+/* ---------- tab bar ---------- */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(244,241,234,.92);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
 .tabbar-inner{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:var(--tabbar)}
-.tab{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--sub);font:600 10px/1 var(--sans);position:relative}
-.tab svg{width:22px;height:22px}
-.tab.is-on{color:var(--lime)}
-.tab .badge{position:absolute;top:8px;left:calc(50% + 6px);min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--lime);color:var(--lime-ink);font:700 9px/16px var(--mono)}
+.tab{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--text-3);font:700 10px/1 var(--sans);position:relative}
+.tab .ic{display:grid;place-items:center;width:52px;height:28px;border-radius:99px;transition:background .15s}
+.tab svg{width:21px;height:21px}
+.tab.is-on{color:var(--text)}
+.tab.is-on .ic{background:var(--lime);color:var(--lime-ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.tab .badge{top:4px;right:auto;left:calc(50% + 10px)}
 
-/* modal = player page */
+/* ---------- player page ---------- */
 .modal-open{overflow:hidden}
-.modal-backdrop{position:fixed;inset:0;z-index:100;background:var(--bg);overflow:auto;overscroll-behavior:contain}
-.player{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(40px + var(--safe-b))}
-.player-top{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.modal-backdrop{position:fixed;inset:0;z-index:100;background:var(--bg);overflow:auto;overscroll-behavior:contain;animation:fade .2s ease}
+.player{max-width:560px;margin:0 auto;padding:calc(var(--safe-t) + 12px) 18px calc(48px + var(--safe-b))}
+.player-top{display:flex;gap:6px;align-items:center;height:48px;margin-bottom:10px}
 .player-top .sp{flex:1}
-.phero{border-radius:16px;padding:16px;background:linear-gradient(140deg,color-mix(in srgb,var(--club) 26%,transparent),transparent 60%),var(--card);border:1px solid var(--line);border-top:4px solid var(--club);display:flex;justify-content:space-between;gap:10px}
-.phero .first{font:700 17px/1 var(--cond);text-transform:uppercase}
-.phero .last{font:800 46px/.95 var(--cond);text-transform:uppercase;word-break:break-word}
-.phero .meta{margin-top:8px;font:500 12px/1.5 var(--sans);color:var(--sub)}
-.phero .val{text-align:right;flex:none}
-.phero .val small{display:block;font:600 10px/1.2 var(--mono);color:var(--sub)}
-.phero .val b{display:block;font:800 40px/1 var(--cond);margin:4px 0}
-.phero .val span{font:700 12px/1 var(--mono)}
-.facts{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin-top:12px;border-radius:14px;overflow:hidden;background:var(--line);border:1px solid var(--line)}
-.facts div{background:var(--card);padding:10px 12px}
-.facts small{display:block;font:600 10px/1.2 var(--mono);color:var(--mute);letter-spacing:.08em}
-.facts b{display:block;margin-top:3px;font:700 14px/1.4 var(--sans);word-break:break-word}
-.note-box{margin-top:12px;padding:14px 16px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
-.note-box h3{margin:0 0 6px;font:700 11px/1.2 var(--mono);letter-spacing:.14em;color:var(--lime)}
-.note-box p{margin:0;font-size:15px;line-height:1.7}
-.player-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
-.player-actions .btn-lime{grid-column:1/-1}
+.phero{position:relative;border-radius:var(--r-lg);padding:20px 18px 18px;background:radial-gradient(110% 80% at 100% 0%,color-mix(in srgb,var(--club) 16%,transparent),transparent 60%),var(--surface);box-shadow:var(--edge);overflow:hidden}
+.phero .first{margin-top:14px;font:700 19px/1 var(--num);letter-spacing:.04em;text-transform:uppercase;color:var(--text-2)}
+.phero .last{margin:2px 0 0;font:800 52px/.92 var(--num);text-transform:uppercase;word-break:break-word}
+.phero .ja{margin:8px 0 0;color:var(--text-2);font-size:14px}
+.note-box{margin-top:12px;padding:18px;border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--edge)}
+.note-box h3{display:inline-block;margin:0 0 10px;font:800 12px/1.2 var(--sans);letter-spacing:.12em;color:var(--text)}
+.note-box p{margin:0;font-size:16px;line-height:30px;background:repeating-linear-gradient(transparent 0 29px,var(--line-2) 29px 30px)}
+.facts{margin-top:12px;border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--edge);padding:4px 18px}
+.facts div{display:flex;justify-content:space-between;gap:16px;padding:12px 0}
+.facts div+div{border-top:1px solid var(--line)}
+.facts small{font:500 13px/1.5 var(--sans);color:var(--text-2);flex:none}
+.facts b{font:700 14px/1.5 var(--sans);text-align:right;word-break:break-word}
+.player-actions{display:flex;gap:8px;margin-top:16px}
+.player-actions .btn-primary{flex:1}
+.sub-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.sub-actions .btn{height:44px;padding:0 8px;font-size:13px}
 
-/* install bar / toast */
-.install-bar{position:fixed;left:12px;right:12px;bottom:calc(var(--tabbar) + var(--safe-b) + 10px);z-index:60;max-width:536px;margin:0 auto;display:flex;align-items:center;gap:10px;background:#131921;border:1px solid var(--lime);border-radius:14px;padding:10px 12px;font:600 13px/1.4 var(--sans);box-shadow:0 14px 40px rgba(0,0,0,.5)}
+/* ---------- install bar / toast ---------- */
+.install-bar{position:fixed;left:12px;right:12px;bottom:calc(var(--tabbar) + var(--safe-b) + 10px);z-index:60;max-width:536px;margin:0 auto;display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:var(--r-md);padding:10px 10px 10px 12px;font:600 13px/1.4 var(--sans);box-shadow:0 14px 34px rgba(21,23,26,.18),inset 0 0 0 1.5px var(--ink)}
+.install-bar img{width:32px;height:32px;border-radius:9px}
 .install-bar span{flex:1}
-.install-bar button{border:0;border-radius:99px;padding:9px 16px;background:var(--lime);color:var(--lime-ink);font:700 13px/1 var(--sans)}
-.install-bar #installClose{background:transparent;color:var(--sub);padding:6px 8px;font-size:18px}
-.toast{position:fixed;left:50%;bottom:calc(var(--tabbar) + var(--safe-b) + 16px);transform:translate(-50%,20px);z-index:200;padding:10px 16px;border-radius:99px;background:var(--lime);color:var(--lime-ink);font:700 12px/1 var(--sans);opacity:0;pointer-events:none;transition:.2s}
+.install-bar button{border:0;border-radius:99px;padding:9px 16px;background:var(--lime);color:var(--lime-ink);box-shadow:inset 0 0 0 1.5px var(--ink);font:700 13px/1 var(--sans)}
+.install-bar #installClose{background:transparent!important;box-shadow:none!important;color:var(--text-2);padding:6px 8px;font-size:18px}
+.toast{position:fixed;left:50%;bottom:calc(var(--tabbar) + var(--safe-b) + 16px);transform:translate(-50%,20px);z-index:200;padding:11px 18px;border-radius:99px;background:var(--text);color:var(--bg);font:700 13px/1 var(--sans);opacity:0;pointer-events:none;transition:.2s;box-shadow:0 10px 30px rgba(21,23,26,.25)}
 .toast.is-visible{opacity:1;transform:translate(-50%,0)}
 @media(display-mode:standalone){.hide-standalone{display:none}}
-@media(min-width:700px){.cards{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){.view{animation:none}}
+@media(prefers-reduced-motion:reduce){.view,.modal-backdrop{animation:none}}
 </style>
 </head>
 <body>
-<noscript><p style="margin:0;padding:14px;background:#c6f432;color:#0a0d12;text-align:center">このサイトの表示にはJavaScriptが必要です。</p></noscript>
+<noscript><p style="margin:0;padding:14px;background:#c6f432;color:#15171a;text-align:center">このサイトの表示にはJavaScriptが必要です。</p></noscript>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
-  <symbol id="i-find" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
-  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
-  <symbol id="i-board" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
-  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+  <symbol id="i-find" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+  <symbol id="i-board" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.9" fill="currentColor"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><circle cx="19" cy="12" r="1.9" fill="currentColor"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L2 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z" fill="currentColor"/></symbol>
-  <symbol id="i-back" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="16" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="10" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="1.9"/></symbol>
+  <symbol id="i-cards" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/><rect x="4" y="13" width="16" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="9" cy="10" r="1.8" fill="currentColor"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
 </svg>
 
 <div class="app">
   <!-- HOME -->
   <section class="view" id="view-home" data-view="home">
     <header class="top">
-      <a class="brand" href="./" aria-label="N5 ホーム"><img src="n5-icon.png" alt="N5" width="40" height="34"><span><b>FOOTBALL<br>SCOUTING</b></span></a>
+      <a class="brand" href="./" aria-label="N5 ホーム"><img src="icons/icon-192.png" alt="N5" width="36" height="36"><span>Football<br>Scouting</span></a>
       <div class="top-actions">
         <button class="icon-btn" type="button" data-goto="saved" aria-label="保存した選手"><svg><use href="#i-heart"/></svg><span class="badge" data-fav-count hidden>0</span></button>
         <a class="icon-btn" href="https://x.com/intent/follow?screen_name=N5Scouting" target="_blank" rel="noopener noreferrer" aria-label="Xで@N5Scoutingをフォロー"><svg><use href="#i-x"/></svg></a>
       </div>
     </header>
-    <p class="kicker" id="pickLabel">TODAY'S PICK</p>
+
+    <div class="sec-head" style="margin-top:8px"><h2 id="pickLabel">今日の1人</h2></div>
     <div id="pickCard"></div>
 
-    <p class="kicker" style="margin-top:26px">N5 TRACK RECORD</p>
-    <button class="track" type="button" id="trackCard"></button>
+    <section class="sec">
+      <div class="sec-head"><h2>N5の実績<small>Track record</small></h2><button class="link-btn" type="button" id="trackMore">値上がり順で見る</button></div>
+      <button class="track" type="button" id="trackCard"></button>
+      <p class="track-note">紹介した日の市場価値と最新の記録（Transfermarkt）の差</p>
+    </section>
 
-    <p class="kicker" style="margin-top:26px">NEW · 新着</p>
-    <div class="rows" id="newList"></div>
-    <button class="more-link" type="button" id="seeAllBtn">すべての選手を見る →</button>
+    <section class="sec">
+      <div class="sec-head"><h2>新着<small>New</small></h2><button class="link-btn" type="button" id="seeAllBtn">すべて見る</button></div>
+      <div class="rows" id="newList"></div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head"><h2>条件から探す</h2></div>
+      <div class="quick" id="quick">
+        <button type="button" data-quick="u21"><b>U21</b><span>21歳以下の選手</span></button>
+        <button type="button" data-quick="young"><b>若い順</b><span>年齢の低い選手から</span></button>
+        <button type="button" data-quick="lefty"><b>左利き</b><span>サウスポーだけ</span></button>
+        <button type="button" data-quick="potential"><b>ポテンシャル順</b><span>N5の評価が高い順</span></button>
+      </div>
+    </section>
 
     <div class="support">
       <p><b>N5を応援する</b>選手の紹介とこのアプリの運営を続けるための投げ銭です。</p>
-      <a class="btn-lime" href="https://ofuse.me/75e1ca7c" target="_blank" rel="noopener noreferrer">☕ 応援</a>
+      <a class="btn btn-primary btn-sm" href="https://ofuse.me/75e1ca7c" target="_blank" rel="noopener noreferrer">☕ 応援</a>
     </div>
   </section>
 
   <!-- FIND -->
   <section class="view" id="view-find" data-view="find" hidden>
-    <p class="kicker">FIND · 探す</p>
-    <label class="search" for="searchInput"><svg><use href="#i-find"/></svg><input id="searchInput" type="search" placeholder="選手・クラブ・国・リーグ" autocomplete="off" spellcheck="false" enterkeyhint="search"><button class="clear" type="button" id="searchClear" aria-label="検索語を消す" hidden>×</button></label>
-
-    <p class="label">並び替え</p>
-    <div class="chips" id="sortChips"></div>
-
-    <p class="label">絞り込み</p>
-    <div class="chips wrap" id="filterChips">
-      <button class="chip" type="button" data-toggle="u21">U21</button>
-      <button class="chip" type="button" data-pos="GK">GK</button>
-      <button class="chip" type="button" data-pos="DF">DF</button>
-      <button class="chip" type="button" data-pos="MF">MF</button>
-      <button class="chip" type="button" data-pos="FW">FW</button>
-      <button class="chip" type="button" data-toggle="lefty">左利き</button>
-      <label class="chip-sel"><select id="filterLeague" aria-label="リーグ"></select></label>
-      <label class="chip-sel"><select id="filterNat" aria-label="国籍"></select></label>
-      <label class="chip-sel"><select id="filterClub" aria-label="クラブ"></select></label>
-      <label class="chip-sel"><select id="filterYear" aria-label="生年"></select></label>
-      <label class="chip-sel"><select id="filterPot" aria-label="ポテンシャル"><option value="all">ポテンシャル</option><option value="8">POT 8</option><option value="7">POT 7</option><option value="6">POT 6</option><option value="5">POT 5</option><option value="low">POT 4以下</option></select></label>
-      <button class="chip" type="button" data-toggle="savedOnly">＋保存のみ</button>
+    <div class="find-head">
+      <label class="search" for="searchInput"><svg><use href="#i-find"/></svg><input id="searchInput" type="search" placeholder="選手・クラブ・国・リーグで検索" autocomplete="off" spellcheck="false" enterkeyhint="search"><button class="clear" type="button" id="searchClear" aria-label="検索語を消す" hidden>×</button></label>
+      <div class="chips" id="filterChips">
+        <button class="chip" type="button" id="moreFiltersBtn" aria-expanded="false" aria-controls="moreFilters"><svg width="16" height="16"><use href="#i-filter"/></svg>絞り込み<span class="cnt" id="moreCount" hidden>0</span></button>
+        <span class="chip-div"></span>
+        <button class="chip" type="button" data-toggle="u21">U21</button>
+        <button class="chip" type="button" data-pos="GK">GK</button>
+        <button class="chip" type="button" data-pos="DF">DF</button>
+        <button class="chip" type="button" data-pos="MF">MF</button>
+        <button class="chip" type="button" data-pos="FW">FW</button>
+        <button class="chip" type="button" data-toggle="lefty">左利き</button>
+        <button class="chip" type="button" data-toggle="savedOnly">♡ 保存のみ</button>
+      </div>
+      <div class="more-filters" id="moreFilters" hidden>
+        <label class="sel"><select id="filterLeague" aria-label="リーグ"></select></label>
+        <label class="sel"><select id="filterNat" aria-label="国籍"></select></label>
+        <label class="sel"><select id="filterClub" aria-label="クラブ"></select></label>
+        <label class="sel"><select id="filterYear" aria-label="生年"></select></label>
+        <label class="sel"><select id="filterPot" aria-label="ポテンシャル"><option value="all">ポテンシャル</option><option value="8">POT 8</option><option value="7">POT 7</option><option value="6">POT 6</option><option value="5">POT 5</option><option value="low">POT 4以下</option></select></label>
+      </div>
     </div>
-
-    <div class="seg" role="tablist" aria-label="表示"><button type="button" data-viewmode="card">カード</button><button type="button" data-viewmode="table">表で見る</button></div>
 
     <div class="result-bar">
-      <p id="resultsMeta">—</p>
-      <div class="mini"><button type="button" id="resetBtn" hidden>リセット</button><button type="button" id="shareXBtn">𝕏 シェア</button><button type="button" id="copyUrlBtn">URL</button></div>
+      <p class="count" id="resultsMeta">—</p>
+      <div class="sort-sel"><select id="sortSelect" aria-label="並び替え"></select><button type="button" id="sortDir" aria-label="並びの向きを切り替える">↓</button></div>
+      <div class="vtoggle" role="tablist" aria-label="表示"><button type="button" data-viewmode="card" aria-label="カードで見る"><svg><use href="#i-cards"/></svg></button><button type="button" data-viewmode="table" aria-label="表で見る"><svg><use href="#i-list"/></svg></button></div>
     </div>
     <div id="results" aria-live="polite"></div>
-    <div class="empty" id="emptyState" hidden><b>NO MATCH</b>この条件の選手は見つかりませんでした。<br><button class="reset" type="button" data-reset>条件をリセット</button></div>
-    <p class="mock-note">「紹介後」は N5 が紹介した日の市場価値（Transfermarkt を手で記録）からの変化です。</p>
+    <div class="empty" id="emptyState" hidden><b>見つかりませんでした</b>条件をゆるめるか、別の言葉で探してみてください。<br><button class="btn btn-secondary btn-sm" type="button" data-reset>条件をリセット</button></div>
+    <div class="share-row"><button class="btn btn-secondary btn-sm" type="button" id="shareXBtn"><svg><use href="#i-x"/></svg>この条件をシェア</button><button class="btn btn-secondary btn-sm" type="button" id="copyUrlBtn"><svg><use href="#i-link"/></svg>URLをコピー</button></div>
+    <p class="fine">「紹介後」は N5 が紹介した日の市場価値（Transfermarkt を手で記録）からの変化です。<button class="reset" type="button" id="resetBtn" hidden>条件をリセット</button></p>
 
     <details class="angles" id="angles">
-      <summary>いろんな角度から見る</summary>
+      <summary><span class="sum">いろんな角度から見る<small>国籍・リーグ・生年ごとの人数</small></span></summary>
       <div class="angles-inner">
-        <div class="chips" id="anglesTabs" style="margin-bottom:10px"></div>
+        <div class="chips" id="anglesTabs"></div>
         <div id="anglesBars"></div>
       </div>
     </details>
@@ -317,62 +414,60 @@ a{color:inherit}
 
   <!-- SAVED -->
   <section class="view" id="view-saved" data-view="saved" hidden>
-    <p class="kicker">SAVED · 保存</p>
+    <header class="page-head"><small>Saved</small><h1>保存した選手</h1><p id="savedMeta"></p></header>
     <div id="savedList"></div>
-    <div class="empty" id="savedEmpty" hidden><b>NO SAVED</b>気になる選手の ♡ を押すと、ここに集まります。<br><button class="more-link" type="button" data-goto="find">選手を探す →</button></div>
-    <div class="links" id="savedActions" style="margin-top:14px"><button class="btn-line" type="button" id="shareSavedBtn"><svg width="16" height="16"><use href="#i-x"/></svg> 保存リストをシェア</button></div>
+    <div class="empty" id="savedEmpty" hidden><b>まだ保存した選手はいません</b>気になる選手の ♡ を押すと、ここに集まります。<br><button class="btn btn-primary btn-sm" type="button" data-goto="find">選手を探す</button></div>
+    <div class="share-row" id="savedActions"><button class="btn btn-secondary btn-block" type="button" id="shareSavedBtn"><svg><use href="#i-x"/></svg>保存リストをシェア</button></div>
   </section>
 
   <!-- BOARD -->
   <section class="view" id="view-board" data-view="board" hidden>
-    <p class="kicker">BOARD · 掲示板</p>
-    <div class="panel lime">
-      <h2>紹介してほしい選手を教えてください</h2>
-      <p>掲示板と投票つきの紹介リクエストは準備中です。それまでは X で @N5Scouting に送ってください。</p>
-      <a class="btn-lime" href="https://x.com/intent/post?text=%40N5Scouting%20%E7%B4%B9%E4%BB%8B%E3%83%AA%E3%82%AF%E3%82%A8%E3%82%B9%E3%83%88%EF%BC%9A%0A%E9%81%B8%E6%89%8B%E5%90%8D%EF%BC%88%E3%82%AF%E3%83%A9%E3%83%96%EF%BC%89%EF%BC%9A%0A%E6%8E%A8%E3%81%97%E3%83%9D%E3%82%A4%E3%83%B3%E3%83%88%EF%BC%9A" target="_blank" rel="noopener noreferrer">𝕏 でリクエストする</a>
+    <header class="page-head"><small>Board</small><h1>掲示板</h1></header>
+    <div class="seg" aria-hidden="true"><button type="button" class="is-on" tabindex="-1">紹介リクエスト</button><button type="button" tabindex="-1">語り合う<em>準備中</em></button><button type="button" tabindex="-1">アンケート<em>準備中</em></button></div>
+    <div class="panel accent">
+      <h2><span class="hl">紹介してほしい選手</span>を教えてください</h2>
+      <p>投票つきのリクエスト機能は準備中です。それまでは X で @N5Scouting に送ってください。</p>
+      <a class="btn btn-primary btn-block" href="https://x.com/intent/post?text=%40N5Scouting%20%E7%B4%B9%E4%BB%8B%E3%83%AA%E3%82%AF%E3%82%A8%E3%82%B9%E3%83%88%EF%BC%9A%0A%E9%81%B8%E6%89%8B%E5%90%8D%EF%BC%88%E3%82%AF%E3%83%A9%E3%83%96%EF%BC%89%EF%BC%9A%0A%E6%8E%A8%E3%81%97%E3%83%9D%E3%82%A4%E3%83%B3%E3%83%88%EF%BC%9A" target="_blank" rel="noopener noreferrer"><svg><use href="#i-x"/></svg>X でリクエストする</a>
     </div>
-    <div class="panel"><h2>もうすぐ</h2><p style="margin:0">紹介リクエスト（投票制）・語り合う・アンケートの3つを用意しています。</p></div>
+    <p class="group-label">もうすぐ使えるようになります</p>
+    <div class="soon">
+      <div><i>🗳</i><p style="margin:0"><b>紹介リクエスト（投票制）</b><span>票が多い選手から N5 が紹介します</span></p></div>
+      <div><i>💬</i><p style="margin:0"><b>語り合う</b><span>選手ごとの話題で感想を交換</span></p></div>
+      <div><i>📊</i><p style="margin:0"><b>アンケート</b><span>「次に伸びるのは誰？」をみんなで予想</span></p></div>
+    </div>
   </section>
 
   <!-- MORE -->
   <section class="view" id="view-more" data-view="more" hidden>
-    <p class="kicker">MORE · その他</p>
-    <div class="panel lime">
-      <h2>☕ N5を応援する</h2>
-      <p>毎日の選手紹介とこのアプリは、応援で続いています。</p>
-      <a class="btn-lime" href="https://ofuse.me/75e1ca7c" target="_blank" rel="noopener noreferrer">OFUSEで応援する</a>
+    <header class="page-head"><small>More</small><h1>その他</h1></header>
+    <div class="list">
+      <a class="item" href="https://ofuse.me/75e1ca7c" target="_blank" rel="noopener noreferrer"><i class="lime">☕</i><div><b>N5を応援する</b><span>毎日の選手紹介とこのアプリは応援で続いています</span></div></a>
+      <a class="item" href="https://x.com/intent/follow?screen_name=N5Scouting" target="_blank" rel="noopener noreferrer"><i><svg><use href="#i-x"/></svg></i><div><b>@N5Scouting をフォロー</b><span>新しい選手の紹介が X で毎日届きます</span></div></a>
+      <details class="item-wrap hide-standalone">
+        <summary class="item"><i>📱</i><div><b>ホーム画面に追加する</b><span>アイコンから全画面で開けるようになります</span></div></summary>
+        <div class="install-steps">
+          <h3>iPhone（Safari）</h3><ol><li>Safariでこのページを開く</li><li>下の共有ボタン（□に↑）をタップ</li><li>「ホーム画面に追加」を選ぶ</li><li>右上の「追加」をタップ</li></ol>
+          <h3>Android（Chrome）</h3><ol><li>Chromeでこのページを開く</li><li>右上の︙メニューをタップ</li><li>「アプリをインストール」または「ホーム画面に追加」を選ぶ</li><li>「インストール」をタップ</li></ol>
+          <p class="fine">電波が弱い場所でも、前回見た内容を表示できます。</p>
+        </div>
+      </details>
     </div>
-    <div class="panel">
-      <h2>@N5Scouting をフォロー</h2>
-      <p>新しい選手の紹介は X で毎日届きます。</p>
-      <a class="btn-line" href="https://x.com/intent/follow?screen_name=N5Scouting" target="_blank" rel="noopener noreferrer"><svg width="16" height="16"><use href="#i-x"/></svg> フォローする</a>
-    </div>
-    <details class="panel hide-standalone">
-      <summary style="cursor:pointer;font-weight:700">📱 アプリとしてホーム画面に追加する</summary>
-      <div class="install-steps">
-        <h3>iPhone（Safari）</h3><ol><li>Safariでこのページを開く</li><li>下の共有ボタン（□に↑）をタップ</li><li>「ホーム画面に追加」を選ぶ</li><li>右上の「追加」をタップ</li></ol>
-        <h3>Android（Chrome）</h3><ol><li>Chromeでこのページを開く</li><li>右上の︙メニューをタップ</li><li>「アプリをインストール」または「ホーム画面に追加」を選ぶ</li><li>「インストール」をタップ</li></ol>
-        <p style="margin:10px 0 0;color:var(--mute);font-size:12px">追加すると、アイコンから全画面で開けて、電波が弱い場所でも前回見た内容を表示できます。</p>
-      </div>
-    </details>
-    <div class="panel">
-      <h2>データについて</h2>
-      <p style="margin:0">市場価値は Transfermarkt を参照して手で記録しています。「紹介後」は N5 が紹介した日の市場価値と、最新の記録との差です。ポテンシャルは N5 独自の8段階評価です。</p>
-    </div>
-    <p class="foot">N5｜Football Scouting · 明日のスターを、同じ目線で探す。</p>
+    <p class="group-label">データについて</p>
+    <div class="about">市場価値は Transfermarkt を参照して手で記録しています。「紹介後」は N5 が紹介した日の市場価値と、最新の記録との差です。ポテンシャルは N5 独自の8段階評価です。</div>
+    <p class="foot"><img src="icons/icon-192.png" alt="" width="40" height="40">N5｜Football Scouting<br>明日のスターを、同じ目線で探す。</p>
   </section>
 </div>
 
 <nav class="tabbar" aria-label="メインメニュー"><div class="tabbar-inner" id="tabbar">
-  <button class="tab" type="button" data-tab="home"><svg><use href="#i-home"/></svg>ホーム</button>
-  <button class="tab" type="button" data-tab="find"><svg><use href="#i-find"/></svg>探す</button>
-  <button class="tab" type="button" data-tab="saved"><svg><use href="#i-heart"/></svg>保存<span class="badge" data-fav-count hidden>0</span></button>
-  <button class="tab" type="button" data-tab="board"><svg><use href="#i-board"/></svg>掲示板</button>
-  <button class="tab" type="button" data-tab="more"><svg><use href="#i-more"/></svg>その他</button>
+  <button class="tab" type="button" data-tab="home"><span class="ic"><svg><use href="#i-home"/></svg></span>ホーム</button>
+  <button class="tab" type="button" data-tab="find"><span class="ic"><svg><use href="#i-find"/></svg></span>探す</button>
+  <button class="tab" type="button" data-tab="saved"><span class="ic"><svg><use href="#i-heart"/></svg></span>保存<span class="badge" data-fav-count hidden>0</span></button>
+  <button class="tab" type="button" data-tab="board"><span class="ic"><svg><use href="#i-board"/></svg></span>掲示板</button>
+  <button class="tab" type="button" data-tab="more"><span class="ic"><svg><use href="#i-more"/></svg></span>その他</button>
 </div></nav>
 
-<div id="modalBackdrop" class="modal-backdrop" hidden><section class="player" role="dialog" aria-modal="true" aria-labelledby="modalPlayerName"><div class="player-top"><button id="modalClose" class="icon-btn" type="button" aria-label="戻る"><svg><use href="#i-back"/></svg></button><span class="sp"></span><span id="modalTopActions" style="display:flex;gap:8px"></span></div><div id="modalContent"></div></section></div>
-<div id="installBar" class="install-bar" hidden><span id="installText">N5をアプリとして追加</span><button id="installBtn" type="button">追加</button><button id="installClose" type="button" aria-label="閉じる">×</button></div>
+<div id="modalBackdrop" class="modal-backdrop" hidden><section class="player" role="dialog" aria-modal="true" aria-labelledby="modalPlayerName"><div class="player-top"><button id="modalClose" class="icon-btn" type="button" aria-label="戻る"><svg><use href="#i-back"/></svg></button><span class="sp"></span><span id="modalTopActions" style="display:flex;gap:6px"></span></div><div id="modalContent"></div></section></div>
+<div id="installBar" class="install-bar" hidden><img src="icons/icon-192.png" alt=""><span id="installText">N5をアプリとして追加</span><button id="installBtn" type="button">追加</button><button id="installClose" type="button" aria-label="閉じる">×</button></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script src="players.js"></script>
@@ -452,9 +547,12 @@ function filteredPlayers(){
 /* ---------- small templates ---------- */
 const heartSvg='<svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 function heartBtn(p){const on=saved.has(p.__slug);return`<button class="heart-btn ${on?'is-saved':''}" type="button" data-save="${esc(p.__slug)}" aria-pressed="${on}" aria-label="${on?'保存を解除':'選手を保存'}">${heartSvg}</button>`}
-function subLine(p){return[display(p.position),p.__age!==null?p.__age:null,display(p.club)].filter(v=>v!==null).join(' · ')}
-function rowHTML(p,mode){const g=p.__gain;const right=mode==='new'?`<span class="row-val lime">${esc(p.__value===null?'—':money(p))}</span>`:`<span class="row-val">${esc(money(p))}<small class="${gainCls(g)}">${esc(gainText(g))}</small></span>`;return`<button class="row" type="button" data-open="${esc(p.__slug)}" style="--club:${esc(clubColor(p.club))}"><span class="bar"></span><span class="row-main"><span class="row-name">${esc(display(p.nameJa))}</span><span class="row-sub">${esc(subLine(p))}</span></span>${right}</button>`}
-function cardHTML(p){const g=p.__gain;return`<article class="pcard" style="--club:${esc(clubColor(p.club))}">${heartBtn(p)}<button class="pcard-open" type="button" data-open="${esc(p.__slug)}"><div class="pcard-top"><span>${esc(display(p.flag,''))} ${esc(display(p.nationality))}</span><span>·</span><span>${esc(display(p.position))}</span><span>·</span><span>${esc(p.__age!==null?p.__age+'歳':'—')}</span></div><h3 class="pcard-name">${esc(display(p.nameJa))}</h3><p class="pcard-en">${esc(display(p.nameEn,''))} · ${esc(display(p.club))}</p><p class="pcard-note">${esc(display(p.comment,''))}</p><div class="pcard-stats"><div><small>POT</small><b>${esc(display(p.potential))}/8</b></div><div><small>VALUE</small><b>${esc(money(p))}</b></div><div><small>紹介後</small><b class="${gainCls(g)}">${esc(gainText(g))}</b></div><div><small>紹介日</small><b>${esc(shortDate(p.postedAt)||'—')}</b></div></div></button></article>`}
+function subLine(p){return[[display(p.flag,''),display(p.position)].join(' ').trim(),p.__age!==null?p.__age+'歳':null,display(p.club)].filter(v=>v!==null).join(' · ')}
+function pips(n){const v=Math.max(0,Math.min(8,Math.round(Number(n)||0)));return`<span class="pips" role="img" aria-label="ポテンシャル ${v}/8">${Array.from({length:8},(_,i)=>`<i class="${i<v?'on':''}"></i>`).join('')}</span>`}
+function potText(p){return p.potential!=null&&p.potential!==''?String(p.potential):'—'}
+function xUrlOf(p){return p.xUrl&&/^https:\/\/x\.com\//i.test(p.xUrl)?p.xUrl:''}
+function rowHTML(p,mode){const g=p.__gain;const right=mode==='new'?`<span class="row-val">${esc(money(p))}<small class="flat">${esc(shortDate(p.postedAt)||'')}</small></span>`:`<span class="row-val">${esc(money(p))}<small class="${gainCls(g)}">${esc(gainText(g))}</small></span>`;return`<button class="row" type="button" data-open="${esc(p.__slug)}" style="--club:${esc(clubColor(p.club))}"><span class="dot"></span><span class="row-main"><span class="row-name">${esc(display(p.nameJa))}</span><span class="row-sub">${esc(subLine(p))}</span></span>${right}</button>`}
+function cardHTML(p){const g=p.__gain;return`<article class="pcard" style="--club:${esc(clubColor(p.club))}">${heartBtn(p)}<button class="pcard-open" type="button" data-open="${esc(p.__slug)}"><div class="pcard-top"><span class="tag">${esc(display(p.position))}</span><span>${esc(p.__age!==null?p.__age+'歳':'—')}</span><span>${esc(display(p.flag,''))} ${esc(display(p.nationality))}</span></div><h3 class="pcard-name">${esc(display(p.nameJa))}</h3><p class="pcard-en">${esc(display(p.nameEn,''))} · ${esc(display(p.club))}</p><p class="pcard-note">${esc(display(p.comment,''))}</p><div class="pcard-stats"><div><small>ポテンシャル</small>${pips(p.potential)}</div><div><small>市場価値</small><b>${esc(money(p))}</b></div><div><small>紹介後</small><b class="${gainCls(g)}">${esc(gainText(g))}</b></div><div><small>紹介日</small><b>${esc(shortDate(p.postedAt)||'—')}</b></div></div></button></article>`}
 
 /* ---------- home ---------- */
 function todayJST(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo'}).format(new Date())}
@@ -462,13 +560,13 @@ function renderHome(){
   const latest=[...players].sort(byLatest);const p=latest[0];
   if(!p){el('pickCard').innerHTML='<div class="empty">まだ選手がいません</div>';}
   else{
-    const today=todayJST();el('pickLabel').textContent=`${p.postedAt===today?"TODAY'S PICK":'LATEST PICK'} · ${shortDate(p.postedAt)}`;
-    const [first,last]=splitName(p.nameEn);const url=p.xUrl&&/^https:\/\/x\.com\//i.test(p.xUrl)?p.xUrl:'';
-    el('pickCard').innerHTML=`<article class="pick" data-open="${esc(p.__slug)}" style="--club:${esc(clubColor(p.club))}"><div class="pick-top"><span class="chip-s">${esc(display(p.position))}</span>${p.__age!==null?`<span class="chip-s">${esc(p.__age)}歳</span>`:''}<span class="pick-nat">${esc(display(p.flag,''))} ${esc(display(p.nationality))}</span></div><div class="pick-body"><div style="min-width:0">${first?`<div class="pick-first">${esc(first)}</div>`:''}<div class="pick-last">${esc(last||p.nameJa)}</div><p class="pick-ja">${esc(display(p.nameJa))} · ${esc(display(p.club))}</p></div><div class="pot"><b>${esc(display(p.potential))}<small>/8</small></b><span>POTENTIAL</span></div></div><p class="pick-note">${esc(display(p.comment,''))}</p><div class="pick-actions"><a class="btn-lime" href="${esc(url||'#')}" target="_blank" rel="noopener noreferrer" ${url?'':'aria-disabled="true"'} data-stop>ツリーを読む</a>${heartBtn(p)}<button class="heart-btn" type="button" data-share-x="${esc(p.__slug)}" aria-label="Xでシェア"><svg><use href="#i-x"/></svg></button></div></article>`}
+    el('pickLabel').textContent=p.postedAt===todayJST()?'今日の1人':`最新の紹介 · ${shortDate(p.postedAt)}`;
+    const [first,last]=splitName(p.nameEn);const url=xUrlOf(p),g=p.__gain;
+    el('pickCard').innerHTML=`<article class="pick" data-open="${esc(p.__slug)}" style="--club:${esc(clubColor(p.club))}"><div class="pick-tags"><span class="tag">${esc(display(p.position))}</span>${p.__age!==null?`<span class="tag">${esc(p.__age)}歳</span>`:''}<span class="tag">${esc(display(p.flag,''))} ${esc(display(p.nationality))}</span></div>${first?`<div class="pick-first">${esc(first)}</div>`:''}<div class="pick-last"><span class="hl">${esc(last||p.nameJa)}</span></div><p class="pick-ja">${esc(display(p.nameJa))} · ${esc(display(p.club))}</p>${p.comment?`<p class="pick-note">${esc(p.comment)}</p>`:''}<div class="stats3"><div><small>ポテンシャル</small><b class="num">${esc(potText(p))}<small>/8</small></b>${pips(p.potential)}</div><div><small>市場価値</small><b>${esc(money(p))}</b></div><div><small>紹介後</small><b class="${gainCls(g)}">${esc(gainText(g))}</b></div></div><div class="pick-actions"><a class="btn btn-primary" href="${esc(url||'#')}" target="_blank" rel="noopener noreferrer" ${url?'':'aria-disabled="true"'} data-stop>紹介ツリーを読む</a>${heartBtn(p)}<button class="heart-btn" type="button" data-share-x="${esc(p.__slug)}" aria-label="Xでシェア"><svg><use href="#i-x"/></svg></button></div></article>`}
   // Track record: players whose recorded market value rose since N5 introduced them.
   const withGain=players.filter(x=>x.__gain!==null),ups=withGain.filter(x=>Math.round(x.__gain)>0);
   const avg=withGain.length?withGain.reduce((s,x)=>s+x.__gain,0)/withGain.length:null;
-  el('trackCard').innerHTML=`<small>紹介してから市場価値が上がった選手</small><div class="track-row"><div class="track-n">${ups.length}<small>/ ${withGain.length}人</small></div><div class="track-avg"><small>平均</small><b class="${gainCls(avg)}">${esc(gainText(avg))}</b></div></div><div class="track-note">紹介した日の市場価値と最新の記録の差 · タップで値上がり順に見る</div>`;
+  el('trackCard').innerHTML=`<span><small>紹介した選手</small><b>${players.length}<small>人</small></b></span><span><small>値上がりした</small><b class="${ups.length?'up':''}">${ups.length}<small>/ ${withGain.length}</small></b></span><span><small>平均の変化</small><b class="${gainCls(avg)}">${esc(gainText(avg))}</b></span>`;
   el('newList').innerHTML=latest.slice(0,5).map(x=>rowHTML(x,'new')).join('');
 }
 
@@ -476,7 +574,8 @@ function renderHome(){
 function unique(k){return[...new Set(players.map(p=>p[k]).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),'ja'))}
 function fillSelect(s,vals,label){s.innerHTML=`<option value="">${esc(label)}</option>`+vals.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('')}
 function hydrateFilters(){fillSelect(refs.league,unique('league'),'リーグ');fillSelect(refs.nat,unique('nationality'),'国籍');fillSelect(refs.club,unique('club'),'クラブ');fillSelect(refs.year,unique('birthYear').sort((a,b)=>Number(b)-Number(a)),'生年')}
-function renderSortChips(){const keys=Object.keys(SORTS).filter(k=>!SORTS[k].hidden||k===state.sort);el('sortChips').innerHTML=keys.map(k=>{const on=k===state.sort;return`<button class="chip ${on?'is-on':''}" type="button" data-sort="${k}" aria-pressed="${on}">${esc(SORTS[k].label)}${on&&k!=='relevance'?(state.dir==='asc'?' ↑':' ↓'):''}</button>`}).join('')}
+function renderSortChips(){const keys=Object.keys(SORTS).filter(k=>!SORTS[k].hidden||k===state.sort);el('sortSelect').innerHTML=keys.map(k=>`<option value="${k}" ${k===state.sort?'selected':''}>${esc(SORTS[k].label)}</option>`).join('');const d=el('sortDir');d.hidden=state.sort==='relevance';d.textContent=state.dir==='asc'?'↑':'↓';d.setAttribute('aria-label',state.dir==='asc'?'逆順（タップで戻す）':'標準の順（タップで逆順）')}
+function moreCount(){return[state.league,state.nat,state.club,state.year,state.potential!=='all'].filter(Boolean).length}
 function filtersActive(){return state.q||state.potential!=='all'||state.pos||state.nat||state.club||state.league||state.year||state.u21||state.lefty||state.savedOnly}
 function renderFind(){
   renderSortChips();
@@ -486,10 +585,11 @@ function renderFind(){
   document.querySelectorAll('#filterChips [data-pos]').forEach(b=>b.classList.toggle('is-on',b.dataset.pos===state.pos));
   document.querySelectorAll('#filterChips [data-toggle]').forEach(b=>b.classList.toggle('is-on',!!state[b.dataset.toggle]));
   document.querySelectorAll('[data-viewmode]').forEach(b=>{const on=b.dataset.viewmode===state.view;b.classList.toggle('is-on',on);b.setAttribute('aria-selected',on)});
+  const mc=moreCount();el('moreCount').hidden=!mc;el('moreCount').textContent=mc;if(mc)el('moreFilters').hidden=false;el('moreFiltersBtn').setAttribute('aria-expanded',String(!el('moreFilters').hidden));
   const list=filteredPlayers();
-  refs.meta.textContent=`${list.length} / ${players.length} 人`;el('resetBtn').hidden=!filtersActive();
+  refs.meta.innerHTML=`<b>${list.length}</b>人${list.length!==players.length?` <span style="color:var(--text-3)">/ ${players.length}</span>`:''}`;el('resetBtn').hidden=!filtersActive();
   refs.empty.hidden=list.length>0;
-  refs.results.innerHTML=!list.length?'':state.view==='table'?`<div class="table-head"><span>選手</span><span>価値 / 紹介後</span></div><div class="rows">${list.map(p=>rowHTML(p,'table')).join('')}</div>`:`<div class="cards">${list.map(cardHTML).join('')}</div>`;
+  refs.results.innerHTML=!list.length?'':state.view==='table'?`<div class="rows">${list.map(p=>rowHTML(p,'table')).join('')}</div>`:`<div class="cards">${list.map(cardHTML).join('')}</div>`;
   renderAngles();
 }
 
@@ -501,7 +601,7 @@ function renderAngles(){el('anglesTabs').innerHTML=Object.entries(ANGLES).map(([
   el('anglesBars').innerHTML=rows.map(r=>{const on=String(state[a.key])===r.v;const col=a.color?clubColor(r.v):'';return`<button type="button" class="angle-row ${on?'is-on':''}" data-angle-val="${esc(r.v)}" ${col?`style="--bar:${esc(col)}"`:''}><span>${a.flag?esc(display(a.flag(r.p),''))+' ':''}${esc(r.v)}${a.suffix||''}</span><span class="t"><i style="width:${Math.max(6,r.n/max*100)}%"></i></span><b>${r.n}</b></button>`}).join('')||'<p class="empty">データがありません</p>'}
 
 /* ---------- saved ---------- */
-function renderSaved(){const list=players.filter(p=>saved.has(p.__slug)).sort(byLatest);el('savedList').innerHTML=list.length?`<div class="rows">${list.map(p=>rowHTML(p,'table')).join('')}</div>`:'';el('savedEmpty').hidden=list.length>0;el('savedActions').hidden=!list.length}
+function renderSaved(){const list=players.filter(p=>saved.has(p.__slug)).sort(byLatest);el('savedList').innerHTML=list.length?`<div class="rows">${list.map(p=>rowHTML(p,'table')).join('')}</div>`:'';el('savedEmpty').hidden=list.length>0;el('savedMeta').textContent=list.length?`${list.length}人 · 新しく紹介された順`:'';el('savedActions').hidden=!list.length}
 
 /* ---------- shell ---------- */
 function renderCounts(){document.querySelectorAll('[data-fav-count]').forEach(b=>{b.textContent=saved.size;b.hidden=!saved.size})}
@@ -526,13 +626,14 @@ function resetFilters(){Object.assign(state,{q:'',potential:'all',pos:'',nat:'',
 function xIntent(text,url){return`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`}
 function playerUrl(p){return`${SITE}?p=${encodeURIComponent(p.__slug)}`}
 function playerTweet(p){const tag=String(p.club||'').replace(/[\s　.\-]/g,'');return`【N5 SCOUTING】\n${p.nameJa}（${display(p.clubFlag,'')}${display(p.club)}／${display(p.position)}）\nPOTENTIAL ${display(p.potential)}/8 ｜ ${display(p.nationality)} ${display(p.birthYear)}年生\n${p.comment?p.comment+'\n':''}#N5Scouting${tag?' #'+tag:''}`}
-function modalHTML(p){const url=p.xUrl&&/^https:\/\/x\.com\//i.test(p.xUrl)?p.xUrl:'';const [first,last]=splitName(p.nameEn);const g=p.__gain;
+function modalHTML(p){const url=xUrlOf(p);const [first,last]=splitName(p.nameEn);const g=p.__gain;
   const fact=(l,v)=>`<div><small>${esc(l)}</small><b>${esc(display(v))}</b></div>`;
-  return`<div class="phero"><div style="min-width:0">${first?`<div class="first">${esc(first)}</div>`:''}<h2 id="modalPlayerName" class="last" style="margin:0">${esc(last||p.nameJa)}</h2><div class="meta">${esc(display(p.nameJa))}<br>${esc(display(p.flag,''))} ${esc(display(p.position))} · ${esc(p.__age!==null?p.__age+'歳':'—')} · ${esc(display(p.height))} · ${esc(footJa(p.foot))}</div></div><div class="val"><small>市場価値</small><b>${esc(money(p))}</b><span class="${gainCls(g)}">紹介後 ${esc(gainText(g))}</span></div></div>
-  <div class="facts">${fact('CLUB',`${display(p.clubFlag,'')} ${display(p.club)}`)}${fact('LEAGUE',p.league)}${fact('NATIONALITY',`${display(p.flag,'')} ${display(p.nationality)}`)}${fact('BIRTH',display(p.birthDate,p.birthYear))}${fact('N5 POTENTIAL',p.potential!=null&&p.potential!==''?p.potential+' / 8':'')}${fact('N5 紹介日',formatDate(p.postedAt))}${fact('紹介時の価値',num(p.valueAtPostNum)!==null?money({__value:num(p.valueAtPostNum)}):'')}${fact('MARKET VALUE（記録）',p.marketValue)}</div>
-  <div class="note-box"><h3>SCOUT NOTE</h3><p>${esc(display(p.comment,'スカウトノート未登録'))}</p></div>
-  <div class="player-actions"><a class="btn-lime" href="${esc(url||'#')}" target="_blank" rel="noopener noreferrer" ${url?'':'aria-disabled="true"'}>N5の紹介ツリーを読む ↗</a><button class="btn-line" type="button" data-share-x="${esc(p.__slug)}"><svg width="16" height="16"><use href="#i-x"/></svg> シェア</button><button class="btn-line" type="button" data-share-img="${esc(p.__slug)}">画像を保存</button><button class="btn-line" type="button" data-copy-player="${esc(p.__slug)}">URLをコピー</button><a class="btn-line" href="https://ofuse.me/75e1ca7c" target="_blank" rel="noopener noreferrer">☕ N5を応援</a></div>`}
-function renderModalTop(p){el('modalTopActions').innerHTML=heartBtn(p).replace('heart-btn','heart-btn icon-btn')+`<button class="icon-btn" type="button" data-share-x="${esc(p.__slug)}" aria-label="Xでシェア"><svg><use href="#i-x"/></svg></button>`}
+  return`<div class="phero"><div class="pick-tags"><span class="tag">${esc(display(p.position))}</span>${p.__age!==null?`<span class="tag">${esc(p.__age)}歳</span>`:''}<span class="tag">${esc(display(p.flag,''))} ${esc(display(p.nationality))}</span></div>${first?`<div class="first">${esc(first)}</div>`:''}<h2 id="modalPlayerName" class="last"><span class="hl">${esc(last||p.nameJa)}</span></h2><p class="ja">${esc(display(p.nameJa))} · ${esc(display(p.clubFlag,''))} ${esc(display(p.club))}</p><div class="stats3"><div><small>ポテンシャル</small><b>${esc(potText(p))}<small>/8</small></b>${pips(p.potential)}</div><div><small>市場価値</small><b>${esc(money(p))}</b></div><div><small>紹介後</small><b class="${gainCls(g)}">${esc(gainText(g))}</b></div></div></div>
+  <div class="note-box"><h3 class="hl">N5 SCOUT NOTE</h3><p>${esc(display(p.comment,'スカウトノート未登録'))}</p></div>
+  <div class="player-actions"><a class="btn btn-primary" href="${esc(url||'#')}" target="_blank" rel="noopener noreferrer" ${url?'':'aria-disabled="true"'}>N5の紹介ツリーを読む ↗</a></div>
+  <div class="sub-actions"><button class="btn btn-secondary" type="button" data-share-img="${esc(p.__slug)}"><svg><use href="#i-image"/></svg>画像</button><button class="btn btn-secondary" type="button" data-copy-player="${esc(p.__slug)}"><svg><use href="#i-link"/></svg>URL</button><a class="btn btn-secondary" href="https://ofuse.me/75e1ca7c" target="_blank" rel="noopener noreferrer">☕ 応援</a></div>
+  <div class="facts">${fact('クラブ',`${display(p.clubFlag,'')} ${display(p.club)}`)}${fact('リーグ',p.league)}${fact('国籍',`${display(p.flag,'')} ${display(p.nationality)}`)}${fact('生年月日',display(p.birthDate,p.birthYear))}${fact('身長',p.height)}${fact('利き足',footJa(p.foot))}${fact('N5 紹介日',formatDate(p.postedAt))}${fact('紹介時の市場価値',num(p.valueAtPostNum)!==null?money({__value:num(p.valueAtPostNum)}):'')}${fact('最新の市場価値（記録）',p.marketValue)}</div>`}
+function renderModalTop(p){const on=saved.has(p.__slug);el('modalTopActions').innerHTML=`<button class="icon-btn ${on?'is-saved':''}" type="button" data-save="${esc(p.__slug)}" aria-pressed="${on}" aria-label="${on?'保存を解除':'選手を保存'}">${heartSvg}</button><button class="icon-btn" type="button" data-share-x="${esc(p.__slug)}" aria-label="Xでシェア"><svg><use href="#i-x"/></svg></button>`}
 function openModal(slug,push=true){const p=findPlayer(slug);if(!p)return;lastFocused=document.activeElement;refs.modalContent.innerHTML=modalHTML(p);renderModalTop(p);refs.modalBackdrop.style.setProperty('--club',clubColor(p.club));refs.modalBackdrop.hidden=false;refs.modalBackdrop.scrollTop=0;refs.modalBackdrop.dataset.slug=slug;document.body.classList.add('modal-open');refs.modalClose.focus();if(push)syncUrl()}
 function closeModal(){if(refs.modalBackdrop.hidden)return;refs.modalBackdrop.hidden=true;delete refs.modalBackdrop.dataset.slug;document.body.classList.remove('modal-open');syncUrl();if(lastFocused?.focus)lastFocused.focus()}
 
@@ -544,19 +645,19 @@ function shareUrl(){return`${SITE}${location.search}`}
 /* ---------- share image (unchanged) ---------- */
 function wrapText(ctx,t,x,y,w,lh,max){const ch=[...String(t||'')];let line='',n=0;for(const c of ch){if(ctx.measureText(line+c).width>w){ctx.fillText(line,x,y);y+=lh;line=c;if(++n>=max-1)break}else line+=c}if(line)ctx.fillText(line,x,y)}
 async function makeShareImage(p){const W=1200,H=675,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),col=clubColor(p.club);
-try{await document.fonts.load('800 80px "Noto Sans JP"');await document.fonts.load('700 28px "IBM Plex Mono"')}catch{}
-g.fillStyle='#080b0f';g.fillRect(0,0,W,H);const gr=g.createRadialGradient(W*.85,0,20,W*.85,0,W*.8);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(8,11,15,0)');g.globalAlpha=.35;g.fillStyle=gr;g.fillRect(0,0,W,H);g.globalAlpha=1;
-g.fillStyle=col;g.fillRect(0,0,14,H);
-try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src='n5-icon.png'});g.globalCompositeOperation='lighten';g.drawImage(img,W-190,H-120,120,100);g.globalCompositeOperation='source-over'}catch{}
-g.fillStyle=col;g.font='700 26px "IBM Plex Mono",monospace';g.fillText('N5 | FOOTBALL SCOUTING',64,80);
-g.fillStyle='#fff';g.font='800 92px "Noto Sans JP",sans-serif';g.fillText(String(p.nameJa||''),64,210);
-g.fillStyle='#8b97a7';g.font='500 34px "Noto Sans JP",sans-serif';g.fillText(`${p.nameEn||''}`,64,262);
-g.fillStyle='#e6ebf2';g.font='700 38px "Noto Sans JP",sans-serif';g.fillText(`${display(p.flag,'')} ${display(p.nationality)}  ·  ${display(p.position)}  ·  ${display(p.birthYear)}年生`,64,340);g.fillText(`${display(p.clubFlag,'')} ${display(p.club)}`,64,392);
-g.fillStyle='#c3ccd8';g.font='600 32px "Noto Sans JP",sans-serif';wrapText(g,p.comment||'',64,470,740,48,3);
-g.fillStyle='#8b97a7';g.font='700 24px "IBM Plex Mono",monospace';g.fillText('POTENTIAL',W-330,330);g.fillStyle=col;g.font='800 150px "IBM Plex Mono",monospace';g.fillText(String(display(p.potential)),W-330,470);g.fillStyle='#8b97a7';g.font='700 40px "IBM Plex Mono",monospace';g.fillText('/8',W-190,470);
-g.fillStyle='#263140';g.fillRect(W-330,500,260,12);g.fillStyle=col;g.fillRect(W-330,500,260*Math.max(0,Math.min(8,Number(p.potential||0)))/8,12);
-g.fillStyle='#8b97a7';g.font='600 24px "IBM Plex Mono",monospace';g.fillText(`MARKET VALUE ${display(p.marketValue)}`,W-330,548);
-g.fillStyle='#8b97a7';g.font='600 24px "IBM Plex Mono",monospace';g.fillText('gooner1031.github.io/n5-archive1  ·  @N5Scouting',64,H-40);
+try{await document.fonts.load('800 80px "Noto Sans JP"');await document.fonts.load('700 28px "Barlow Condensed"');await document.fonts.load('600 26px "Barlow Condensed"');await document.fonts.load('800 150px "Barlow Condensed"')}catch{}
+g.fillStyle='#f4f1ea';g.fillRect(0,0,W,H);const gr=g.createRadialGradient(W,0,20,W,0,W*.75);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(244,241,234,0)');g.globalAlpha=.22;g.fillStyle=gr;g.fillRect(0,0,W,H);g.globalAlpha=1;
+g.fillStyle=col;g.fillRect(0,0,W,12);g.fillStyle='rgba(21,23,26,.12)';g.fillRect(0,12,W,2);
+try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src='icons/icon-192.png'});g.drawImage(img,W-128,H-108,64,64)}catch{}
+g.fillStyle='#545b63';g.font='700 28px "Barlow Condensed",sans-serif';g.fillText('N5 | FOOTBALL SCOUTING',64,84);
+g.font='800 92px "Noto Sans JP",sans-serif';const nm=String(p.nameJa||''),nw=Math.min(g.measureText(nm).width,760);g.fillStyle='#c6f432';g.fillRect(58,178,nw+12,34);g.fillStyle='#15171a';g.fillText(nm,64,210,760);
+g.fillStyle='#545b63';g.font='500 34px "Noto Sans JP",sans-serif';g.fillText(`${p.nameEn||''}`,64,262);
+g.fillStyle='#15171a';g.font='700 38px "Noto Sans JP",sans-serif';g.fillText(`${display(p.flag,'')} ${display(p.nationality)}  ·  ${display(p.position)}  ·  ${display(p.birthYear)}年生`,64,340);g.fillText(`${display(p.clubFlag,'')} ${display(p.club)}`,64,392);
+g.fillStyle='#2a2e33';g.font='600 32px "Noto Sans JP",sans-serif';wrapText(g,p.comment||'',64,470,740,48,3);
+g.fillStyle='#545b63';g.font='700 26px "Barlow Condensed",sans-serif';g.fillText('POTENTIAL',W-330,330);g.fillStyle='#15171a';g.font='800 150px "Barlow Condensed",sans-serif';g.fillText(String(display(p.potential)),W-330,470);const pw=g.measureText(String(display(p.potential))).width;g.fillStyle='#8b9096';g.font='700 44px "Barlow Condensed",sans-serif';g.fillText('/8',W-330+pw+8,470);
+for(let k=0;k<8;k++){g.fillStyle=k<Math.round(Number(p.potential||0))?'#15171a':'#dcd7ca';g.fillRect(W-330+k*33,494,27,18)}
+g.fillStyle='#545b63';g.font='700 28px "Barlow Condensed",sans-serif';g.fillText(`MARKET VALUE ${display(p.marketValue)}`,W-330,556);
+g.fillStyle='#8b9096';g.font='600 26px "Barlow Condensed",sans-serif';g.fillText('gooner1031.github.io/n5-archive1  ·  @N5Scouting',64,H-40);
 return new Promise(res=>c.toBlob(res,'image/png'))}
 async function shareImage(p){try{const blob=await makeShareImage(p);if(!blob)throw 0;const file=new File([blob],`n5-${p.__slug}.png`,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:playerTweet(p)});return}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);showToast('画像を保存しました')}catch(e){if(e&&e.name==='AbortError')return;showToast('画像を作れませんでした')}}
 
@@ -573,11 +674,15 @@ document.addEventListener('click',e=>{
   const gt=t.closest('[data-goto]');if(gt){goTab(gt.dataset.goto);return}
   if(t.closest('[data-reset]')){resetFilters();return}
 });
-el('trackCard').addEventListener('click',()=>{resetFilters();state.sort='gain';state.dir='desc';state.view='table';goTab('find')});
+const showGain=()=>{resetFilters();state.sort='gain';state.dir='desc';state.view='table';goTab('find')};
+el('trackCard').addEventListener('click',showGain);el('trackMore').addEventListener('click',showGain);
+el('quick').addEventListener('click',e=>{const b=e.target.closest('[data-quick]');if(!b)return;resetFilters();const k=b.dataset.quick;if(k==='u21'||k==='lefty')state[k]=true;else{state.sort=k;state.dir='desc'}goTab('find')});
+el('moreFiltersBtn').addEventListener('click',()=>{const m=el('moreFilters');if(!m.hidden&&moreCount())return;m.hidden=!m.hidden;el('moreFiltersBtn').setAttribute('aria-expanded',String(!m.hidden))});
 el('seeAllBtn').addEventListener('click',()=>{resetFilters();state.sort='latest';state.dir='desc';goTab('find')});
 let dt=null;refs.search.addEventListener('input',e=>{clearTimeout(dt);dt=setTimeout(()=>{const had=!!state.q;state.q=e.target.value.trim();if(state.q&&!had&&state.sort===DEFAULTS.sort)state.sort='relevance';if(!state.q&&state.sort==='relevance')state.sort=DEFAULTS.sort;render()},80)});
 el('searchClear').addEventListener('click',()=>{state.q='';if(state.sort==='relevance')state.sort=DEFAULTS.sort;render();refs.search.focus()});
-el('sortChips').addEventListener('click',e=>{const b=e.target.closest('[data-sort]');if(!b)return;const k=b.dataset.sort;if(k===state.sort){if(k!=='relevance')state.dir=state.dir==='desc'?'asc':'desc'}else{state.sort=k;state.dir='desc'}render()});
+el('sortSelect').addEventListener('change',e=>{state.sort=e.target.value;state.dir='desc';render()});
+el('sortDir').addEventListener('click',()=>{state.dir=state.dir==='desc'?'asc':'desc';render()});
 el('filterChips').addEventListener('click',e=>{const p=e.target.closest('[data-pos]');if(p){state.pos=state.pos===p.dataset.pos?'':p.dataset.pos;render();return}const tg=e.target.closest('[data-toggle]');if(tg){const k=tg.dataset.toggle;state[k]=!state[k];render()}});
 [['league',refs.league],['nat',refs.nat],['club',refs.club],['year',refs.year]].forEach(([k,s])=>s.addEventListener('change',()=>{state[k]=s.value;render()}));
 refs.pot.addEventListener('change',()=>{state.potential=refs.pot.value;render()});
