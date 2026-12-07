@@ -6,17 +6,22 @@ N5 Scouting（@N5Scouting）の若手選手データベース。GitHub Pages で
 下タブ5つ：ホーム / 探す / 保存 / 掲示板（準備中） / その他
 
 ## 選手データ（players.js）
-1人ぶんの主な項目：
+`window.PLAYERS` に1人1オブジェクトで入っています。主な項目：
 
 | 項目 | 意味 |
 | --- | --- |
-| `marketValueNum` | 最新の市場価値（百万ユーロ）。Transfermarkt を見て手で更新する |
-| `valueAtPostNum` | N5 が紹介した日の市場価値（百万ユーロ）。一度入れたら変えない |
-| `postedAt` | N5 が紹介した日（YYYY-MM-DD） |
+| `ja` / `en` | 名前（日本語 / 英字） |
+| `born` | 生年月日（YYYY-MM-DD） |
+| `positions` | ポジションの配列。先頭がメイン |
+| `value` / `valueM` | N5 が紹介した日の市場価値（表示用 / 百万ユーロ） |
+| `valueNow` / `valueNowM` | 最新の市場価値（任意）。入れると表示と並び替えがこの値になる |
 | `potential` | N5 独自の8段階評価 |
+| `postedAt` | N5 が紹介した日時 |
 
-`valueAtPostNum` は記録として残していますが、今は画面に出していません。
-市場価値が変わったら `marketValueNum`（と表示用の `marketValue`）を書き換えると、表示と「市場価値」の並び替えに反映されます。
+## アプリからの追加・編集
+「その他」→「編集モード」をオンにすると、右上の＋（追加）と選手詳細の「編集」「削除」が出ます。
+保存すると GitHub の Issue 作成画面が開くので「Submit new issue」を押します。
+`.github/workflows/edit-player.yml` が内容を players.js に書き込んで main に入れ、1〜2分でサイトに反映されます（リポジトリの持ち主が作った Issue だけが反映されます）。
 
 ## デザイン
 「スカウトノート」風のライトテーマ。色は `index.html` 冒頭の `:root` にまとめています。

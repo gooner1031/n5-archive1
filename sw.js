@@ -1,5 +1,5 @@
 // N5 service worker: offline shell + fresh data.
-const VERSION = 'n5-v4';
+const VERSION = 'n5-v5';
 const SHELL = ['./', 'index.html', 'players.js', 'clubs.js', 'n5-icon.png', 'favicon.png', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 

@@ -1,0 +1,51 @@
+name: Apply edit from the app
+
+# The app's edit mode opens a GitHub issue (marked n5-edit:v1) holding the change as JSON.
+# Only issues opened by the repository owner are applied; they are committed straight to main.
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: players-js
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    if: contains(github.event.issue.body, 'n5-edit:v1') && github.event.issue.user.login == github.repository_owner && github.event.issue.state == 'open'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply the edit to players.js
+        id: apply
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: python3 scripts/apply_edit.py
+      - name: Commit to main
+        if: steps.apply.outputs.changed == 'true'
+        env:
+          ISSUE: ${{ github.event.issue.number }}
+          NAME: ${{ steps.apply.outputs.name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add players.js
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -m "Edit player from app: ${NAME} (#${ISSUE})"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 5; done
+      - name: Close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+          CHANGED: ${{ steps.apply.outputs.changed }}
+          REASON: ${{ steps.apply.outputs.reason }}
+        run: |
+          if [ "$CHANGED" = "true" ]; then
+            gh issue close "$ISSUE" --comment "反映しました。1〜2分でアプリに出ます。"
+          else
+            gh issue comment "$ISSUE" --body "反映できませんでした: ${REASON:-不明なエラー}"
+          fi
