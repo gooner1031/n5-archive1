@@ -34,13 +34,13 @@
 <style>
 /* ============ N5 design system: "scout notebook" ============
    Colour: warm paper, ink-black text, lime used like a highlighter pen (actions, current tab, marks).
-   Rising values use a dark green that reads on paper. Club colours appear only as thin marks.
+   Club colours appear only as thin marks.
    Type: Noto Sans JP for reading, Barlow Condensed for names and numbers. */
 :root{
   --bg:#f4f1ea; --surface:#fffdf8; --surface-2:#ece8dd; --surface-3:#dcd7ca;
   --line:rgba(21,23,26,.09); --line-2:rgba(21,23,26,.2); --ink:#15171a;
   --text:#15171a; --text-2:#545b63; --text-3:#8b9096;
-  --lime:#c6f432; --lime-ink:#15171a; --lime-soft:rgba(198,244,50,.32); --up:#3d7a0c; --red:#d43d3d;
+  --lime:#c6f432; --lime-ink:#15171a; --lime-soft:rgba(198,244,50,.32);
   --sans:"Noto Sans JP",system-ui,-apple-system,"Hiragino Sans",sans-serif;
   --num:"Barlow Condensed","Noto Sans JP",sans-serif;
   --r-lg:18px; --r-md:14px; --r-sm:10px; --edge:0 0 0 1px var(--line),0 1px 2px rgba(21,23,26,.04);
@@ -104,7 +104,6 @@ a{color:inherit}
 .pips{display:inline-flex;gap:3px;vertical-align:middle}
 .pips i{width:7px;height:12px;border-radius:2px;background:var(--surface-3)}
 .pips i.on{background:var(--ink)}
-.up{color:var(--up)} .down{color:var(--red)} .flat{color:var(--text-3)}
 .empty{padding:44px 16px;text-align:center;color:var(--text-2);font-size:14px}
 .empty b{display:block;font:800 18px/1.4 var(--sans);color:var(--text);margin-bottom:6px}
 .empty .btn{margin-top:16px}
@@ -127,13 +126,6 @@ a{color:inherit}
 .pick-actions{display:flex;gap:8px;margin-top:18px}
 .pick-actions .btn-primary{flex:1}
 
-/* ---------- home: track record ---------- */
-.track{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;padding:0;border:0;background:none;text-align:left}
-.track>span{display:block;padding:14px 14px 12px;border-radius:var(--r-md);background:var(--surface);box-shadow:var(--edge)}
-.track small{display:block;font:500 11px/1.3 var(--sans);color:var(--text-2)}
-.track b{display:block;margin-top:6px;font:800 34px/1 var(--num)}
-.track b small{display:inline;font:600 13px/1 var(--sans);color:var(--text-3);margin-left:3px}
-.track-note{margin:8px 2px 0;color:var(--text-3);font-size:12px}
 
 /* ---------- quick entries ---------- */
 .quick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -152,7 +144,7 @@ a{color:inherit}
 .row-name{display:block;font:700 15px/1.4 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row-sub{display:block;font:500 12px/1.5 var(--sans);color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row-val{text-align:right;flex:none;font:700 19px/1.1 var(--num);font-variant-numeric:tabular-nums}
-.row-val small{display:block;font:700 14px/1.2 var(--num);margin-top:2px}
+.row-val small{display:block;font:700 14px/1.2 var(--num);margin-top:2px;color:var(--text-3)}
 .row-chev{color:var(--text-3);flex:none;font-size:18px;line-height:1}
 
 /* ---------- support ---------- */
@@ -342,11 +334,6 @@ details.item-wrap[open] .item::after{transform:rotate(135deg)}
     <div class="sec-head" style="margin-top:8px"><h2 id="pickLabel">今日の1人</h2></div>
     <div id="pickCard"></div>
 
-    <section class="sec">
-      <div class="sec-head"><h2>N5の実績<small>Track record</small></h2><button class="link-btn" type="button" id="trackMore">値上がり順で見る</button></div>
-      <button class="track" type="button" id="trackCard"></button>
-      <p class="track-note">紹介した日の市場価値と最新の記録（Transfermarkt）の差</p>
-    </section>
 
     <section class="sec">
       <div class="sec-head"><h2>新着<small>New</small></h2><button class="link-btn" type="button" id="seeAllBtn">すべて見る</button></div>
@@ -401,7 +388,7 @@ details.item-wrap[open] .item::after{transform:rotate(135deg)}
     <div id="results" aria-live="polite"></div>
     <div class="empty" id="emptyState" hidden><b>見つかりませんでした</b>条件をゆるめるか、別の言葉で探してみてください。<br><button class="btn btn-secondary btn-sm" type="button" data-reset>条件をリセット</button></div>
     <div class="share-row"><button class="btn btn-secondary btn-sm" type="button" id="shareXBtn"><svg><use href="#i-x"/></svg>この条件をシェア</button><button class="btn btn-secondary btn-sm" type="button" id="copyUrlBtn"><svg><use href="#i-link"/></svg>URLをコピー</button></div>
-    <p class="fine">「紹介後」は N5 が紹介した日の市場価値（Transfermarkt を手で記録）からの変化です。<button class="reset" type="button" id="resetBtn" hidden>条件をリセット</button></p>
+    <p class="fine">市場価値は Transfermarkt を参照して手で記録しています。<button class="reset" type="button" id="resetBtn" hidden>条件をリセット</button></p>
 
     <details class="angles" id="angles">
       <summary><span class="sum">いろんな角度から見る<small>国籍・リーグ・生年ごとの人数</small></span></summary>
@@ -453,7 +440,7 @@ details.item-wrap[open] .item::after{transform:rotate(135deg)}
       </details>
     </div>
     <p class="group-label">データについて</p>
-    <div class="about">市場価値は Transfermarkt を参照して手で記録しています。「紹介後」は N5 が紹介した日の市場価値と、最新の記録との差です。ポテンシャルは N5 独自の8段階評価です。</div>
+    <div class="about">市場価値は Transfermarkt を参照して手で記録しています。ポテンシャルは N5 独自の8段階評価です。</div>
     <p class="foot"><img src="icons/icon-192.png" alt="" width="40" height="40">N5｜Football Scouting<br>明日のスターを、同じ目線で探す。</p>
   </section>
 </div>
@@ -491,7 +478,7 @@ function readSaved(){try{const p=JSON.parse(lsGet(STORAGE_KEY)||'[]');return Arr
 const saved=new Set(readSaved());
 function persistSaved(){lsSet(STORAGE_KEY,JSON.stringify([...saved]))}
 
-const DEFAULTS={tab:'home',q:'',potential:'all',pos:'',nat:'',club:'',league:'',year:'',u21:false,lefty:false,savedOnly:false,sort:'gain',dir:'desc'};
+const DEFAULTS={tab:'home',q:'',potential:'all',pos:'',nat:'',club:'',league:'',year:'',u21:false,lefty:false,savedOnly:false,sort:'latest',dir:'desc'};
 const state={...DEFAULTS,view:['list','table'].includes(lsGet(VIEW_KEY))?'table':'card'};
 
 /* ---------- data helpers ---------- */
@@ -502,17 +489,13 @@ function tokens(q){return String(q||'').normalize('NFKC').trim().split(/[\s　]+
 function posGroup(pos){const p=String(pos||'').toUpperCase();if(p.includes('GK'))return'GK';if(['CB','LCB','RCB','LB','RB','LWB','RWB','DF'].some(x=>p===x||p.includes(x)))return'DF';if(['DM','CM','AM','LM','RM','MF','LDM','RDM','LCM','RCM','LAM','RAM'].some(x=>p===x||p.includes(x)))return'MF';if(['LW','RW','CF','ST','SS','FW'].some(x=>p===x||p.includes(x)))return'FW';return p||''}
 function ageOf(p){const now=new Date();const m=String(p.birthDate||'').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);if(m){const b=new Date(+m[1],+m[2]-1,+m[3]);let a=now.getFullYear()-b.getFullYear();if(now<new Date(now.getFullYear(),b.getMonth(),b.getDate()))a--;return a}const y=Number(p.birthYear);return y?now.getFullYear()-y:null}
 function num(v){if(v===null||v===undefined||v==='')return null;const n=Number(v);return Number.isFinite(n)?n:null}
-// % change of market value since N5 introduced the player (null when not recorded).
-function gainOf(p){const a=num(p.valueAtPostNum),b=num(p.marketValueNum);if(a===null||b===null||a<=0)return null;return(b-a)/a*100}
-function indexed(p){const fields={nameJa:norm(p.nameJa),nameEn:norm(p.nameEn),club:norm(p.club),nationality:norm(p.nationality),league:norm(p.league),position:norm(p.position),comment:norm(p.comment)};return{...p,__slug:slugify(p),__fields:fields,__posGroup:posGroup(p.position),__age:ageOf(p),__gain:gainOf(p),__value:num(p.marketValueNum)}}
+function indexed(p){const fields={nameJa:norm(p.nameJa),nameEn:norm(p.nameEn),club:norm(p.club),nationality:norm(p.nationality),league:norm(p.league),position:norm(p.position),comment:norm(p.comment)};return{...p,__slug:slugify(p),__fields:fields,__posGroup:posGroup(p.position),__age:ageOf(p),__value:num(p.marketValueNum)}}
 const players=DATA.map(indexed);
 function clubColor(name){const n=norm(name);if(n){for(const [keys,c] of CLUBS){if(keys.some(k=>n.includes(norm(k))))return c}}let h=0;for(const ch of String(name||'N5'))h=(h*31+ch.charCodeAt(0))%360;return`hsl(${h} 72% 62%)`}
 function display(v,f='—'){return v===0?'0':(v?String(v):f)}
 function formatDate(date){if(!date)return'—';const d=new Date(`${date}T00:00:00`);if(Number.isNaN(d.getTime()))return date;return new Intl.DateTimeFormat('ja-JP',{year:'numeric',month:'short',day:'numeric'}).format(d)}
 function shortDate(date){const m=String(date||'').match(/^\d{4}-(\d{2})-(\d{2})/);return m?`${m[1]}.${m[2]}`:''}
 function money(p){const v=p.__value;if(v===null)return display(p.marketValue);if(v>=10)return`€${Math.round(v)}M`;if(v>=1)return`€${(Math.round(v*10)/10)}M`;return`€${Math.round(v*1000)}K`}
-function gainText(g){if(g===null)return'—';const r=Math.round(g);if(r===0)return'±0%';return(r>0?'+':'')+r+'%'}
-function gainCls(g){if(g===null)return'flat';const r=Math.round(g);return r>0?'up':r<0?'down':'flat'}
 function footJa(f){return{R:'右',L:'左',B:'両'}[String(f||'').toUpperCase()]||display(f)}
 function splitName(en){const parts=String(en||'').trim().split(/\s+/);if(parts.length<2)return['',parts[0]||''];return[parts.slice(0,-1).join(' '),parts[parts.length-1]]}
 function isLefty(p){const f=String(p.foot||'').toUpperCase();return f==='L'||f.includes('左')}
@@ -524,18 +507,17 @@ function scoreSearch(p,q){const qs=tokens(q);if(!qs.length)return 1;const f=p.__
 function passPotential(p){if(state.potential==='all')return true;if(state.potential==='low')return Number(p.potential||0)<=4;return Number(p.potential)===Number(state.potential)}
 // Each sort's "desc" is the natural "best first" order; tapping the active chip flips it.
 const SORTS={
-  gain:{label:'紹介後の値上がり',key:p=>p.__gain},
+  latest:{label:'新着',key:p=>p.postedAt?Date.parse(p.postedAt):null},
   young:{label:'若い順',key:p=>p.__age===null?null:-p.__age},
   value:{label:'市場価値',key:p=>p.__value},
   potential:{label:'ポテンシャル',key:p=>num(p.potential)},
-  latest:{label:'新着',key:p=>p.postedAt?Date.parse(p.postedAt):null},
   name:{label:'名前',text:p=>p.nameJa},
   relevance:{label:'関連度',hidden:true}
 };
-const SORT_ALIAS={birthYear:'young',nameJa:'name',nameEn:'name',nat:'name',league:'name'};
+const SORT_ALIAS={gain:'latest',birthYear:'young',nameJa:'name',nameEn:'name',nat:'name',league:'name'};
 function filteredPlayers(){
   const rows=players.map(p=>({p,score:scoreSearch(p,state.q)})).filter(({p,score})=>score&&passPotential(p)&&(!state.pos||p.__posGroup===state.pos)&&(!state.nat||p.nationality===state.nat)&&(!state.club||p.club===state.club)&&(!state.league||p.league===state.league)&&(!state.year||String(p.birthYear)===String(state.year))&&(!state.u21||(p.__age!==null&&p.__age<=21))&&(!state.lefty||isLefty(p))&&(!state.savedOnly||saved.has(p.__slug)));
-  const s=SORTS[state.sort]||SORTS.gain,sign=state.dir==='asc'?-1:1;
+  const s=SORTS[state.sort]||SORTS.latest,sign=state.dir==='asc'?-1:1;
   rows.sort((a,b)=>{
     if(state.sort==='relevance')return(b.score-a.score)||byLatest(a.p,b.p);
     if(s.text){const c=String(s.text(a.p)||'').localeCompare(String(s.text(b.p)||''),'ja');return c*sign||byLatest(a.p,b.p)}
@@ -551,8 +533,8 @@ function subLine(p){return[[display(p.flag,''),display(p.position)].join(' ').tr
 function pips(n){const v=Math.max(0,Math.min(8,Math.round(Number(n)||0)));return`<span class="pips" role="img" aria-label="ポテンシャル ${v}/8">${Array.from({length:8},(_,i)=>`<i class="${i<v?'on':''}"></i>`).join('')}</span>`}
 function potText(p){return p.potential!=null&&p.potential!==''?String(p.potential):'—'}
 function xUrlOf(p){return p.xUrl&&/^https:\/\/x\.com\//i.test(p.xUrl)?p.xUrl:''}
-function rowHTML(p,mode){const g=p.__gain;const right=mode==='new'?`<span class="row-val">${esc(money(p))}<small class="flat">${esc(shortDate(p.postedAt)||'')}</small></span>`:`<span class="row-val">${esc(money(p))}<small class="${gainCls(g)}">${esc(gainText(g))}</small></span>`;return`<button class="row" type="button" data-open="${esc(p.__slug)}" style="--club:${esc(clubColor(p.club))}"><span class="dot"></span><span class="row-main"><span class="row-name">${esc(display(p.nameJa))}</span><span class="row-sub">${esc(subLine(p))}</span></span>${right}</button>`}
-function cardHTML(p){const g=p.__gain;return`<article class="pcard" style="--club:${esc(clubColor(p.club))}">${heartBtn(p)}<button class="pcard-open" type="button" data-open="${esc(p.__slug)}"><div class="pcard-top"><span class="tag">${esc(display(p.position))}</span><span>${esc(p.__age!==null?p.__age+'歳':'—')}</span><span>${esc(display(p.flag,''))} ${esc(display(p.nationality))}</span></div><h3 class="pcard-name">${esc(display(p.nameJa))}</h3><p class="pcard-en">${esc(display(p.nameEn,''))} · ${esc(display(p.club))}</p><p class="pcard-note">${esc(display(p.comment,''))}</p><div class="pcard-stats"><div><small>ポテンシャル</small>${pips(p.potential)}</div><div><small>市場価値</small><b>${esc(money(p))}</b></div><div><small>紹介後</small><b class="${gainCls(g)}">${esc(gainText(g))}</b></div><div><small>紹介日</small><b>${esc(shortDate(p.postedAt)||'—')}</b></div></div></button></article>`}
+function rowHTML(p){return`<button class="row" type="button" data-open="${esc(p.__slug)}" style="--club:${esc(clubColor(p.club))}"><span class="dot"></span><span class="row-main"><span class="row-name">${esc(display(p.nameJa))}</span><span class="row-sub">${esc(subLine(p))}</span></span><span class="row-val">${esc(money(p))}<small>${esc(shortDate(p.postedAt)||'')}</small></span></button>`}
+function cardHTML(p){return`<article class="pcard" style="--club:${esc(clubColor(p.club))}">${heartBtn(p)}<button class="pcard-open" type="button" data-open="${esc(p.__slug)}"><div class="pcard-top"><span class="tag">${esc(display(p.position))}</span><span>${esc(p.__age!==null?p.__age+'歳':'—')}</span><span>${esc(display(p.flag,''))} ${esc(display(p.nationality))}</span></div><h3 class="pcard-name">${esc(display(p.nameJa))}</h3><p class="pcard-en">${esc(display(p.nameEn,''))} · ${esc(display(p.club))}</p><p class="pcard-note">${esc(display(p.comment,''))}</p><div class="pcard-stats"><div><small>ポテンシャル</small>${pips(p.potential)}</div><div><small>市場価値</small><b>${esc(money(p))}</b></div><div><small>紹介日</small><b>${esc(shortDate(p.postedAt)||'—')}</b></div></div></button></article>`}
 
 /* ---------- home ---------- */
 function todayJST(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo'}).format(new Date())}
@@ -561,13 +543,9 @@ function renderHome(){
   if(!p){el('pickCard').innerHTML='<div class="empty">まだ選手がいません</div>';}
   else{
     el('pickLabel').textContent=p.postedAt===todayJST()?'今日の1人':`最新の紹介 · ${shortDate(p.postedAt)}`;
-    const [first,last]=splitName(p.nameEn);const url=xUrlOf(p),g=p.__gain;
-    el('pickCard').innerHTML=`<article class="pick" data-open="${esc(p.__slug)}" style="--club:${esc(clubColor(p.club))}"><div class="pick-tags"><span class="tag">${esc(display(p.position))}</span>${p.__age!==null?`<span class="tag">${esc(p.__age)}歳</span>`:''}<span class="tag">${esc(display(p.flag,''))} ${esc(display(p.nationality))}</span></div>${first?`<div class="pick-first">${esc(first)}</div>`:''}<div class="pick-last"><span class="hl">${esc(last||p.nameJa)}</span></div><p class="pick-ja">${esc(display(p.nameJa))} · ${esc(display(p.club))}</p>${p.comment?`<p class="pick-note">${esc(p.comment)}</p>`:''}<div class="stats3"><div><small>ポテンシャル</small><b class="num">${esc(potText(p))}<small>/8</small></b>${pips(p.potential)}</div><div><small>市場価値</small><b>${esc(money(p))}</b></div><div><small>紹介後</small><b class="${gainCls(g)}">${esc(gainText(g))}</b></div></div><div class="pick-actions"><a class="btn btn-primary" href="${esc(url||'#')}" target="_blank" rel="noopener noreferrer" ${url?'':'aria-disabled="true"'} data-stop>紹介ツリーを読む</a>${heartBtn(p)}<button class="heart-btn" type="button" data-share-x="${esc(p.__slug)}" aria-label="Xでシェア"><svg><use href="#i-x"/></svg></button></div></article>`}
-  // Track record: players whose recorded market value rose since N5 introduced them.
-  const withGain=players.filter(x=>x.__gain!==null),ups=withGain.filter(x=>Math.round(x.__gain)>0);
-  const avg=withGain.length?withGain.reduce((s,x)=>s+x.__gain,0)/withGain.length:null;
-  el('trackCard').innerHTML=`<span><small>紹介した選手</small><b>${players.length}<small>人</small></b></span><span><small>値上がりした</small><b class="${ups.length?'up':''}">${ups.length}<small>/ ${withGain.length}</small></b></span><span><small>平均の変化</small><b class="${gainCls(avg)}">${esc(gainText(avg))}</b></span>`;
-  el('newList').innerHTML=latest.slice(0,5).map(x=>rowHTML(x,'new')).join('');
+    const [first,last]=splitName(p.nameEn);const url=xUrlOf(p);
+    el('pickCard').innerHTML=`<article class="pick" data-open="${esc(p.__slug)}" style="--club:${esc(clubColor(p.club))}"><div class="pick-tags"><span class="tag">${esc(display(p.position))}</span>${p.__age!==null?`<span class="tag">${esc(p.__age)}歳</span>`:''}<span class="tag">${esc(display(p.flag,''))} ${esc(display(p.nationality))}</span></div>${first?`<div class="pick-first">${esc(first)}</div>`:''}<div class="pick-last"><span class="hl">${esc(last||p.nameJa)}</span></div><p class="pick-ja">${esc(display(p.nameJa))} · ${esc(display(p.club))}</p>${p.comment?`<p class="pick-note">${esc(p.comment)}</p>`:''}<div class="stats3"><div><small>ポテンシャル</small><b class="num">${esc(potText(p))}<small>/8</small></b>${pips(p.potential)}</div><div><small>市場価値</small><b>${esc(money(p))}</b></div><div><small>紹介日</small><b>${esc(shortDate(p.postedAt)||'—')}</b></div></div><div class="pick-actions"><a class="btn btn-primary" href="${esc(url||'#')}" target="_blank" rel="noopener noreferrer" ${url?'':'aria-disabled="true"'} data-stop>紹介ツリーを読む</a>${heartBtn(p)}<button class="heart-btn" type="button" data-share-x="${esc(p.__slug)}" aria-label="Xでシェア"><svg><use href="#i-x"/></svg></button></div></article>`}
+  el('newList').innerHTML=latest.slice(0,5).map(x=>rowHTML(x)).join('');
 }
 
 /* ---------- find ---------- */
@@ -589,7 +567,7 @@ function renderFind(){
   const list=filteredPlayers();
   refs.meta.innerHTML=`<b>${list.length}</b>人${list.length!==players.length?` <span style="color:var(--text-3)">/ ${players.length}</span>`:''}`;el('resetBtn').hidden=!filtersActive();
   refs.empty.hidden=list.length>0;
-  refs.results.innerHTML=!list.length?'':state.view==='table'?`<div class="rows">${list.map(p=>rowHTML(p,'table')).join('')}</div>`:`<div class="cards">${list.map(cardHTML).join('')}</div>`;
+  refs.results.innerHTML=!list.length?'':state.view==='table'?`<div class="rows">${list.map(p=>rowHTML(p)).join('')}</div>`:`<div class="cards">${list.map(cardHTML).join('')}</div>`;
   renderAngles();
 }
 
@@ -601,7 +579,7 @@ function renderAngles(){el('anglesTabs').innerHTML=Object.entries(ANGLES).map(([
   el('anglesBars').innerHTML=rows.map(r=>{const on=String(state[a.key])===r.v;const col=a.color?clubColor(r.v):'';return`<button type="button" class="angle-row ${on?'is-on':''}" data-angle-val="${esc(r.v)}" ${col?`style="--bar:${esc(col)}"`:''}><span>${a.flag?esc(display(a.flag(r.p),''))+' ':''}${esc(r.v)}${a.suffix||''}</span><span class="t"><i style="width:${Math.max(6,r.n/max*100)}%"></i></span><b>${r.n}</b></button>`}).join('')||'<p class="empty">データがありません</p>'}
 
 /* ---------- saved ---------- */
-function renderSaved(){const list=players.filter(p=>saved.has(p.__slug)).sort(byLatest);el('savedList').innerHTML=list.length?`<div class="rows">${list.map(p=>rowHTML(p,'table')).join('')}</div>`:'';el('savedEmpty').hidden=list.length>0;el('savedMeta').textContent=list.length?`${list.length}人 · 新しく紹介された順`:'';el('savedActions').hidden=!list.length}
+function renderSaved(){const list=players.filter(p=>saved.has(p.__slug)).sort(byLatest);el('savedList').innerHTML=list.length?`<div class="rows">${list.map(p=>rowHTML(p)).join('')}</div>`:'';el('savedEmpty').hidden=list.length>0;el('savedMeta').textContent=list.length?`${list.length}人 · 新しく紹介された順`:'';el('savedActions').hidden=!list.length}
 
 /* ---------- shell ---------- */
 function renderCounts(){document.querySelectorAll('[data-fav-count]').forEach(b=>{b.textContent=saved.size;b.hidden=!saved.size})}
@@ -626,13 +604,13 @@ function resetFilters(){Object.assign(state,{q:'',potential:'all',pos:'',nat:'',
 function xIntent(text,url){return`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`}
 function playerUrl(p){return`${SITE}?p=${encodeURIComponent(p.__slug)}`}
 function playerTweet(p){const tag=String(p.club||'').replace(/[\s　.\-]/g,'');return`【N5 SCOUTING】\n${p.nameJa}（${display(p.clubFlag,'')}${display(p.club)}／${display(p.position)}）\nPOTENTIAL ${display(p.potential)}/8 ｜ ${display(p.nationality)} ${display(p.birthYear)}年生\n${p.comment?p.comment+'\n':''}#N5Scouting${tag?' #'+tag:''}`}
-function modalHTML(p){const url=xUrlOf(p);const [first,last]=splitName(p.nameEn);const g=p.__gain;
+function modalHTML(p){const url=xUrlOf(p);const [first,last]=splitName(p.nameEn);
   const fact=(l,v)=>`<div><small>${esc(l)}</small><b>${esc(display(v))}</b></div>`;
-  return`<div class="phero"><div class="pick-tags"><span class="tag">${esc(display(p.position))}</span>${p.__age!==null?`<span class="tag">${esc(p.__age)}歳</span>`:''}<span class="tag">${esc(display(p.flag,''))} ${esc(display(p.nationality))}</span></div>${first?`<div class="first">${esc(first)}</div>`:''}<h2 id="modalPlayerName" class="last"><span class="hl">${esc(last||p.nameJa)}</span></h2><p class="ja">${esc(display(p.nameJa))} · ${esc(display(p.clubFlag,''))} ${esc(display(p.club))}</p><div class="stats3"><div><small>ポテンシャル</small><b>${esc(potText(p))}<small>/8</small></b>${pips(p.potential)}</div><div><small>市場価値</small><b>${esc(money(p))}</b></div><div><small>紹介後</small><b class="${gainCls(g)}">${esc(gainText(g))}</b></div></div></div>
+  return`<div class="phero"><div class="pick-tags"><span class="tag">${esc(display(p.position))}</span>${p.__age!==null?`<span class="tag">${esc(p.__age)}歳</span>`:''}<span class="tag">${esc(display(p.flag,''))} ${esc(display(p.nationality))}</span></div>${first?`<div class="first">${esc(first)}</div>`:''}<h2 id="modalPlayerName" class="last"><span class="hl">${esc(last||p.nameJa)}</span></h2><p class="ja">${esc(display(p.nameJa))} · ${esc(display(p.clubFlag,''))} ${esc(display(p.club))}</p><div class="stats3"><div><small>ポテンシャル</small><b>${esc(potText(p))}<small>/8</small></b>${pips(p.potential)}</div><div><small>市場価値</small><b>${esc(money(p))}</b></div><div><small>紹介日</small><b>${esc(shortDate(p.postedAt)||'—')}</b></div></div></div>
   <div class="note-box"><h3 class="hl">N5 SCOUT NOTE</h3><p>${esc(display(p.comment,'スカウトノート未登録'))}</p></div>
   <div class="player-actions"><a class="btn btn-primary" href="${esc(url||'#')}" target="_blank" rel="noopener noreferrer" ${url?'':'aria-disabled="true"'}>N5の紹介ツリーを読む ↗</a></div>
   <div class="sub-actions"><button class="btn btn-secondary" type="button" data-share-img="${esc(p.__slug)}"><svg><use href="#i-image"/></svg>画像</button><button class="btn btn-secondary" type="button" data-copy-player="${esc(p.__slug)}"><svg><use href="#i-link"/></svg>URL</button><a class="btn btn-secondary" href="https://ofuse.me/75e1ca7c" target="_blank" rel="noopener noreferrer">☕ 応援</a></div>
-  <div class="facts">${fact('クラブ',`${display(p.clubFlag,'')} ${display(p.club)}`)}${fact('リーグ',p.league)}${fact('国籍',`${display(p.flag,'')} ${display(p.nationality)}`)}${fact('生年月日',display(p.birthDate,p.birthYear))}${fact('身長',p.height)}${fact('利き足',footJa(p.foot))}${fact('N5 紹介日',formatDate(p.postedAt))}${fact('紹介時の市場価値',num(p.valueAtPostNum)!==null?money({__value:num(p.valueAtPostNum)}):'')}${fact('最新の市場価値（記録）',p.marketValue)}</div>`}
+  <div class="facts">${fact('クラブ',`${display(p.clubFlag,'')} ${display(p.club)}`)}${fact('リーグ',p.league)}${fact('国籍',`${display(p.flag,'')} ${display(p.nationality)}`)}${fact('生年月日',display(p.birthDate,p.birthYear))}${fact('身長',p.height)}${fact('利き足',footJa(p.foot))}${fact('N5 紹介日',formatDate(p.postedAt))}${fact('市場価値（記録）',p.marketValue)}</div>`}
 function renderModalTop(p){const on=saved.has(p.__slug);el('modalTopActions').innerHTML=`<button class="icon-btn ${on?'is-saved':''}" type="button" data-save="${esc(p.__slug)}" aria-pressed="${on}" aria-label="${on?'保存を解除':'選手を保存'}">${heartSvg}</button><button class="icon-btn" type="button" data-share-x="${esc(p.__slug)}" aria-label="Xでシェア"><svg><use href="#i-x"/></svg></button>`}
 function openModal(slug,push=true){const p=findPlayer(slug);if(!p)return;lastFocused=document.activeElement;refs.modalContent.innerHTML=modalHTML(p);renderModalTop(p);refs.modalBackdrop.style.setProperty('--club',clubColor(p.club));refs.modalBackdrop.hidden=false;refs.modalBackdrop.scrollTop=0;refs.modalBackdrop.dataset.slug=slug;document.body.classList.add('modal-open');refs.modalClose.focus();if(push)syncUrl()}
 function closeModal(){if(refs.modalBackdrop.hidden)return;refs.modalBackdrop.hidden=true;delete refs.modalBackdrop.dataset.slug;document.body.classList.remove('modal-open');syncUrl();if(lastFocused?.focus)lastFocused.focus()}
@@ -674,8 +652,6 @@ document.addEventListener('click',e=>{
   const gt=t.closest('[data-goto]');if(gt){goTab(gt.dataset.goto);return}
   if(t.closest('[data-reset]')){resetFilters();return}
 });
-const showGain=()=>{resetFilters();state.sort='gain';state.dir='desc';state.view='table';goTab('find')};
-el('trackCard').addEventListener('click',showGain);el('trackMore').addEventListener('click',showGain);
 el('quick').addEventListener('click',e=>{const b=e.target.closest('[data-quick]');if(!b)return;resetFilters();const k=b.dataset.quick;if(k==='u21'||k==='lefty')state[k]=true;else{state.sort=k;state.dir='desc'}goTab('find')});
 el('moreFiltersBtn').addEventListener('click',()=>{const m=el('moreFilters');if(!m.hidden&&moreCount())return;m.hidden=!m.hidden;el('moreFiltersBtn').setAttribute('aria-expanded',String(!m.hidden))});
 el('seeAllBtn').addEventListener('click',()=>{resetFilters();state.sort='latest';state.dir='desc';goTab('find')});
