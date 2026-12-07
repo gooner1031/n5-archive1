@@ -2,7 +2,8 @@
 """Read an X post URL from an issue body, extract the player with Claude, append to players.js."""
 import datetime, html, json, os, re, sys, urllib.parse, urllib.request
 
-PLAYERS_JS = "players.js"
+sys.path.insert(0, os.path.dirname(__file__))
+import players_io  # noqa: E402
 MODEL = "claude-sonnet-5-5"
 
 
@@ -44,17 +45,17 @@ def post_text(tweet_id):
 
 def posted_at(tweet_id):
     ms = (int(tweet_id) >> 22) + 1288834974657  # snowflake -> unix ms
-    jst = datetime.timezone(datetime.timedelta(hours=9))
-    return datetime.datetime.fromtimestamp(ms / 1000, jst).strftime("%Y-%m-%d")
+    return datetime.datetime.fromtimestamp(ms / 1000, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
 
 
 PROMPT = """以下はサッカーの若手選手を紹介するX投稿です。投稿内容から選手情報を抽出し、JSONだけを返してください。
 投稿から分からない項目は、あなたの知識で分かる範囲で補い、確信が持てない項目は null にしてください。推測で埋めないこと。
 
-必須キー: nameJa(カタカナ), nameEn, flag(国旗絵文字), nationality(日本語), birthYear(数値), birthDate("YYYY年M月D日"),
-height("179cm"), foot("R"/"L"/"B"), position(AM, CM, ST, CB, GK など), club, clubFlag, league,
-marketValue("€40.00m"), marketValueNum(百万ユーロの数値), potential(0-8の整数。投稿に評価があれば使う。なければ null),
-comment(投稿のキャッチコピー。投稿の言葉を優先し、なければ30字程度で要約)
+キー: ja(日本語名), en(ラテン文字の名前), flag(国旗絵文字), natName(国籍の日本語名), born("YYYY-MM-DD"),
+heightCm(数値), foot("R"/"L"/"B"), positions(略称の配列。例 ["AM","CM"]), club(日本語のクラブ名), clubFlag(リーグの国の国旗絵文字),
+league(日本語のリーグ名。例 "プレミアリーグ"), value(市場価値の表記。例 "€29M"), valueM(百万ユーロの数値),
+potential(★の数。0-8の整数。なければ null), blurb(項目行のあとの紹介文。改行は \\n),
+accent(クラブのメインカラーに近いもの "red"|"yellow"|"orange"|"green"|"sky"|"blue"|"purple"|"white")
 
 補足メモ: {memo}
 
@@ -78,14 +79,6 @@ def ask_claude(text, memo):
     return json.loads(m.group(0))
 
 
-def js_value(v):
-    return json.dumps(v, ensure_ascii=False)
-
-
-ORDER = ["nameJa", "nameEn", "flag", "nationality", "birthYear", "birthDate", "height", "foot", "position",
-         "club", "clubFlag", "league", "marketValue", "marketValueNum", "valueAtPostNum", "potential", "comment", "xUrl", "postedAt"]
-
-
 def main():
     body = os.environ.get("ISSUE_BODY", "")
     m = re.search(r"https?://(?:x|twitter)\.com/[^\s]*?/status/(\d+)", body)
@@ -96,9 +89,8 @@ def main():
     mm = re.search(r"### 補足（任意）\s*(.*)", body, re.S)
     if mm and mm.group(1).strip() != "_No response_":
         memo = mm.group(1).strip()
-    src = open(PLAYERS_JS, encoding="utf-8").read()
-    xurl = f"https://x.com/i/status/{tid}"
-    if xurl in src:
+    players = players_io.load()
+    if any(tid in (p.get("url") or "") for p in players):
         fail("この投稿は登録済みです")
     text = post_text(tid)
     if not text:
@@ -109,21 +101,24 @@ def main():
         raise
     except Exception as e:
         fail(f"解析に失敗しました: {e}")
-    if not p.get("nameJa") or not p.get("nameEn"):
+    if not p.get("ja") and not p.get("en"):
         fail("投稿から選手名を読み取れませんでした")
-    if p["nameEn"].lower() in src.lower():
-        fail(f"{p['nameEn']} は登録済みです")
-    p["xUrl"] = xurl
-    p["postedAt"] = posted_at(tid)
-    if p.get("marketValueNum") is not None:
-        p["valueAtPostNum"] = p["marketValueNum"]  # value on the day N5 introduced the player
-    lines = [f"    {k}: {js_value(p[k])}" for k in ORDER if p.get(k) is not None]
-    entry = "  {\n" + ",\n".join(lines) + "\n  }"
-    idx = src.rindex("];")
-    head = src[:idx].rstrip()
-    new = head + ",\n" + entry + "\n" + src[idx:]
-    open(PLAYERS_JS, "w", encoding="utf-8").write(new)
-    out(added="true", name=p["nameEn"])
+    if p.get("en") and any((x.get("en") or "").lower() == p["en"].lower() for x in players):
+        fail(f"{p['en']} は登録済みです")
+    base = re.sub(r"[^a-z0-9]+", "-", (p.get("en") or "").lower()).strip("-") or f"p-{tid}"
+    pid, n = base, 2
+    while any(x.get("id") == pid for x in players):
+        pid, n = f"{base}-{n}", n + 1
+    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    doc = {"id": pid}
+    for k in ["ja", "en", "flag", "natName", "heightCm", "foot", "born", "club", "clubFlag", "league",
+              "positions", "value", "valueM", "potential", "blurb", "accent"]:
+        if p.get(k) not in (None, "", []):
+            doc[k] = p[k]
+    doc.update(postedAt=posted_at(tid), potentialMax=8, url=f"https://x.com/N5Scouting/status/{tid}", createdAt=now)
+    players.append(doc)
+    players_io.save(players)
+    out(added="true", name=doc.get("en") or doc.get("ja"))
 
 
 main()
