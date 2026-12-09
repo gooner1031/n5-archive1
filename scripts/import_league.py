@@ -1,4 +1,4 @@
-"""Import a Premier League role-type table into league.js.
+"""Import a Premier League role-type table into league-types.js.
 
 Usage (from the repository root):
     python3 scripts/import_league.py TABLE [--dry-run] [--replace]
@@ -11,7 +11,9 @@ Role and trait names are matched against the dictionary in index.html (ROLES / T
 Nothing is guessed: a name that is not in the dictionary is kept as typed and listed in the report,
 a row whose club is not one of the 20 clubs is skipped and listed, and "判定保留" stays as held.
 
-Rows are merged into league.js by (name, club): a row for a player already there replaces that player's data.
+Each row is matched to a player in league.js (the FPL roster, scripts/fetch_pl_stats.py) by club and name
+(full name, FPL short name, or a surname that only one player at the club has). A row that matches nobody is
+skipped and listed. A row for a player already typed replaces that player's type.
 --replace starts from an empty list instead. --dry-run prints the report without writing.
 """
 import csv
@@ -22,12 +24,22 @@ import sys
 import unicodedata
 from datetime import datetime, timezone
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import players_io  # noqa: E402
 
 LEAGUE_JS = "league.js"
+TYPES_JS = "league-types.js"
+TYPES_HEAD = ("// Premier League 2026/27 role types (in possession / out of possession / traits), keyed by FPL player code.\n"
+              "// Written by scripts/import_league.py from a table. Do not guess roles: a missing role stays missing.\n")
 INDEX_HTML = "index.html"
 
+ALIASES = {
+    "arsenal": ["ars"], "aston-villa": ["villa", "アストンビラ"], "bournemouth": ["afcbournemouth"],
+    "brighton": ["brightonhovealbion", "brightonandhovealbion"], "coventry": ["coventry", "コベントリー", "コヴェントリーシティ", "コベントリーシティ"],
+    "crystal-palace": ["palace"], "everton": ["エバートン"], "hull": ["hull", "ハル"], "ipswich": ["ipswich", "イプスウィッチタウン"],
+    "leeds": ["leeds", "リーズユナイテッド"], "liverpool": ["リバプール"],
+    "man-city": ["mancity", "マンc", "マンシティ"], "man-united": ["manutd", "manunited", "マンu", "マンユナイテッド"],
+    "newcastle": ["newcastle", "ニューカッスルユナイテッド"], "nottingham-forest": ["forest", "nottmforest", "ノッティンガム", "フォレスト"],
+    "tottenham": ["spurs", "tottenham", "スパーズ", "トッテナムホットスパー"],
+}
 POS_GROUP = {"GK": "GK", "CB": "CB", "LCB": "CB", "RCB": "CB", "SB": "SB", "LSB": "SB", "LB": "SB", "RSB": "SB", "RB": "SB",
              "DM": "DM", "CM": "CM", "AM": "IH/AM", "IH": "IH/AM", "WB": "WB/SH", "LWB": "WB/SH", "RWB": "WB/SH",
              "LM": "WB/SH", "RM": "WB/SH", "SH": "WB/SH", "WG": "WG", "LW": "WG", "RW": "WG", "SS": "CF", "CF": "CF", "ST": "CF", "FW": "CF"}
@@ -107,35 +119,21 @@ def find_trait(name):
     return None
 
 
-# ---------- league.js ----------
-def load_league():
-    src = open(LEAGUE_JS, encoding="utf-8").read()
-    i = src.index("window.N5_LEAGUE")
-    head = src[:i]
-    start = src.index("{", i)
-    end = src.rindex("}")
-    return head, json.loads(src[start:end + 1])
+# ---------- league.js (read) / league-types.js (write) ----------
+def load_js(path, var):
+    src = open(path, encoding="utf-8").read()
+    i = src.index(var)
+    return json.loads(src[src.index("{", i):src.rindex("}") + 1])
 
 
-def save_league(head, data):
-    clubs = data["clubs"]
-    order = {c["key"]: n for n, c in enumerate(clubs)}
-    data["players"] = sorted(data["players"], key=lambda p: (order.get(p.get("club"), 99), p.get("en", "").lower()))
-    # One club per line keeps the file readable and diffs small; players are one object each.
-    lines = ['window.N5_LEAGUE = {']
-    for k in ("season", "league"):
-        lines.append('  %s: %s,' % (json.dumps(k), json.dumps(data[k], ensure_ascii=False)))
-    lines.append('  "sources": ' + json.dumps(data["sources"], ensure_ascii=False, indent=2).replace("\n", "\n  ") + ",")
-    lines.append('  "updatedAt": %s,' % json.dumps(data.get("updatedAt", "")))
-    lines.append('  "clubs": [')
-    lines.append(",\n".join("    " + json.dumps(c, ensure_ascii=False) for c in clubs))
-    lines.append('  ],')
-    lines.append('  "players": [' + ("" if data["players"] else "]"))
-    if data["players"]:
-        lines.append(",\n".join("    " + json.dumps(p, ensure_ascii=False) for p in data["players"]))
-        lines.append('  ]')
-    lines.append('};')
-    open(LEAGUE_JS, "w", encoding="utf-8").write(head + "\n".join(lines) + "\n")
+def save_types(types, updated):
+    keys = sorted(types, key=lambda k: (types[k]["club"], types[k]["en"].lower()))
+    lines = ["window.N5_LEAGUE_TYPES = {", '  "updatedAt": %s,' % json.dumps(updated), '  "types": {' + ("" if keys else "}")]
+    if keys:
+        lines.append(",\n".join("    %s: %s" % (json.dumps(k), json.dumps(types[k], ensure_ascii=False)) for k in keys))
+        lines.append("  }")
+    lines.append("};")
+    open(TYPES_JS, "w", encoding="utf-8").write(TYPES_HEAD + "\n".join(lines) + "\n")
 
 
 # ---------- table ----------
@@ -189,25 +187,36 @@ def main(argv):
         sys.exit(__doc__)
     dry, replace = "--dry-run" in argv, "--replace" in argv
     ROLES, TRAITS = load_dictionary()
-    head, data = load_league()
+    league = load_js(LEAGUE_JS, "window.N5_LEAGUE")
+    if not league.get("players"):
+        sys.exit("league.js に選手がいません。先に scripts/fetch_pl_stats.py で名簿を取り込んでください")
+    old = {} if replace else load_js(TYPES_JS, "window.N5_LEAGUE_TYPES").get("types", {})
     clubs = {}
-    for c in data["clubs"]:
-        for a in [c["key"], c["en"], c["ja"]] + c.get("aliases", []):
+    for c in league["clubs"]:
+        for a in [c["key"], c["en"], c["ja"], c.get("short", "")] + ALIASES.get(c["key"], []):
             clubs[club_key(a)] = c["key"]
-    club_ja = {c["key"]: c["ja"] for c in data["clubs"]}
+    club_ja = {c["key"]: c["ja"] for c in league["clubs"]}
 
-    n5 = players_io.load()
-    n5_by_slug = {slugify(p.get("en")): p["id"] for p in n5 if p.get("en")}
-    n5_by_ja = {rkey(p.get("ja")): p["id"] for p in n5 if p.get("ja")}
+    # Name keys per club: full name, FPL short name, and a surname held by one player only.
+    by_club = {}
+    for p in league["players"]:
+        by_club.setdefault(p["club"], []).append(p)
+    def find(club, name):
+        k = slugify(name)
+        pool = by_club.get(club, [])
+        hit = [p for p in pool if k in (slugify(p["en"]), slugify(p.get("short")))]
+        if not hit:
+            last = k.split("-")[-1] if k else ""
+            hit = [p for p in pool if last and slugify(p["en"]).split("-")[-1] == last]
+        return hit
 
     header, rows = read_table(args[0])
     cols, trait_cols = map_columns(header)
     if "club" not in cols or "en" not in cols:
         sys.exit("「クラブ」と「選手名(英字)」の列が見つかりません。1行目の見出し：" + " / ".join(header))
 
-    players = [] if replace else list(data["players"])
-    index = {(slugify(p["en"]), p["club"]): n for n, p in enumerate(players)}
-    skipped, warnings, linked, added, updated = [], [], [], 0, 0
+    types = dict(old)
+    skipped, warnings, done = [], [], 0
 
     def cell(r, f):
         i = cols.get(f)
@@ -224,6 +233,12 @@ def main(argv):
         if not club:
             skipped.append("%d行目 %s：クラブ「%s」が26/27のプレミア20クラブにありません" % (line, en, club_raw))
             continue
+        hit = find(club, en)
+        if len(hit) != 1:
+            skipped.append("%d行目 %s：%sの名簿に%s" % (line, en, club_ja[club],
+                           "見つかりません" if not hit else "同じ名前の選手が複数います（" + " / ".join(p["en"] for p in hit) + "）"))
+            continue
+        player = hit[0]
         positions = parse_positions(cell(r, "pos"))
         group = next((POS_GROUP[p] for p in positions if p in POS_GROUP), "")
         who = "%d行目 %s" % (line, en)
@@ -258,53 +273,29 @@ def main(argv):
             if not c:
                 warnings.append("%s：辞書にない特性「%s」（そのまま入れました）" % (who, t))
             traits.append(c or t)
-
+        if positions and not group:
+            warnings.append("%s：ポジション「%s」からロール区分が決まりません" % (who, cell(r, "pos")))
         profile = {"group": group, "inPos": phase("in1", "in2", "inPos"), "outPos": phase("out1", "out2", "outPos"),
                    "traits": traits, "note": cell(r, "note")}
-        if not group:
-            warnings.append("%s：ポジション「%s」からロール区分が決まりません" % (who, cell(r, "pos")))
-        entry = {"id": "", "en": en, "ja": cell(r, "ja"), "club": club, "positions": positions,
-                 "profile": profile if (profile["inPos"] or profile["outPos"] or traits) else None}
-        n5id = n5_by_slug.get(slugify(en)) or (n5_by_ja.get(rkey(entry["ja"])) if entry["ja"] else None)
-        if n5id:
-            entry["n5Id"] = n5id
-            linked.append("%s → 紹介済み（%s）" % (en, n5id))
-        k = (slugify(en), club)
-        if k in index:
-            players[index[k]] = entry
-            updated += 1
-        else:
-            index[k] = len(players)
-            players.append(entry)
-            added += 1
-
-    # Stable, unique ids: name slug, plus the club when two players share a name.
-    seen = {}
-    for p in players:
-        base = slugify(p["en"]) or "player"
-        seen[base] = seen.get(base, 0) + 1
-    for p in players:
-        base = slugify(p["en"]) or "player"
-        p["id"] = base if seen[base] == 1 else base + "-" + p["club"]
+        types[str(player["fpl"])] = {"en": player["en"], "club": club, "ja": cell(r, "ja"), "positions": positions,
+                                     "profile": profile if (profile["inPos"] or profile["outPos"] or traits) else None}
+        done += 1
 
     per_club = {}
-    for p in players:
-        per_club[p["club"]] = per_club.get(p["club"], 0) + 1
-
-    print("追加 %d人・更新 %d人（合計 %d人）" % (added, updated, len(players)))
-    print("クラブ別：" + "、".join("%s %d" % (club_ja[c["key"]], per_club.get(c["key"], 0)) for c in data["clubs"]))
-    for title, items in (("取り込めなかった行", skipped), ("確認してほしい点", warnings), ("紹介済みの選手とつながった行", linked)):
+    for t in types.values():
+        per_club[t["club"]] = per_club.get(t["club"], 0) + 1
+    print("取り込み %d行（タイプ登録 合計 %d人 / 名簿 %d人）" % (done, len(types), len(league["players"])))
+    print("クラブ別：" + "、".join("%s %d/%d" % (club_ja[c["key"]], per_club.get(c["key"], 0), len(by_club.get(c["key"], []))) for c in league["clubs"]))
+    for title, items in (("取り込めなかった行", skipped), ("確認してほしい点", warnings)):
         if items:
             print("\n%s（%d）" % (title, len(items)))
             for x in items:
                 print("- " + x)
     if dry:
-        print("\n--dry-run のため league.js は書き換えていません")
+        print("\n--dry-run のため league-types.js は書き換えていません")
         return
-    data["players"] = players
-    data["updatedAt"] = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    save_league(head, data)
-    print("\nleague.js を書き換えました")
+    save_types(types, datetime.now(timezone.utc).strftime("%Y-%m-%d"))
+    print("\nleague-types.js を書き換えました")
 
 
 if __name__ == "__main__":
