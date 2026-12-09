@@ -9,7 +9,7 @@ import players_io
 
 FIELDS = ["ja", "en", "flag", "natName", "heightCm", "foot", "born", "club", "clubFlag", "league", "postedAt",
           "positions", "value", "valueM", "valueNow", "valueNowM", "potential", "potentialMax", "blurb", "url",
-          "accent", "createdAt"]
+          "accent", "createdAt", "profile"]
 
 
 def out(**kw):
@@ -23,6 +23,36 @@ def out(**kw):
 def fail(reason):
     out(changed="false", reason=reason)
     sys.exit(0)
+
+
+STATUSES = ("confirmed", "proxy_candidate", "insufficient_data", "not_applicable")
+
+
+def clean_profile(v):
+    """ROLE & TRAITS from the second post. Keep only the known shape; the app reads the rest from its dictionary."""
+    if not isinstance(v, dict):
+        return None
+
+    def phase(x):
+        if not isinstance(x, dict):
+            return None
+        role, sec = str(x.get("role") or "")[:60], str(x.get("secondary") or "")[:60]
+        st = x.get("status") if x.get("status") in STATUSES else ("confirmed" if role else None)
+        if not st:
+            return None
+        return {"status": st, "role": role, "secondary": sec}
+
+    out = {
+        "group": str(v.get("group") or "")[:8],
+        "inPos": phase(v.get("inPos")),
+        "outPos": phase(v.get("outPos")),
+        "traits": [str(t)[:40] for t in (v.get("traits") or []) if isinstance(t, str) and t.strip()][:3],
+        "note": str(v.get("note") or "")[:1500],
+        "url": str(v.get("url") or "")[:500] if str(v.get("url") or "").startswith(("http://", "https://")) else "",
+    }
+    if not (out["inPos"] or out["outPos"] or out["traits"]):
+        return None
+    return out
 
 
 def main():
@@ -50,8 +80,12 @@ def main():
             fail("選手名がありません")
         doc = {"id": pid}
         for k in FIELDS:
-            if k in data and data[k] not in (None, "", []):
+            if k in data and data[k] not in (None, "", [], {}):
                 doc[k] = data[k]
+        if "profile" in doc:
+            doc["profile"] = clean_profile(doc["profile"])
+            if not doc["profile"]:
+                del doc["profile"]
         doc.setdefault("potentialMax", 8)
         if idx is not None and players[idx].get("createdAt"):
             doc["createdAt"] = players[idx]["createdAt"]
