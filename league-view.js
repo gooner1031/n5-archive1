@@ -89,7 +89,9 @@
       return true;
     });
   }
-  function name(p) { return p.ja || p.en; }
+  /* Japanese name from the type table first; a long FPL full name gives way to the FPL display name ("Evanilson"). */
+  function name(p) { return p.ja || (p.en.length > 22 && p.short ? p.short : p.en); }
+  function sub(p) { return name(p) !== p.en ? p.en : ''; }
   function age(p) { return N5.age(p.born); }
 
   /* ---------- list ---------- */
@@ -101,7 +103,7 @@
       rank ? el('span', { class: 'lg-rank', text: String(rank) }) : null,
       el('span', { class: 'lg-pos', text: p.pos || '—' }),
       el('span', { class: 'lg-name' }, el('b', { text: name(p) }),
-        el('small', { text: [p.ja ? p.en : '', clubBy[p.club].ja, a == null ? '' : a + '歳', n.ap + '試合'].filter(Boolean).join('・') })),
+        el('small', { text: [sub(p), clubBy[p.club].ja, a == null ? '' : a + '歳', n.ap + '試合'].filter(Boolean).join('・') })),
       p.profile ? el('span', { class: 'lg-typed', title: 'タイプ分けあり', text: 'TYPE' }) : null,
       val);
     b.style.setProperty('--club', clubColor(p.club));
@@ -230,7 +232,7 @@
       el('a', { class: 'lg-back', href: '#premier' }, '← 一覧に戻る'),
       el('header', { class: 'lg-ph-head' },
         el('div', { class: 'lg-ph-grp', text: (c.en + (p.pos ? ' · ' + p.pos : '') + (p.no != null ? ' · #' + p.no : '')).toUpperCase() }),
-        el('h1', { text: name(p) }), p.ja ? el('div', { class: 'lg-ph-en', text: p.en }) : null),
+        el('h1', { text: name(p) }), sub(p) ? el('div', { class: 'lg-ph-en', text: p.en }) : null),
       el('dl', { class: 'ftable' }, facts.map(function (x) { return el('div', null, el('dt', { text: x[0] }), el('dd', { text: x[1] })); })),
       seasonBox(p), roleBox(p), historyBox(p),
       el('p', { class: 'lg-fine', text: 'データ：Fantasy Premier League（プレミアリーグ公式）' + (L.asof ? '・' + L.asof + '時点' : '') }));
