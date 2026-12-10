@@ -49,14 +49,17 @@
       roles: Array.isArray(t.positions) ? t.positions.slice(0, 4) : [],
       now: { ap: int(now.ap), st: int(now.st), min: int(now.min), g: int(now.g), a: int(now.a), xg: int(now.xg), xa: int(now.xa),
         cs: int(now.cs), gc: int(now.gc), sv: int(now.sv), yc: int(now.yc), rc: int(now.rc) },
-      profile: shell ? shell.profile : null
+      profile: shell ? shell.profile : null,
+      conf: t.conf && typeof t.conf === 'object' ? { inPos: str(t.conf.inPos, 8), outPos: str(t.conf.outPos, 8) } : {},
+      traitCand: Array.isArray(t.traitCand) ? t.traitCand.map(function (x) { return str(x, 40); }).filter(Boolean).slice(0, 3) : [],
+      typeAsof: str(t.asof, 10)
     };
     p.group = p.profile ? p.profile.group : '';
     var pr = p.profile || {};
     p.hay = fold([p.en, p.short, p.ja, clubBy[p.club].en, clubBy[p.club].ja, clubBy[p.club].short, p.pos, p.roles.join(' '),
       pr.inPos && [pr.inPos.role, pr.inPos.secondary, N5.roleJa(p.group, 'inPos', pr.inPos.role)].join(' '),
       pr.outPos && [pr.outPos.role, pr.outPos.secondary, N5.roleJa(p.group, 'outPos', pr.outPos.role)].join(' '),
-      (pr.traits || []).join(' ')].join(' '));
+      (pr.traits || []).concat(p.traitCand).join(' ')].join(' '));
     return p;
   });
   var byId = {}; all.forEach(function (p) { byId[p.id] = p; });
@@ -90,6 +93,7 @@
     });
   }
   /* Japanese name from the type table first; a long FPL full name gives way to the FPL display name ("Evanilson"). */
+  function isFormal(p) { var pr = p.profile || {}; return ['inPos', 'outPos'].some(function (ph) { return pr[ph] && pr[ph].status === 'confirmed'; }) || !!(pr.traits && pr.traits.length); }
   function name(p) { return p.ja || (p.en.length > 22 && p.short ? p.short : p.en); }
   function sub(p) { return name(p) !== p.en ? p.en : ''; }
   function age(p) { return N5.age(p.born); }
@@ -104,7 +108,7 @@
       el('span', { class: 'lg-pos', text: p.pos || '—' }),
       el('span', { class: 'lg-name' }, el('b', { text: name(p) }),
         el('small', { text: [sub(p), clubBy[p.club].ja, a == null ? '' : a + '歳', n.ap + '試合'].filter(Boolean).join('・') })),
-      p.profile ? el('span', { class: 'lg-typed', title: 'タイプ分けあり', text: 'TYPE' }) : null,
+      p.profile ? el('span', { class: 'lg-typed' + (hasCand(p) && !isFormal(p) ? ' cand' : ''), title: isFormal(p) ? 'タイプ分けあり' : 'タイプ分け候補あり', text: isFormal(p) ? 'TYPE' : '候補' }) : null,
       val);
     b.style.setProperty('--club', clubColor(p.club));
     return el('li', null, b);
@@ -181,15 +185,24 @@
       if (!x) return el('div', { class: 'rt-sec' }, el('div', { class: 'rt-label', text: label }), el('div', { class: 'rt-held', text: '未登録' }));
       if (!x.role) return el('div', { class: 'rt-sec' }, el('div', { class: 'rt-label', text: label }), el('div', { class: 'rt-held', text: x.status === 'not_applicable' ? '対象外' : '判定保留' }));
       var ja = N5.roleJa(pr.group, ph, x.role), ja2 = x.secondary ? N5.roleJa(pr.group, ph, x.secondary) : '';
-      return el('div', { class: 'rt-sec' }, el('div', { class: 'rt-label', text: label }), el('div', { class: 'rt-role', text: x.role }),
+      var cand = x.status === 'proxy_candidate';
+      return el('div', { class: 'rt-sec' }, el('div', { class: 'rt-label' }, label,
+          cand ? el('span', { class: 'lg-cand', text: '候補' + (p.conf[ph] ? '・信頼度 ' + p.conf[ph] : '') }) : null),
+        el('div', { class: 'rt-role' + (cand ? ' cand' : ''), text: x.role }),
         ja ? el('div', { class: 'rt-ja', text: ja }) : null,
         x.secondary ? el('div', { class: 'rt-sub' }, '＋ ' + x.secondary, ja2 ? el('span', { class: 'rt-ja', text: '（' + ja2 + '）' }) : null) : null);
     }
     return el('section', { class: 'lg-box' }, head,
       el('div', { class: 'rt' }, phase('IN POSSESSION', pr.inPos, 'inPos'), phase('OUT OF POSSESSION', pr.outPos, 'outPos'),
-        pr.traits.length ? el('div', { class: 'rt-sec' }, el('div', { class: 'rt-label', text: 'TRAITS' }),
-          el('div', { class: 'tags' }, pr.traits.map(function (t) { return el('span', { class: 'tag' + (N5.findTrait(t) ? '' : ' unk'), text: t }); }))) : null,
-        pr.note ? el('p', { class: 'rt-note', text: pr.note }) : null));
+        pr.traits.length || p.traitCand.length ? el('div', { class: 'rt-sec' }, el('div', { class: 'rt-label' }, 'TRAITS', !pr.traits.length ? el('span', { class: 'lg-cand', text: '候補' }) : null),
+          el('div', { class: 'tags' }, pr.traits.map(function (t) { return el('span', { class: 'tag' + (N5.findTrait(t) ? '' : ' unk'), text: t }); })
+            .concat(p.traitCand.map(function (t) { return el('span', { class: 'tag lg-tag-cand', title: '候補', text: t }); })))) : null,
+        pr.note ? el('p', { class: 'rt-note', text: pr.note }) : null),
+      hasCand(p) ? el('p', { class: 'lg-fine', text: '「候補」はスタッツからの暫定的な判定です。信頼度は判定の確かさの目安です。' + (p.typeAsof ? '（' + fmtDate(p.typeAsof) + '時点）' : '') }) : null);
+  }
+  function hasCand(p) {
+    var pr = p.profile || {};
+    return p.traitCand.length || ['inPos', 'outPos'].some(function (ph) { return pr[ph] && pr[ph].status === 'proxy_candidate'; });
   }
   function historyBox(p) {
     var head = el('div', { class: 'lg-box-h' }, el('span', { class: 'hl', text: 'PAST SEASONS' }), el('small', { text: '過去のプレミアリーグ成績' }));

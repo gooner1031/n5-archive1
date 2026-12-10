@@ -180,6 +180,111 @@ def parse_positions(s):
     return out[:4]
 
 
+# ---------- N5 type JSON (schema n5-big6-types-v1) ----------
+GROUP_FIX = {"SH": "WB/SH", "WB": "WB/SH", "AM": "IH/AM", "IH": "IH/AM"}
+# Candidates that come only from the position (no play data) are not a reading of the player: keep them held.
+HELD_METHODS = {"position_prior"}
+
+
+def import_json(path, clubs, find, elsewhere, club_ja, types, skipped, warnings):
+    data = json.load(open(path, encoding="utf-8"))
+    rows = data.get("players") if isinstance(data, dict) else None
+    if not isinstance(rows, list):
+        sys.exit("JSON に players の配列がありません")
+    asof = str(data.get("as_of") or "")
+    done = 0
+    for n, r in enumerate(rows, start=1):
+        if not isinstance(r, dict):
+            continue
+        en = str(r.get("player") or "").strip()
+        who = "%d件目 %s" % (n, en or "?")
+        club = clubs.get(club_key(r.get("club")))
+        if not club:
+            skipped.append("%s：クラブ「%s」が26/27のプレミア20クラブにありません" % (who, r.get("club")))
+            continue
+        names = [en, r.get("source_name"), (r.get("fotmob") or {}).get("name")]
+        reg = str(r.get("registration") or "")
+        if "," in reg:
+            last, first = [x.strip() for x in reg.split(",", 1)]
+            names.insert(0, first + " " + last)
+        hit = []
+        for nm in [x for x in names if x]:
+            hit = find(club, nm)
+            if len(hit) == 1:
+                break
+        if len(hit) != 1:
+            other = [] if hit else [p for nm in names if nm for p in elsewhere(nm)][:1]
+            skipped.append("%s：%sの名簿に%s" % (who, club_ja[club],
+                           ("見つかりません（FPLでは%sの所属）" % club_ja[other[0]["club"]]) if other else
+                           "見つかりません（FPLの名簿にいません）" if not hit else "同じ名前の選手が複数います（" + " / ".join(p["en"] for p in hit) + "）"))
+            continue
+        player = hit[0]
+        group = str(r.get("position_group") or "")
+        group = GROUP_FIX.get(group, group)
+        if group not in ROLES:
+            warnings.append("%s：ロール区分「%s」が辞書にありません" % (who, r.get("position_group")))
+            group = ""
+        positions = [x for x in [r.get("main_position")] + list(r.get("sub_positions") or []) if isinstance(x, str) and x][:4]
+        conf = {}
+
+        def phase(ph, formal_key, assigned_key, cand_key, status_key):
+            formal = r.get(formal_key)
+            if formal:
+                name, status = formal if isinstance(formal, str) else formal.get("english"), "confirmed"
+            else:
+                a = r.get(assigned_key) or {}
+                name = a.get("english") if isinstance(a, dict) else None
+                name = name or r.get(cand_key)
+                if not name:
+                    return None
+                if isinstance(a, dict) and a.get("method") in HELD_METHODS:
+                    return {"status": "insufficient_data", "role": "", "secondary": ""}
+                status = "proxy_candidate"
+                if isinstance(a, dict) and a.get("confidence"):
+                    conf[ph] = str(a["confidence"])
+            f = find_role(group, ph, name)
+            if not f:
+                warnings.append("%s：辞書にないロール「%s」（そのまま入れました）" % (who, name))
+            elif group and f["group"] != group:
+                warnings.append("%s：%s は %s のロールではありません（%s）" % (who, f["english"], group, f["group"]))
+            return {"status": status, "role": f["english"] if f else name, "secondary": ""}
+
+        in_pos = phase("inPos", "in_role", "in_possession_assigned", "in_candidate", "in_status")
+        out_pos = phase("outPos", "out_role", "out_of_possession_assigned", "out_candidate", "out_status")
+
+        def trait_names(lst):
+            out = []
+            for t in lst or []:
+                nm = t.get("english") if isinstance(t, dict) else t
+                if not nm:
+                    continue
+                c = find_trait(nm)
+                if not c:
+                    warnings.append("%s：辞書にない特性「%s」（そのまま入れました）" % (who, nm))
+                if (c or nm) not in out:
+                    out.append(c or nm)
+            return out[:3]
+        traits = trait_names(r.get("traits"))
+        cands = [t for t in trait_names(r.get("assigned_traits") or r.get("trait_candidates")) if t not in traits][:3 - len(traits)]
+        profile = {"group": group, "inPos": in_pos, "outPos": out_pos, "traits": traits, "note": ""}
+        entry = {"en": player["en"], "club": club, "ja": "", "positions": positions,
+                 "profile": profile if (in_pos or out_pos or traits) else None}
+        if conf:
+            entry["conf"] = conf
+        if cands:
+            entry["traitCand"] = cands
+        if r.get("minutes") is not None:
+            entry["min"] = r.get("minutes")
+        if asof:
+            entry["asof"] = asof
+        old = types.get(str(player["fpl"]))
+        if old and old.get("ja"):
+            entry["ja"] = old["ja"]
+        types[str(player["fpl"])] = entry
+        done += 1
+    return done
+
+
 def main(argv):
     global ROLES, TRAITS
     args = [a for a in argv if not a.startswith("--")]
@@ -208,15 +313,26 @@ def main(argv):
         if not hit:
             last = k.split("-")[-1] if k else ""
             hit = [p for p in pool if last and slugify(p["en"]).split("-")[-1] == last]
+        if not hit and k:
+            # Every word of the name appears in the FPL name, in any order ("Ezri Konsa" / "Ezri Konsa Ngoyo", "Wataru Endo" / "Endo Wataru").
+            words = set(k.split("-"))
+            hit = [p for p in pool if words <= set(slugify(p["en"]).split("-") + slugify(p.get("short")).split("-"))]
         return hit
+
+    def elsewhere(name):
+        k = slugify(name)
+        return [p for c in by_club for p in by_club[c] if k and k in (slugify(p["en"]), slugify(p.get("short")))]
+
+    types = dict(old)
+    skipped, warnings, done = [], [], 0
+    if args[0].lower().endswith(".json"):
+        done = import_json(args[0], clubs, find, elsewhere, club_ja, types, skipped, warnings)
+        return report(league, by_club, club_ja, types, done, skipped, warnings, dry)
 
     header, rows = read_table(args[0])
     cols, trait_cols = map_columns(header)
     if "club" not in cols or "en" not in cols:
         sys.exit("「クラブ」と「選手名(英字)」の列が見つかりません。1行目の見出し：" + " / ".join(header))
-
-    types = dict(old)
-    skipped, warnings, done = [], [], 0
 
     def cell(r, f):
         i = cols.get(f)
@@ -281,6 +397,10 @@ def main(argv):
                                      "profile": profile if (profile["inPos"] or profile["outPos"] or traits) else None}
         done += 1
 
+    return report(league, by_club, club_ja, types, done, skipped, warnings, dry)
+
+
+def report(league, by_club, club_ja, types, done, skipped, warnings, dry):
     per_club = {}
     for t in types.values():
         per_club[t["club"]] = per_club.get(t["club"], 0) + 1
