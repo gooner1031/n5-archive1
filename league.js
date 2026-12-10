@@ -4,7 +4,7 @@
 window.N5_LEAGUE = {
   "season": "2026/27",
   "league": "プレミアリーグ",
-  "asof": "2026-12-09 23:00 JST",
+  "asof": "2026-12-10 15:26 JST",
   "sources": [{"label": "Fantasy Premier League（プレミアリーグ公式）：選手名簿・スタッツ", "url": "https://fantasy.premierleague.com/"}, {"label": "Premier League：The 2026/27 Premier League season officially starts（クラブ構成）", "url": "https://www.premierleague.com/en/news/4673099/the-202627-premier-league-season-officially-starts"}],
   "clubs": [
     {"key": "arsenal", "en": "Arsenal", "ja": "アーセナル", "short": "ARS"},
