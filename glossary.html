@@ -1,0 +1,2309 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f3f1e7">
+<title>N5 SCOUTING | Role &amp; Traits Glossary</title>
+<style>
+:root{color-scheme:light;--paper:#f3f1e7;--card:#fffdf7;--ink:#191c19;--muted:#555c53;--line:#d7dacb;--accent:#d6f320;--dark:#1d2c26;--green:#395f46;--hold:#32704b;--out:#644273}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth} body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,"Hiragino Sans",Meiryo,sans-serif;font-size:16px;line-height:1.65}
+button,input,select{font:inherit} button,select{cursor:pointer} [hidden]{display:none!important}
+a{color:inherit} :focus-visible{outline:3px solid #3756b6;outline-offset:4px}
+header{border-bottom:1px solid var(--line);background:var(--paper)}
+.topbar{max-width:1120px;margin:auto;padding:.8rem 1.3rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.brand{font-size:.92rem;font-weight:950;letter-spacing:.14em;white-space:nowrap;text-decoration:none}
+.brand span{background:var(--accent);padding:.13em .23em;color:#171912;letter-spacing:.01em;margin-right:.32rem}
+.topbar nav{display:flex;gap:1.2rem;flex-wrap:wrap;font-size:.88rem;font-weight:700}
+.topbar nav a{text-decoration:none} .topbar nav a:hover{text-decoration:underline}
+main{max-width:1120px;margin:0 auto;padding:1.2rem 1.3rem 3.3rem}
+.hero{padding:clamp(1.3rem,4vw,3.2rem);color:#fbfbf2;background:var(--dark);border-radius:1.45rem;display:grid;grid-template-columns:1.13fr 1fr;align-items:center;gap:2.1rem}
+.kicker{color:#d8ef78;font-size:.8rem;font-weight:800;letter-spacing:.13em;margin:0 0 .75rem}
+h1,h2,h3,p{margin-top:0} h1{font-size:clamp(2.35rem,7.7vw,5rem);letter-spacing:-.075em;line-height:.94;margin-bottom:1.25rem;font-weight:950} .hero p:last-child{margin:0;color:#e2ebdb;font-size:.96rem;max-width:38ch}
+.hero-demo{background:var(--card);color:var(--ink);padding:1.12rem 1.26rem;border-radius:1.05rem;min-width:0}
+.demo-caption{display:block;font-size:.76rem;font-weight:800;color:var(--muted);margin-bottom:.3rem}
+.demo-link{display:block;text-decoration:none;margin:.4rem 0 .8rem;font-size:clamp(1.15rem,2.9vw,1.65rem);font-weight:900;line-height:1.2}
+.demo-link small{display:block;font-size:.78rem;font-weight:650;color:var(--muted);margin-top:.28rem}
+.demo-link:hover,.tag:hover{text-decoration:underline}
+.tag{display:inline-block;background:#eeeee2;border:1px solid var(--line);border-radius:.55rem;padding:.18rem .52rem;font-weight:720;font-size:.8rem;text-decoration:none;margin:.12rem .08rem .1rem 0}
+.guide{display:grid;grid-template-columns:repeat(4,1fr);gap:.65rem;margin:1rem 0 2rem}
+.guide div{background:#eaeadd;border-radius:.78rem;padding:.75rem .85rem;font-size:.85rem}
+.guide strong{display:block;font-size:.9rem;margin-bottom:.18rem}
+.section-title{display:flex;align-items:baseline;justify-content:space-between;gap:.75em;margin:2.2rem 0 .9rem;flex-wrap:wrap}
+.section-title h2{margin:0;line-height:1.13;font-size:clamp(1.42rem,4vw,2.05rem);letter-spacing:-.04em}
+.section-title span{font-size:.83rem;color:var(--muted)}
+.controls,.pills{display:flex;gap:.46rem;flex-wrap:wrap}
+.pills button,.controls button{border:1px solid var(--line);border-radius:.65rem;background:var(--card);color:var(--ink);padding:.35rem .69rem;font-size:.86rem;font-weight:740}
+.controls button[aria-pressed=true],.pills button[aria-pressed=true]{background:var(--accent);border-color:#6d761d}
+.controls button:hover,.pills button:hover{border-color:var(--green)}
+.detail{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1rem}
+.position-view{display:grid;grid-template-columns:230px 1fr;gap:1.24rem;margin:.72rem 0 1rem}
+.pitch{overflow:hidden;position:relative;aspect-ratio:4/4.35;max-height:320px;border-radius:.62rem;background:repeating-linear-gradient(0deg,#214c37 0%,#214c37 12.5%,#25523b 12.5%,#25523b 25%);color:#f2f7e8}
+.pitch::after{content:"";position:absolute;inset:5%;border:1px solid #9bb79d;border-radius:.15rem;pointer-events:none}
+.line-mid{position:absolute;top:50%;left:5%;width:90%;border-top:1px solid #9bb79d}
+.circle{position:absolute;left:50%;top:50%;width:23%;aspect-ratio:1;border:1px solid #9bb79d;border-radius:50%;transform:translate(-50%,-50%)}
+.box{position:absolute;left:27%;width:46%;height:16%;border:1px solid #9bb79d}
+.box.head{top:5%}.box.tail{bottom:5%}.goal-small{left:39%;width:22%;height:7%}
+.pawn,.arrowline{position:absolute;z-index:2;display:block}
+.pawn{transform:translate(-50%,-50%);min-width:1.95rem;text-align:center;background:#f8f9e9;color:#16271d;border-radius:1rem;padding:.1rem .3rem;line-height:1.25;border:1px solid #53775d;font-size:.7rem;font-weight:900;box-shadow:0 2px 3px #0004}
+.pawn.end{min-width:.82rem;width:.82rem;height:.82rem;padding:0;background:var(--highlight,#e8fa58);border:1px solid #20392a}
+.arrowline{height:.22rem;transform-origin:0 50%;background:var(--highlight,#e8fa58);border-radius:.2rem;z-index:1}
+.arrowline::after{content:"";position:absolute;right:-4px;top:50%;transform:translateY(-50%);border-left:8px solid var(--highlight,#e8fa58);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.diagram-caption{font-size:.72rem;color:var(--muted);margin:.4rem 0 0}
+.field-explain h3{font-size:1.2rem;margin:0 0 .2rem}.field-explain p{font-size:.91rem;color:var(--muted);margin-bottom:.55rem}
+.field-explain .field-note{margin:.64rem 0 0;font-size:.94rem;color:var(--ink)}.field-note a{font-weight:800}
+.toolbar{display:flex;flex-wrap:wrap;gap:.55rem;align-items:end;margin:.95rem 0}
+.toolbar label{display:flex;flex-direction:column;font-size:.77rem;font-weight:780;gap:.23rem}
+.toolbar label.query{flex:1;min-width:11rem}
+input[type=search],select{background:var(--card);border:1px solid var(--line);border-radius:.5rem;min-height:2.3rem;color:var(--ink);padding:.35rem .55rem;max-width:100%}
+.result{color:var(--muted);font-size:.78rem;min-height:1.25rem;margin-bottom:.35rem}
+.role-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.phase{min-width:0}.phase>h3{margin:.2rem 0 .46rem;padding:.28rem .63rem;border-radius:.45rem;font-weight:820;font-size:.9rem;background:#dfebdd;color:#244832}
+.phase.out>h3{background:#eee1ef;color:#522d60}
+.term{background:var(--card);border:1px solid var(--line);border-radius:.7rem;padding:.68rem .82rem;margin-bottom:.45rem;transition:background .15s}
+.term:target,.term.linked{border-color:#8b991d;box-shadow:inset 3px 0 #adbf1c;background:#fcffe8}
+.term h4{font-size:1rem;margin:0;font-weight:850;line-height:1.25}
+.term h4 a{text-decoration:none}.term h4 a:hover{text-decoration:underline}
+.jp{color:var(--muted);font-size:.75rem;display:block;margin:.17rem 0 .24rem}
+.term p{font-size:.85rem;margin:.32rem 0}.term details{border-top:1px solid #e3e5da;margin-top:.44rem;padding-top:.3rem;font-size:.8rem}
+details summary{cursor:pointer;font-weight:730}
+.trait-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+.trait-grid .term{margin:0}
+.method-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.method-grid h3{margin:0 0 .5rem;font-size:1.04rem}.method-grid p{margin-top:.4rem;font-size:.83rem;color:var(--muted)}
+.axis-bar{margin:.66rem 0}.axis-text{display:flex;justify-content:space-between;gap:.6rem;font-size:.86rem;font-weight:770}
+.track{height:.75rem;border-radius:1rem;background:#ebece3;overflow:hidden;position:relative}
+.fill{height:100%;background:#468261;border-radius:1rem}.fill.space{background:#8f5998}
+.axis-legend{display:flex;justify-content:space-between;margin-top:.15rem;color:var(--muted);font-size:.7rem}
+.percent{accent-color:#456e42;width:100%}.p-number{font-size:2rem;font-weight:900;line-height:1}
+.method-sections details{background:var(--card);border:1px solid var(--line);border-radius:.55rem;padding:.6rem .7rem;margin-top:.38rem}
+.method-sections details p,.method-sections details li{font-size:.86rem;margin:.4rem 0}.method-sections ul{padding-left:1.25rem}
+footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);color:var(--muted);font-size:.76rem}
+.anchor{scroll-margin-top:1.2rem}
+@media(max-width:690px){main{padding:.74rem .76rem 2.2rem}.topbar{padding:.62rem .8rem}.topbar nav{gap:.63rem;font-size:.76rem}.hero{grid-template-columns:1fr;gap:1.1rem}.guide{grid-template-columns:repeat(2,1fr);margin-bottom:1.15rem}.trait-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.position-view{grid-template-columns:minmax(110px,40%) 1fr;gap:.75rem}.field-explain .pills button{font-size:.69rem;padding:.23rem .35rem}.field-explain h3{font-size:1rem}}
+@media(max-width:440px){.role-board,.method-grid,.trait-grid{grid-template-columns:1fr}.section-title{margin-top:1.7rem}.topbar{align-items:flex-start}.hero{border-radius:1rem}.position-view{padding:.64rem}.field-explain p{font-size:.8rem}.topbar nav{flex-wrap:nowrap}}
+@media(prefers-reduced-motion:reduce){*,*::after{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header id="top"><div class="topbar"><a class="brand" href="#top"><span>N5</span> SCOUTING</a><nav aria-label="用語集の目次"><a href="#positions">Role</a><a href="#traits">Trait</a><a href="#method">判断基準</a></nav></div></header>
+<main>
+<section class="hero">
+<div><p class="kicker">ROLE &amp; TRAITS GLOSSARY</p><h1>選手タイプの<br>読み方</h1><p>選手カードの英語表記から、ピッチで担う役割と、その判定に使うデータを引けます。</p></div>
+<div class="hero-demo"><span class="demo-caption">カードの表示例 · LB</span>
+<a class="demo-link" href="#role-sb-in-possession-penetrating-full-back"><span class="demo-caption">IN POSSESSION</span>Penetrating Full-Back<small>アタッキングSB</small></a>
+<a class="demo-link" href="#role-sb-out-of-possession-pressing-full-back"><span class="demo-caption">OUT OF POSSESSION</span>Pressing Full-Back<small>プレッシングSB</small></a>
+<span class="demo-caption">TRAITS</span><a class="tag" href="#trait-chance-creator">Chance Creator</a> <a class="tag" href="#trait-ball-security">Ball Security</a></div>
+</section>
+<div class="guide" aria-label="カードの4項目">
+<div><strong>Position</strong>ピッチのどこに配置されたか。</div>
+<div><strong>保持Role</strong>味方がボールを持つとき、何を担当するか。</div>
+<div><strong>非保持Role</strong>相手がボールを持つとき、何を担当するか。</div>
+<div><strong>Trait</strong>同じ配置の選手と比べて目立つプレーや結果。</div>
+</div>
+
+<section id="positions" class="anchor">
+<div class="section-title"><h2>ポジション別のRole</h2><span id="role-count"></span></div>
+<div id="position-controls" class="controls" role="group" aria-label="ポジションを選ぶ"></div>
+<div class="detail position-view">
+<div>
+<div class="pitch" id="pitch" role="img" aria-label="SBの模式図"><div class="line-mid"></div><div class="circle"></div><div class="box head"></div><div class="box tail"></div><div class="box goal-small head"></div><div class="box goal-small tail"></div><div id="plot"></div></div>
+<p class="diagram-caption">攻撃方向 ↑　説明用の模式図</p>
+</div>
+<div class="field-explain" id="field-copy"></div>
+</div>
+<div class="toolbar"><label class="query">全ポジションのRoleを検索<input id="role-search" type="search" placeholder="例  Target Forward、アンカー、クロス"></label>
+<label>局面<select id="phase-filter"><option value="">保持・非保持</option><option value="in_possession">保持</option><option value="out_of_possession">非保持</option></select></label></div>
+<p id="role-result" class="result" aria-live="polite"></p>
+<div id="role-board" class="role-board"></div>
+</section>
+
+<section id="traits" class="anchor">
+<div class="section-title"><h2>Trait辞典</h2><span id="trait-count"></span></div>
+<p>タグは英語表記です。たとえば <strong>Dribbler</strong> はドリブルを選ぶ頻度、<strong>High Dribble Success</strong> は成功する割合に注目します。</p>
+<div class="toolbar">
+<label class="query">Traitを検索<input id="trait-search" type="search" placeholder="例  Chance Creator、空中戦、受球"></label>
+<label>カテゴリ<select id="trait-category"><option value="">すべて</option></select></label>
+<label>収録範囲<select id="trait-used"><option value="used">BIG6版で掲載</option><option value="">辞書の全用語</option></select></label>
+</div>
+<p id="trait-result" class="result" aria-live="polite"></p>
+<div id="trait-list" class="trait-grid"></div>
+</section>
+
+<section id="method" class="anchor">
+<div class="section-title"><h2>データからの判断基準</h2><span>グラフの点数は説明用の例</span></div>
+<div class="method-grid">
+<div class="detail">
+<h3>パーセンタイルの読み方</h3>
+<label for="pct">P値を動かす</label>
+<input id="pct" class="percent" type="range" min="0" max="100" value="80">
+<div class="p-number" id="pct-value">P80</div>
+<div id="pct-track" class="track" aria-hidden="true"><div id="pct-fill" class="fill" style="width:80%"></div></div>
+<div class="axis-legend" aria-hidden="true"><span>P0</span><span>P50</span><span>P100</span></div>
+<p id="pct-note" aria-live="polite"></p>
+</div>
+<div class="detail">
+<h3>BalancedとDefensive Versatility</h3>
+<label for="compare">守備の例</label>
+<select id="compare"><option value="balanced">Balanced</option><option value="versatility">Defensive Versatility</option><option value="specialized">一方の機能が優位</option></select>
+<div id="compare-chart"></div>
+<p id="compare-note" aria-live="polite"></p>
+</div>
+</div>
+<div class="method-sections" id="method-sections"></div>
+</section>
+<footer>N5 SCOUTING · Role辞書 2026-12-09版 · 用語集 2026-12-10</footer>
+</main>
+<noscript>用語の検索と図の切替にはJavaScriptを使います。</noscript>
+<script id="n5-data" type="application/json">{
+  "schema_version": "n5-glossary-v1",
+  "updated_jst": "2026-12-10",
+  "dictionary_version": "2026-12-09",
+  "positions": [
+    {
+      "ja": "ゴールキーパー",
+      "codes": [
+        "GK"
+      ],
+      "where": "ゴール前。保持では後方の配球にも加わる。",
+      "marks": [
+        [
+          "GK",
+          50,
+          86
+        ]
+      ],
+      "patterns": [
+        {
+          "label": "短い構築",
+          "role_id": "role-gk-in-possession-ball-playing-goalkeeper",
+          "from": [
+            50,
+            86
+          ],
+          "to": [
+            29,
+            72
+          ],
+          "description": "近いCBへ渡し、再び受けられる角度に動く。"
+        },
+        {
+          "label": "背後を処理",
+          "role_id": "role-gk-out-of-possession-sweeper-keeper",
+          "from": [
+            50,
+            86
+          ],
+          "to": [
+            64,
+            57
+          ],
+          "description": "ライン背後に出て、走り込む相手より先に触る。"
+        }
+      ],
+      "id": "position-gk",
+      "group": "GK"
+    },
+    {
+      "ja": "センターバック",
+      "codes": [
+        "CB",
+        "LCB",
+        "RCB"
+      ],
+      "where": "最終ライン中央。左右の別が分かる場合はLCB・RCBを保持。",
+      "marks": [
+        [
+          "CB",
+          37,
+          73
+        ],
+        [
+          "CB",
+          64,
+          73
+        ]
+      ],
+      "patterns": [
+        {
+          "label": "パスで前進",
+          "role_id": "role-cb-in-possession-ball-playing-centre-back",
+          "from": [
+            37,
+            73
+          ],
+          "to": [
+            59,
+            37
+          ],
+          "description": "CBから相手の列を越すパスを入れる。"
+        },
+        {
+          "label": "前に出る",
+          "role_id": "role-cb-out-of-possession-stopper",
+          "from": [
+            37,
+            73
+          ],
+          "to": [
+            34,
+            52
+          ],
+          "description": "ラインを離れ、相手の受け手へ出る。"
+        },
+        {
+          "label": "背後を埋める",
+          "role_id": "role-cb-out-of-possession-covering-centre-back",
+          "from": [
+            64,
+            73
+          ],
+          "to": [
+            51,
+            84
+          ],
+          "description": "相手が抜けたあとに後方でカバーする。"
+        }
+      ],
+      "id": "position-cb",
+      "group": "CB"
+    },
+    {
+      "ja": "サイドバック",
+      "codes": [
+        "SB",
+        "LB",
+        "RB"
+      ],
+      "where": "最終ラインの外側。LBは左、RBは右。",
+      "marks": [
+        [
+          "SB",
+          17,
+          66
+        ],
+        [
+          "SB",
+          83,
+          66
+        ]
+      ],
+      "patterns": [
+        {
+          "label": "外を追い越す",
+          "role_id": "role-sb-in-possession-overlapping-full-back",
+          "from": [
+            17,
+            66
+          ],
+          "to": [
+            13,
+            24
+          ],
+          "description": "味方の外側を追い越して幅を取る。"
+        },
+        {
+          "label": "ゴールへ入る",
+          "role_id": "role-sb-in-possession-penetrating-full-back",
+          "from": [
+            17,
+            66
+          ],
+          "to": [
+            34,
+            15
+          ],
+          "description": "運ぶか走り込んで、ボックスに近づく。"
+        },
+        {
+          "label": "内側を使う",
+          "role_id": "role-sb-in-possession-inverted-full-back",
+          "from": [
+            17,
+            66
+          ],
+          "to": [
+            45,
+            54
+          ],
+          "description": "中盤の内側へ移り、パスの受け手になる。"
+        },
+        {
+          "label": "後方に残る",
+          "role_id": "role-sb-in-possession-holding-full-back",
+          "from": [
+            17,
+            66
+          ],
+          "to": [
+            28,
+            75
+          ],
+          "description": "後方でパスの逃げ道を作り、切り替えに備える。"
+        }
+      ],
+      "id": "position-sb",
+      "group": "SB"
+    },
+    {
+      "ja": "ディフェンシブミッドフィールダー",
+      "codes": [
+        "DM",
+        "LDM",
+        "RDM"
+      ],
+      "where": "中盤の底。最終ラインの前で配球と守備を支える。",
+      "marks": [
+        [
+          "DM",
+          50,
+          63
+        ]
+      ],
+      "patterns": [
+        {
+          "label": "底から通す",
+          "role_id": "role-dm-in-possession-deep-lying-playmaker",
+          "from": [
+            50,
+            63
+          ],
+          "to": [
+            66,
+            27
+          ],
+          "description": "深い中央から前方へ展開する。"
+        },
+        {
+          "label": "中央を守る",
+          "role_id": "role-dm-out-of-possession-anchor",
+          "from": [
+            50,
+            63
+          ],
+          "to": [
+            51,
+            68
+          ],
+          "description": "CBの前に残り、中央のコースを狭める。"
+        },
+        {
+          "label": "奪いに出る",
+          "role_id": "role-dm-out-of-possession-ball-winner",
+          "from": [
+            50,
+            63
+          ],
+          "to": [
+            65,
+            43
+          ],
+          "description": "持ち手・受け手へ出て地上戦に入る。"
+        }
+      ],
+      "id": "position-dm",
+      "group": "DM"
+    },
+    {
+      "ja": "セントラルミッドフィールダー",
+      "codes": [
+        "CM",
+        "LCM",
+        "RCM"
+      ],
+      "where": "中盤の中央。守備ライン前と攻撃ラインの間をつなぐ。",
+      "marks": [
+        [
+          "CM",
+          35,
+          51
+        ],
+        [
+          "CM",
+          65,
+          51
+        ]
+      ],
+      "patterns": [
+        {
+          "label": "テンポを作る",
+          "role_id": "role-cm-in-possession-controller",
+          "from": [
+            35,
+            51
+          ],
+          "to": [
+            58,
+            52
+          ],
+          "description": "受け直して逆側の味方に流す。"
+        },
+        {
+          "label": "遅れて入る",
+          "role_id": "role-cm-in-possession-box-crasher",
+          "from": [
+            65,
+            51
+          ],
+          "to": [
+            58,
+            15
+          ],
+          "description": "中盤を出発して味方の最後のパスに入る。"
+        }
+      ],
+      "id": "position-cm",
+      "group": "CM"
+    },
+    {
+      "ja": "インサイドハーフ／攻撃的MF",
+      "codes": [
+        "IH",
+        "AM",
+        "CAM",
+        "LAM",
+        "RAM"
+      ],
+      "where": "高い中央やハーフスペース。IHは内側の中盤、AMは主にトップ下。N5ではRole辞書を共有。",
+      "marks": [
+        [
+          "IH",
+          35,
+          43
+        ],
+        [
+          "AM",
+          50,
+          34
+        ],
+        [
+          "IH",
+          65,
+          43
+        ]
+      ],
+      "patterns": [
+        {
+          "label": "ラストパス",
+          "role_id": "role-ih-am-in-possession-creator",
+          "from": [
+            50,
+            34
+          ],
+          "to": [
+            67,
+            12
+          ],
+          "description": "ライン間からシュートを打つ味方へ届ける。"
+        },
+        {
+          "label": "経由点になる",
+          "role_id": "role-ih-am-in-possession-orchestrator",
+          "from": [
+            50,
+            34
+          ],
+          "to": [
+            76,
+            36
+          ],
+          "description": "高い中央を経由し、次に使うサイドを選ぶ。"
+        },
+        {
+          "label": "前に出て追う",
+          "role_id": "role-ih-am-out-of-possession-pressing-midfielder",
+          "from": [
+            50,
+            34
+          ],
+          "to": [
+            43,
+            17
+          ],
+          "description": "相手のピボットやCBへ出て配球を急がせる。"
+        }
+      ],
+      "id": "position-ih-am",
+      "group": "IH/AM"
+    },
+    {
+      "ja": "ウイングバック／サイドハーフ",
+      "codes": [
+        "WB",
+        "LWB",
+        "RWB",
+        "SH",
+        "LM",
+        "RM"
+      ],
+      "where": "中盤の外側。WBは主に3CBの外、SHは中盤の外を担当。Role辞書は共通で、実測比較は配置ごとに行う。",
+      "marks": [
+        [
+          "WB",
+          11,
+          63
+        ],
+        [
+          "SH",
+          86,
+          43
+        ]
+      ],
+      "patterns": [
+        {
+          "label": "前へ寄せる",
+          "role_id": "role-wb-sh-out-of-possession-pressing-wide-player",
+          "from": [
+            11,
+            63
+          ],
+          "to": [
+            9,
+            36
+          ],
+          "description": "担当サイドの前方で相手に寄せる。"
+        },
+        {
+          "label": "ついて戻る",
+          "role_id": "role-wb-sh-out-of-possession-tracking-wide-player",
+          "from": [
+            86,
+            43
+          ],
+          "to": [
+            89,
+            77
+          ],
+          "description": "相手ランナーの進行に合わせて自陣へ戻る。"
+        },
+        {
+          "label": "内向きのパスを切る",
+          "role_id": "role-wb-sh-out-of-possession-screening-wide-player",
+          "from": [
+            86,
+            43
+          ],
+          "to": [
+            68,
+            51
+          ],
+          "description": "外から内に入るパスのコースへ移る。"
+        }
+      ],
+      "id": "position-wb-sh",
+      "group": "WB/SH"
+    },
+    {
+      "ja": "ウインガー",
+      "codes": [
+        "WG",
+        "LW",
+        "RW"
+      ],
+      "where": "前線の外側。LWは左、RWは右。",
+      "marks": [
+        [
+          "WG",
+          13,
+          31
+        ],
+        [
+          "WG",
+          87,
+          31
+        ]
+      ],
+      "patterns": [
+        {
+          "label": "クロスを入れる",
+          "role_id": "role-wg-in-possession-traditional-winger",
+          "from": [
+            13,
+            31
+          ],
+          "to": [
+            54,
+            13
+          ],
+          "description": "外側からゴール前の味方へ届ける。"
+        },
+        {
+          "label": "中へ入って打つ",
+          "role_id": "role-wg-in-possession-inside-forward",
+          "from": [
+            87,
+            31
+          ],
+          "to": [
+            59,
+            15
+          ],
+          "description": "外から中へ入り、自分でシュートを打つ。"
+        },
+        {
+          "label": "高い位置で残る",
+          "role_id": "role-wg-out-of-possession-outlet-winger",
+          "from": [
+            13,
+            31
+          ],
+          "to": [
+            12,
+            23
+          ],
+          "description": "奪回直後に縦パスを受けられる位置を取る。"
+        }
+      ],
+      "id": "position-wg",
+      "group": "WG"
+    },
+    {
+      "ja": "センターフォワード",
+      "codes": [
+        "CF",
+        "ST"
+      ],
+      "where": "前線中央。相手CBとの間、ゴール前、引いて受ける深さに違いが出る。",
+      "marks": [
+        [
+          "CF",
+          50,
+          23
+        ]
+      ],
+      "patterns": [
+        {
+          "label": "ゴール前で終える",
+          "role_id": "role-cf-in-possession-finisher",
+          "from": [
+            50,
+            23
+          ],
+          "to": [
+            56,
+            9
+          ],
+          "description": "相手CBの間からゴールへ入り、シュートに関わる。"
+        },
+        {
+          "label": "前線で収める",
+          "role_id": "role-cf-in-possession-target-forward",
+          "from": [
+            69,
+            65
+          ],
+          "to": [
+            50,
+            23
+          ],
+          "description": "後方からの長いボールを背負って収める。"
+        },
+        {
+          "label": "降りてつなぐ",
+          "role_id": "role-cf-in-possession-linking-forward",
+          "from": [
+            50,
+            23
+          ],
+          "to": [
+            43,
+            42
+          ],
+          "description": "下がって受け、前を向く味方に落とす。"
+        }
+      ],
+      "id": "position-cf",
+      "group": "CF"
+    }
+  ],
+  "roles": [
+    {
+      "id": "role-gk-in-possession-ball-playing-goalkeeper",
+      "position_group": "GK",
+      "phase": "in_possession",
+      "english": "Ball-Playing Goalkeeper",
+      "japanese": "ビルドアップGK",
+      "definition": "後方でパスを受け直し、短い配球で相手の前線を外す。",
+      "indicators": "ロングパスの選択率、短距離配球の成功、チームの後方配球への関与。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-gk-in-possession-direct-goalkeeper",
+      "position_group": "GK",
+      "phase": "in_possession",
+      "english": "Direct Goalkeeper",
+      "japanese": "ダイレクトGK",
+      "definition": "ロングボールで中盤を越え、前線や逆サイドに直接届ける。",
+      "indicators": "ロングパス選択率、狙った地点・味方への到達。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-gk-in-possession-balanced-goalkeeper",
+      "position_group": "GK",
+      "phase": "in_possession",
+      "english": "Balanced Goalkeeper",
+      "japanese": "バランス型GK",
+      "definition": "相手の出方や味方の立ち位置に応じ、短い構築と長い配球を使い分ける。",
+      "indicators": "ロングパス選択率の位置と短距離・長距離それぞれの試行数。",
+      "derived_rule": true,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-gk-out-of-possession-traditional-goalkeeper",
+      "position_group": "GK",
+      "phase": "out_of_possession",
+      "english": "Traditional Goalkeeper",
+      "japanese": "クラシカルGK",
+      "definition": "ゴール前とペナルティーエリア内を中心に、シュートとクロスに対応する。",
+      "indicators": "守備行動の位置、クロス対応、ボックス外への飛び出し頻度。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-gk-out-of-possession-sweeper-keeper",
+      "position_group": "GK",
+      "phase": "out_of_possession",
+      "english": "Sweeper Keeper",
+      "japanese": "スイーパーキーパー",
+      "definition": "最終ラインの背後まで出て、相手が触る前にボールを処理する。",
+      "indicators": "ボックス外の守備行動、飛び出しの距離・頻度。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-cb-in-possession-ball-playing-centre-back",
+      "position_group": "CB",
+      "phase": "in_possession",
+      "english": "Ball-Playing Centre-Back",
+      "japanese": "ボールプレイングCB",
+      "definition": "後方から相手のラインを越すパスを通して攻撃を進める。",
+      "indicators": "前進パス成功／90分と、成功パス中の前進成功比率。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-cb-in-possession-ball-carrying-centre-back",
+      "position_group": "CB",
+      "phase": "in_possession",
+      "english": "Ball-Carrying Centre-Back",
+      "japanese": "ボールキャリーCB",
+      "definition": "自分で持ち出して相手の一列目を越え、次の選択肢を作る。",
+      "indicators": "前進キャリー／90分と、全キャリー中の前進割合。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-cb-in-possession-circulating-centre-back",
+      "position_group": "CB",
+      "phase": "in_possession",
+      "english": "Circulating Centre-Back",
+      "japanese": "サーキュレーションCB",
+      "definition": "後方で受け直し、味方の立ち位置が整うまでボールを循環させる。",
+      "indicators": "後方での非前進パス成功／90分と、チームの同種パスに占める本人の比率。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-cb-in-possession-complete-centre-back",
+      "position_group": "CB",
+      "phase": "in_possession",
+      "english": "Complete Centre-Back",
+      "japanese": "コンプリートCB",
+      "definition": "保持時に、この配置で見る複数の独立した機能を、いずれも高い水準で担う。",
+      "indicators": "前進パス・前進キャリー・後方循環の3軸。 すべて70以上が検討基準。",
+      "derived_rule": true,
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "role-cb-out-of-possession-stopper",
+      "position_group": "CB",
+      "phase": "out_of_possession",
+      "english": "Stopper",
+      "japanese": "ストッパー",
+      "definition": "ラインから前に出て、受け手が振り向く前にチャレンジする。",
+      "indicators": "守備ラインから前へ出た距離、ボックス外での対地デュエル、局面への関与率。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-cb-out-of-possession-covering-centre-back",
+      "position_group": "CB",
+      "phase": "out_of_possession",
+      "english": "Covering Centre-Back",
+      "japanese": "カバーリングCB",
+      "definition": "相手が最終ラインを越えたとき、背後に回って前進を止める。",
+      "indicators": "ラインを越された直後の位置、背後での遮断・タックル・回収。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-cb-out-of-possession-box-defender",
+      "position_group": "CB",
+      "phase": "out_of_possession",
+      "english": "Box Defender",
+      "japanese": "ボックスディフェンダー",
+      "definition": "ボックスへの侵入後に、シュート・クロス・空中戦を処理する。",
+      "indicators": "相手の侵入後のボックス内クリア・ブロック・守備空中戦。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-sb-in-possession-overlapping-full-back",
+      "position_group": "SB",
+      "phase": "in_possession",
+      "english": "Overlapping Full-Back",
+      "japanese": "オーバーラップSB",
+      "definition": "味方の外を追い越し、幅を保ったまま前に出てクロスや折り返しを供給する。",
+      "indicators": "外側での追い越し、受けた位置、クロス・折り返しの位置と頻度。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-sb-in-possession-penetrating-full-back",
+      "position_group": "SB",
+      "phase": "in_possession",
+      "english": "Penetrating Full-Back",
+      "japanese": "アタッキングSB",
+      "definition": "運ぶか走り込むことで守備の間を破り、ゴールに近いエリアへ入る。",
+      "indicators": "前進キャリー、敵陣ボックスへの侵入・タッチ、シュート関与。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-sb-in-possession-inverted-full-back",
+      "position_group": "SB",
+      "phase": "in_possession",
+      "english": "Inverted Full-Back",
+      "japanese": "インバーテッドSB",
+      "definition": "タッチライン側から中へ入り、中盤の受け手や配球の起点になる。",
+      "indicators": "内側での受球位置、味方の中盤との位置関係、内側経由の前進パス。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-sb-in-possession-holding-full-back",
+      "position_group": "SB",
+      "phase": "in_possession",
+      "english": "Holding Full-Back",
+      "japanese": "ホールディングSB",
+      "definition": "後方に留まって配球の逃げ道を作り、ボールを失った直後の守備にも備える。",
+      "indicators": "保持中の立ち位置、最終ライン・相方との距離、後方の受球とパス。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-sb-in-possession-complete-full-back",
+      "position_group": "SB",
+      "phase": "in_possession",
+      "english": "Complete Full-Back",
+      "japanese": "コンプリートSB",
+      "definition": "保持時に、この配置で見る複数の独立した機能を、いずれも高い水準で担う。",
+      "indicators": "外の追い越し・侵入・内側構築・後方維持の4軸。 すべて70以上が検討基準。",
+      "derived_rule": true,
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "role-sb-out-of-possession-pressing-full-back",
+      "position_group": "SB",
+      "phase": "out_of_possession",
+      "english": "Pressing Full-Back",
+      "japanese": "プレッシングSB",
+      "definition": "担当サイドで相手の受け手へ出て、進行方向と時間を制限する。",
+      "indicators": "受け手への接近開始位置、対人介入、相手に向かう局面の選択。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-sb-out-of-possession-covering-full-back",
+      "position_group": "SB",
+      "phase": "out_of_possession",
+      "english": "Covering Full-Back",
+      "japanese": "カバーリングSB",
+      "definition": "味方が出た背後やCB横のスペースを先回りして埋める。",
+      "indicators": "ライン内側・背後への移動、守備位置、パスコースの遮断。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-sb-out-of-possession-balanced-full-back",
+      "position_group": "SB",
+      "phase": "out_of_possession",
+      "english": "Balanced Full-Back",
+      "japanese": "バランス型SB",
+      "definition": "非保持の複数の機能を中位以上で担い、機能同士の点差が小さい。",
+      "indicators": "2軸で検証する場合、両方50以上かつ差15点以内が目安。軸数の異なる配置は固有の検証を参照。",
+      "derived_rule": true,
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "role-sb-out-of-possession-defensive-versatility",
+      "position_group": "SB",
+      "phase": "out_of_possession",
+      "english": "Defensive Versatility",
+      "japanese": "ディフェンシブオールラウンダー",
+      "definition": "人に出る対応と、空間やパスコースを守る対応の両方で、高い関与を示す。",
+      "indicators": "2軸の参考条件は両方80以上。軸の構造や局面データは配置固有の検証を参照。",
+      "derived_rule": true,
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "role-dm-in-possession-deep-lying-playmaker",
+      "position_group": "DM",
+      "phase": "in_possession",
+      "english": "Deep-Lying Playmaker",
+      "japanese": "ディーププレイメーカー",
+      "definition": "中盤の底から前のラインへ差し込んだり、逆サイドへ展開したりする。",
+      "indicators": "深い位置からの前進パス、長距離展開、配球の選択比率。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-dm-in-possession-ball-carrier",
+      "position_group": "DM",
+      "phase": "in_possession",
+      "english": "Ball Carrier",
+      "japanese": "ボールキャリアー",
+      "definition": "中盤の底で受け、持ち出しや方向転換で第一のプレスを越える。",
+      "indicators": "前進キャリーの頻度・距離、ドリブル試行、受球後の前進。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-dm-in-possession-recycler",
+      "position_group": "DM",
+      "phase": "in_possession",
+      "english": "Recycler",
+      "japanese": "リサイクラー",
+      "definition": "中盤の底で受け直し、短いパスでボールを安全に循環させる。",
+      "indicators": "パス成功率・試行頻度、チームの後方配球への関与。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-dm-in-possession-complete-defensive-midfielder",
+      "position_group": "DM",
+      "phase": "in_possession",
+      "english": "Complete Defensive Midfielder",
+      "japanese": "コンプリートDM",
+      "definition": "保持時に、この配置で見る複数の独立した機能を、いずれも高い水準で担う。",
+      "indicators": "前進配球・運び・循環の3軸。 すべて70以上が検討基準。",
+      "derived_rule": true,
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "role-dm-out-of-possession-anchor",
+      "position_group": "DM",
+      "phase": "out_of_possession",
+      "english": "Anchor",
+      "japanese": "アンカー",
+      "definition": "CBの前に残り、バイタルエリアへのパスコースを狭める。",
+      "indicators": "守備時の中央位置、ライン間へのコース遮断、味方が出た後の配置。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-dm-out-of-possession-ball-winner",
+      "position_group": "DM",
+      "phase": "out_of_possession",
+      "english": "Ball Winner",
+      "japanese": "ボールウィナー",
+      "definition": "中盤の底から受け手やボールに寄り、地上戦で奪う。",
+      "indicators": "守備機会あたりの対人介入、対地デュエル、保持率補正タックル。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-dm-out-of-possession-balanced-midfielder",
+      "position_group": "DM",
+      "phase": "out_of_possession",
+      "english": "Balanced Midfielder",
+      "japanese": "バランス型DM",
+      "definition": "非保持の複数の機能を中位以上で担い、機能同士の点差が小さい。",
+      "indicators": "2軸で検証する場合、両方50以上かつ差15点以内が目安。軸数の異なる配置は固有の検証を参照。",
+      "derived_rule": true,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-dm-out-of-possession-defensive-versatility",
+      "position_group": "DM",
+      "phase": "out_of_possession",
+      "english": "Defensive Versatility",
+      "japanese": "ディフェンシブオールラウンダー",
+      "definition": "人に出る対応と、空間やパスコースを守る対応の両方で、高い関与を示す。",
+      "indicators": "2軸の参考条件は両方80以上。軸の構造や局面データは配置固有の検証を参照。",
+      "derived_rule": true,
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "role-cm-in-possession-controller",
+      "position_group": "CM",
+      "phase": "in_possession",
+      "english": "Controller",
+      "japanese": "コントローラー",
+      "definition": "中盤でボールを受け直し、進める方向やテンポを選ぶ。",
+      "indicators": "パス関与率、パス試行・成功率、前進配球とのバランス。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-cm-in-possession-ball-carrier",
+      "position_group": "CM",
+      "phase": "in_possession",
+      "english": "Ball Carrier",
+      "japanese": "ボールキャリアー",
+      "definition": "中盤で相手のライン間を自分で運び、攻撃の位置を押し上げる。",
+      "indicators": "前進キャリー、ドリブル頻度・成功、タッチあたりの選択。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-cm-in-possession-creator",
+      "position_group": "CM",
+      "phase": "in_possession",
+      "english": "Creator",
+      "japanese": "チャンスメイカー",
+      "definition": "中盤から相手の守備を崩すパスを送り、シュート機会を作る。",
+      "indicators": "キーパス、xA、ファイナルサードへの配球。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-cm-in-possession-box-crasher",
+      "position_group": "CM",
+      "phase": "in_possession",
+      "english": "Box Crasher",
+      "japanese": "ボックスクラッシャー",
+      "definition": "中盤から遅れてゴール前に入り、攻撃の最後に参加する。",
+      "indicators": "ボックス内受球、非PKシュート・npxG、入り始めの位置。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-cm-in-possession-complete-midfielder",
+      "position_group": "CM",
+      "phase": "in_possession",
+      "english": "Complete Midfielder",
+      "japanese": "コンプリートCM",
+      "definition": "保持時に、この配置で見る複数の独立した機能を、いずれも高い水準で担う。",
+      "indicators": "コントロール・運び・創出・ボックス侵入の4軸。 すべて70以上が検討基準。",
+      "derived_rule": true,
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "role-cm-out-of-possession-screening-midfielder",
+      "position_group": "CM",
+      "phase": "out_of_possession",
+      "english": "Screening Midfielder",
+      "japanese": "スクリーナー",
+      "definition": "中盤の列で内側へのパスコースをふさぎ、前後のラインをつなぐ。",
+      "indicators": "位置つきのコース遮断、ライン間の距離、保持率補正インターセプト。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-cm-out-of-possession-ball-winner",
+      "position_group": "CM",
+      "phase": "out_of_possession",
+      "english": "Ball Winner",
+      "japanese": "ボールウィナー",
+      "definition": "中盤の列から相手へ出て、対地デュエルやセカンドボールを取りに行く。",
+      "indicators": "受け手への接近、保持率補正タックル、対地デュエル。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-cm-out-of-possession-balanced-midfielder",
+      "position_group": "CM",
+      "phase": "out_of_possession",
+      "english": "Balanced Midfielder",
+      "japanese": "バランス型CM",
+      "definition": "非保持の複数の機能を中位以上で担い、機能同士の点差が小さい。",
+      "indicators": "2軸で検証する場合、両方50以上かつ差15点以内が目安。軸数の異なる配置は固有の検証を参照。",
+      "derived_rule": true,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-cm-out-of-possession-defensive-versatility",
+      "position_group": "CM",
+      "phase": "out_of_possession",
+      "english": "Defensive Versatility",
+      "japanese": "ディフェンシブオールラウンダー",
+      "definition": "人に出る対応と、空間やパスコースを守る対応の両方で、高い関与を示す。",
+      "indicators": "2軸の参考条件は両方80以上。軸の構造や局面データは配置固有の検証を参照。",
+      "derived_rule": true,
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "role-ih-am-in-possession-creator",
+      "position_group": "IH/AM",
+      "phase": "in_possession",
+      "english": "Creator",
+      "japanese": "チャンスメイカー",
+      "definition": "ライン間やボックス手前で受け、最後のパスでシュートを作る。",
+      "indicators": "キーパス、xA、タッチあたりのチャンス創出。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-ih-am-in-possession-orchestrator",
+      "position_group": "IH/AM",
+      "phase": "in_possession",
+      "english": "Orchestrator",
+      "japanese": "オーケストレーター",
+      "definition": "高い中央でパスを受け渡し、攻撃の向きとテンポを整える。",
+      "indicators": "チームパス関与、ライン突破、ファイナルサードへの配球。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-ih-am-in-possession-box-crasher",
+      "position_group": "IH/AM",
+      "phase": "in_possession",
+      "english": "Box Crasher",
+      "japanese": "ボックスクラッシャー",
+      "definition": "ライン間からボックスへ入り、クロスや折り返しに合わせる。",
+      "indicators": "ボックス内受球・タッチ、非PKシュート、npxG。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-ih-am-in-possession-ball-carrier",
+      "position_group": "IH/AM",
+      "phase": "in_possession",
+      "english": "Ball Carrier",
+      "japanese": "ボールキャリアー",
+      "definition": "狭い中央で受けて前を向き、ドリブルやキャリーで守備を突破する。",
+      "indicators": "前進キャリー、ドリブル、受けた位置と到達地点。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-ih-am-in-possession-complete-attacking-midfielder",
+      "position_group": "IH/AM",
+      "phase": "in_possession",
+      "english": "Complete Attacking Midfielder",
+      "japanese": "コンプリートAM",
+      "definition": "保持時に、この配置で見る複数の独立した機能を、いずれも高い水準で担う。",
+      "indicators": "創出・組み立て・ボックス侵入・運びの4軸。 すべて70以上が検討基準。",
+      "derived_rule": true,
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "role-ih-am-out-of-possession-pressing-midfielder",
+      "position_group": "IH/AM",
+      "phase": "out_of_possession",
+      "english": "Pressing Midfielder",
+      "japanese": "プレッサー",
+      "definition": "トップ下や内側から相手のCB・ピボットへ出て、ビルドアップを急がせる。",
+      "indicators": "プレス開始位置、相手陣での奪回と回収、対人介入。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-ih-am-out-of-possession-screening-midfielder",
+      "position_group": "IH/AM",
+      "phase": "out_of_possession",
+      "english": "Screening Midfielder",
+      "japanese": "スクリーナー",
+      "definition": "前線と中盤の間に立ち、相手のピボットや中央への縦パスを消す。",
+      "indicators": "守備位置、パスコース遮断、保持率補正インターセプト。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-ih-am-out-of-possession-balanced-midfielder",
+      "position_group": "IH/AM",
+      "phase": "out_of_possession",
+      "english": "Balanced Midfielder",
+      "japanese": "バランス型AM",
+      "definition": "非保持の複数の機能を中位以上で担い、機能同士の点差が小さい。",
+      "indicators": "2軸で検証する場合、両方50以上かつ差15点以内が目安。軸数の異なる配置は固有の検証を参照。",
+      "derived_rule": true,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-ih-am-out-of-possession-defensive-versatility",
+      "position_group": "IH/AM",
+      "phase": "out_of_possession",
+      "english": "Defensive Versatility",
+      "japanese": "ディフェンシブオールラウンダー",
+      "definition": "人に出る対応と、空間やパスコースを守る対応の両方で、高い関与を示す。",
+      "indicators": "2軸の参考条件は両方80以上。軸の構造や局面データは配置固有の検証を参照。",
+      "derived_rule": true,
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "role-wb-sh-in-possession-crossing-wide-player",
+      "position_group": "WB/SH",
+      "phase": "in_possession",
+      "english": "Crossing Wide Player",
+      "japanese": "クロッサー",
+      "definition": "ワイドの位置からゴール前へクロスを供給する。",
+      "indicators": "クロス試行／90分、全パス試行に対するクロス比率。",
+      "derived_rule": false,
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "role-wb-sh-in-possession-ball-carrying-wide-player",
+      "position_group": "WB/SH",
+      "phase": "in_possession",
+      "english": "Ball-Carrying Wide Player",
+      "japanese": "ワイドキャリアー",
+      "definition": "サイドで受けて自分で前へ運び、敵陣深くまで進む。",
+      "indicators": "前進キャリー／90分、ドリブル試行、キャリーでのファイナルサード進入。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-wb-sh-in-possession-linking-wide-player",
+      "position_group": "WB/SH",
+      "phase": "in_possession",
+      "english": "Linking Wide Player",
+      "japanese": "リンクマン",
+      "definition": "サイドと中央の間で受け、内側との交換で前進をつなぐ。",
+      "indicators": "ボックス外の内側受球、中央に向かう前進パス、チームパス関与。",
+      "derived_rule": false,
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "role-wb-sh-in-possession-box-running-wide-player",
+      "position_group": "WB/SH",
+      "phase": "in_possession",
+      "english": "Box-Running Wide Player",
+      "japanese": "ボックスランナー",
+      "definition": "ワイドからボックスへ走り込み、逆サイドのクロスや折り返しに入る。",
+      "indicators": "ボックス内受球の頻度と割合、非PKシュート。",
+      "derived_rule": false,
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "role-wb-sh-in-possession-complete-wide-player",
+      "position_group": "WB/SH",
+      "phase": "in_possession",
+      "english": "Complete Wide Player",
+      "japanese": "コンプリートワイド",
+      "definition": "保持時に、この配置で見る複数の独立した機能を、いずれも高い水準で担う。",
+      "indicators": "クロス・運び・リンク・ボックスランの4軸。 すべて70以上が検討基準。",
+      "derived_rule": true,
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "role-wb-sh-out-of-possession-pressing-wide-player",
+      "position_group": "WB/SH",
+      "phase": "out_of_possession",
+      "english": "Pressing Wide Player",
+      "japanese": "ワイドプレッサー",
+      "definition": "担当サイドの前方で受け手へ寄せ、前進を止める。",
+      "indicators": "担当サイド前方での受球機会に対するプレッシャーの割合。",
+      "derived_rule": false,
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "role-wb-sh-out-of-possession-tracking-wide-player",
+      "position_group": "WB/SH",
+      "phase": "out_of_possession",
+      "english": "Tracking Wide Player",
+      "japanese": "トラッカー",
+      "definition": "相手のランについて戻り、味方の外側や背後を埋める。",
+      "indicators": "追走可能だったランに対する追走の割合。",
+      "derived_rule": false,
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "role-wb-sh-out-of-possession-screening-wide-player",
+      "position_group": "WB/SH",
+      "phase": "out_of_possession",
+      "english": "Screening Wide Player",
+      "japanese": "スクリーナー",
+      "definition": "外から内へ入るパスのコースをふさぎ、中央への侵入を防ぐ。",
+      "indicators": "内向きパスを守る局面に対するコース遮断の割合。",
+      "derived_rule": false,
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "role-wb-sh-out-of-possession-balanced-wide-player",
+      "position_group": "WB/SH",
+      "phase": "out_of_possession",
+      "english": "Balanced Wide Player",
+      "japanese": "バランス型ワイド",
+      "definition": "非保持の複数の機能を中位以上で担い、機能同士の点差が小さい。",
+      "indicators": "3軸すべて50以上かつ最高と最低の差15点以内。",
+      "derived_rule": true,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-wb-sh-out-of-possession-defensive-versatility",
+      "position_group": "WB/SH",
+      "phase": "out_of_possession",
+      "english": "Defensive Versatility",
+      "japanese": "ディフェンシブオールラウンダー",
+      "definition": "人に出る対応と、空間やパスコースを守る対応の両方で、高い関与を示す。",
+      "indicators": "前方プレスまたは追走と、内側コース遮断がともに80以上。",
+      "derived_rule": true,
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "role-wg-in-possession-traditional-winger",
+      "position_group": "WG",
+      "phase": "in_possession",
+      "english": "Traditional Winger",
+      "japanese": "クラシカルウインガー",
+      "definition": "幅を取り、外側からクロスを供給する。",
+      "indicators": "クロス試行の頻度とパスに占めるクロス選択率。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-wg-in-possession-inside-forward",
+      "position_group": "WG",
+      "phase": "in_possession",
+      "english": "Inside Forward",
+      "japanese": "インサイドフォワード",
+      "definition": "サイドからゴールへ向かって入り、自らシュートで攻撃を終える。",
+      "indicators": "npxG、シュート、相手ボックス内タッチ。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-wg-in-possession-wide-playmaker",
+      "position_group": "WG",
+      "phase": "in_possession",
+      "english": "Wide Playmaker",
+      "japanese": "ワイドプレイメーカー",
+      "definition": "ワイドやハーフスペースで受け、味方のシュートや前進を作る。",
+      "indicators": "キーパス、xA、前進パス。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-wg-in-possession-ball-carrying-winger",
+      "position_group": "WG",
+      "phase": "in_possession",
+      "english": "Ball-Carrying Winger",
+      "japanese": "キャリーウインガー",
+      "definition": "運びと対面突破で相手を引きつけ、攻撃の位置を上げる。",
+      "indicators": "ドリブル試行、前進キャリー。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-wg-in-possession-complete-winger",
+      "position_group": "WG",
+      "phase": "in_possession",
+      "english": "Complete Winger",
+      "japanese": "コンプリートウインガー",
+      "definition": "保持時に、この配置で見る複数の独立した機能を、いずれも高い水準で担う。",
+      "indicators": "クロス・フィニッシュ関与・創出・運びの4軸。 すべて70以上が検討基準。",
+      "derived_rule": true,
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "role-wg-out-of-possession-pressing-winger",
+      "position_group": "WG",
+      "phase": "out_of_possession",
+      "english": "Pressing Winger",
+      "japanese": "プレッシングウインガー",
+      "definition": "高い位置から相手SBやCBに寄せ、外への出口を制限する。",
+      "indicators": "サイド・前方でのプレス開始位置、相手陣での奪回。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-wg-out-of-possession-tracking-winger",
+      "position_group": "WG",
+      "phase": "out_of_possession",
+      "english": "Tracking Winger",
+      "japanese": "トラッキングウインガー",
+      "definition": "相手SBの前進に合わせて戻り、自軍のSBや中盤を助ける。",
+      "indicators": "追走、帰陣時の高さ、守備ブロック内でのカバー。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-wg-out-of-possession-balanced-winger",
+      "position_group": "WG",
+      "phase": "out_of_possession",
+      "english": "Balanced Winger",
+      "japanese": "バランス型WG",
+      "definition": "非保持の複数の機能を中位以上で担い、機能同士の点差が小さい。",
+      "indicators": "2軸で検証する場合、両方50以上かつ差15点以内が目安。軸数の異なる配置は固有の検証を参照。",
+      "derived_rule": true,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-wg-out-of-possession-outlet-winger",
+      "position_group": "WG",
+      "phase": "out_of_possession",
+      "english": "Outlet Winger",
+      "japanese": "アウトレットウインガー",
+      "definition": "守備ブロックの外や高い位置を取り、奪った直後の最初の前進先になる。",
+      "indicators": "奪回直前の立ち位置、奪回後の初期受球、相手最終ラインとの距離。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-wg-out-of-possession-defensive-versatility",
+      "position_group": "WG",
+      "phase": "out_of_possession",
+      "english": "Defensive Versatility",
+      "japanese": "ディフェンシブオールラウンダー",
+      "definition": "人に出る対応と、空間やパスコースを守る対応の両方で、高い関与を示す。",
+      "indicators": "2軸の参考条件は両方80以上。軸の構造や局面データは配置固有の検証を参照。",
+      "derived_rule": true,
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "role-cf-in-possession-finisher",
+      "position_group": "CF",
+      "phase": "in_possession",
+      "english": "Finisher",
+      "japanese": "フィニッシャー",
+      "definition": "ゴールに近い位置で受け、攻撃をシュートで終える。",
+      "indicators": "npxG、シュート、ボックス内タッチ。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-cf-in-possession-target-forward",
+      "position_group": "CF",
+      "phase": "in_possession",
+      "english": "Target Forward",
+      "japanese": "ターゲットマン",
+      "definition": "相手CBを背負い、長いパスや競り合いでボールを収めて攻撃の起点になる。",
+      "indicators": "空中戦試行、ロングボール受球、被ファウル。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-cf-in-possession-linking-forward",
+      "position_group": "CF",
+      "phase": "in_possession",
+      "english": "Linking Forward",
+      "japanese": "リンクフォワード",
+      "definition": "一列下がって受け、落としやパスで走り込む味方につなぐ。",
+      "indicators": "パス試行、キーパス、ボックス外タッチ・受球。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-cf-in-possession-complete-forward",
+      "position_group": "CF",
+      "phase": "in_possession",
+      "english": "Complete Forward",
+      "japanese": "コンプリートFW",
+      "definition": "保持時に、この配置で見る複数の独立した機能を、いずれも高い水準で担う。",
+      "indicators": "フィニッシュ・ターゲット・リンクの3軸。 すべて70以上が検討基準。",
+      "derived_rule": true,
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "role-cf-out-of-possession-pressing-forward",
+      "position_group": "CF",
+      "phase": "out_of_possession",
+      "english": "Pressing Forward",
+      "japanese": "プレッシングFW",
+      "definition": "相手CBやGKへ出て、最初のパスを急がせる。",
+      "indicators": "プレスの始点と相手、連続した寄せ、相手陣での奪回。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-cf-out-of-possession-screening-forward",
+      "position_group": "CF",
+      "phase": "out_of_possession",
+      "english": "Screening Forward",
+      "japanese": "スクリーニングFW",
+      "definition": "相手のピボットに入る経路を切り、パスの方向を外へ誘導する。",
+      "indicators": "CBとピボットへの立ち位置、カバーシャドー、相手の配球方向。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-cf-out-of-possession-balanced-forward",
+      "position_group": "CF",
+      "phase": "out_of_possession",
+      "english": "Balanced Forward",
+      "japanese": "バランス型FW",
+      "definition": "非保持の複数の機能を中位以上で担い、機能同士の点差が小さい。",
+      "indicators": "2軸で検証する場合、両方50以上かつ差15点以内が目安。軸数の異なる配置は固有の検証を参照。",
+      "derived_rule": true,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-cf-out-of-possession-outlet-forward",
+      "position_group": "CF",
+      "phase": "out_of_possession",
+      "english": "Outlet Forward",
+      "japanese": "アウトレットFW",
+      "definition": "前線に残り、奪った直後に縦パスを受けるか背後へ走る。",
+      "indicators": "ボール奪回前の高さ、奪回後の初期受球・背後へのラン。",
+      "derived_rule": false,
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "role-cf-out-of-possession-defensive-versatility",
+      "position_group": "CF",
+      "phase": "out_of_possession",
+      "english": "Defensive Versatility",
+      "japanese": "ディフェンシブオールラウンダー",
+      "definition": "人に出る対応と、空間やパスコースを守る対応の両方で、高い関与を示す。",
+      "indicators": "2軸の参考条件は両方80以上。軸の構造や局面データは配置固有の検証を参照。",
+      "derived_rule": true,
+      "observed_in_reference_export": false
+    }
+  ],
+  "traits": [
+    {
+      "id": "trait-shot-stopper",
+      "english": "Shot Stopper",
+      "category": "GK・セーブ",
+      "definition": "シュートを止める働きが目立つ。",
+      "indicators": "セーブ数・率と被シュートの質。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-goal-preventer",
+      "english": "Goal Preventer",
+      "category": "GK・セーブ",
+      "definition": "枠内シュートの質から見込まれた失点を下回る。",
+      "indicators": "PSxGまたはxGOTと実失点の差。提供元の定義を併記。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-close-range-saver",
+      "english": "Close-range Saver",
+      "category": "GK・セーブ",
+      "definition": "近距離のシュートへの対応が目立つ。",
+      "indicators": "近距離の枠内被シュートとセーブ。距離と分母を確認。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-penalty-saver",
+      "english": "Penalty Saver",
+      "category": "GK・セーブ",
+      "definition": "PKのセーブ実績が目立つ。",
+      "indicators": "被PKとセーブ数。少数試行に注意。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-cross-commander",
+      "english": "Cross Commander",
+      "category": "GK・セーブ",
+      "definition": "ボックス内でクロスを積極的にキャッチ・パンチする。",
+      "indicators": "クロス対応の回数と対象クロスに対する割合。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-aerial-command",
+      "english": "Aerial Command",
+      "category": "GK・セーブ",
+      "definition": "クロスや浮き球に出て、空中でボールを処理する。",
+      "indicators": "高いボールの捕球・パンチ、対応機会。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-sweeping",
+      "english": "Sweeping",
+      "category": "GK・セーブ",
+      "definition": "最終ラインの背後に飛び出して処理する。",
+      "indicators": "スイーパーアクション／90分と試行数。",
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "trait-distribution-accuracy",
+      "english": "Distribution Accuracy",
+      "category": "配球・創出",
+      "definition": "配球を味方に正確に届ける。",
+      "indicators": "パス成功率と成功頻度。距離別に見ると役割の違いが分かる。",
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "trait-long-distribution",
+      "english": "Long Distribution",
+      "category": "配球・創出",
+      "definition": "長い配球を使って離れた味方に届ける。",
+      "indicators": "ロングパス選択率と成功本数。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-chance-initiator",
+      "english": "Chance Initiator",
+      "category": "配球・創出",
+      "definition": "攻撃の早い段階で得点機につながる配球を入れる。",
+      "indicators": "得点機までつながったシークエンスの起点となる配球。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-1v1-specialist",
+      "english": "1v1 Specialist",
+      "category": "対人・守備",
+      "definition": "1対1の局面で相手との勝負に強みが見える。",
+      "indicators": "GKは対面シュート、フィールド選手は該当デュエルの試行と結果。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-high-save-rate",
+      "english": "High Save Rate",
+      "category": "GK・セーブ",
+      "definition": "枠内被シュートに占めるセーブの割合が高い。",
+      "indicators": "セーブ数÷枠内被シュート数。シュートの質と試行数を併記。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-short-distribution",
+      "english": "Short Distribution",
+      "category": "配球・創出",
+      "definition": "近くの味方への配球で後方の構築を助ける。",
+      "indicators": "短距離パス・スローの選択比率と成功。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-direct-distribution",
+      "english": "Direct Distribution",
+      "category": "配球・創出",
+      "definition": "後方から少ない手数で前方に届ける。",
+      "indicators": "配球の到達地点・前進距離・長い配球の選択。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-accurate-long-passing",
+      "english": "Accurate Long Passing",
+      "category": "配球・創出",
+      "definition": "長距離のパスを高い割合で味方に届ける。",
+      "indicators": "ロングパス成功数÷試行数。成功頻度も参照。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-penalty-stopper",
+      "english": "Penalty Stopper",
+      "category": "GK・セーブ",
+      "definition": "PKを止めることが特性として表れる。",
+      "indicators": "被PKとセーブ数。Penalty Saverの旧表記・近接概念を照合。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-aerial-dominance",
+      "english": "Aerial Dominance",
+      "category": "対人・守備",
+      "definition": "空中戦での関与と勝率が目立つ。",
+      "indicators": "空中戦試行／90分と勝率。",
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "trait-ground-duel-specialist",
+      "english": "Ground Duel Specialist",
+      "category": "対人・守備",
+      "definition": "地上の対人戦での関与と勝率が目立つ。",
+      "indicators": "対地デュエル試行／90分と勝率。",
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "trait-ground-duel",
+      "english": "Ground Duel",
+      "category": "対人・守備",
+      "definition": "地上の対人戦への関与が目立つ。",
+      "indicators": "対地デュエルの頻度・試行・勝敗。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-1v1-defender",
+      "english": "1v1 Defender",
+      "category": "対人・守備",
+      "definition": "対面した相手の突破を止める。",
+      "indicators": "守備側の1対1試行、止めた割合、抜かれた回数。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-tackling",
+      "english": "Tackling",
+      "category": "対人・守備",
+      "definition": "相手が持つボールに対しタックルで介入する。",
+      "indicators": "保持率補正タックルと試行・成功。守備位置による役割は別に確認。",
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "trait-aggressive",
+      "english": "Aggressive",
+      "category": "対人・守備",
+      "definition": "受け手やボールに早めに出て、積極的に勝負する。",
+      "indicators": "接近開始位置、対人介入、介入までの時間。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-anticipation",
+      "english": "Anticipation",
+      "category": "対人・守備",
+      "definition": "ボールが届く前に動き、次のプレーを先回りする。",
+      "indicators": "先回りした遮断・回収の位置とタイミング。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-ball-recovery",
+      "english": "Ball Recovery",
+      "category": "対人・守備",
+      "definition": "こぼれ球や相手から離れたボールを回収する。",
+      "indicators": "回収／90分、回収位置、発生機会。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-interception",
+      "english": "Interception",
+      "category": "対人・守備",
+      "definition": "相手のパスを途中で読んで遮断する。",
+      "indicators": "保持率補正インターセプト、頻度・試行規模。",
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "trait-shot-blocking",
+      "english": "Shot Blocking",
+      "category": "対人・守備",
+      "definition": "相手のシュートコースに入り、ブロックする。",
+      "indicators": "シュートブロック、被シュート機会、位置。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-clearance",
+      "english": "Clearance",
+      "category": "対人・守備",
+      "definition": "自陣の危険なボールをクリアしてエリア外へ出す。",
+      "indicators": "保持率補正クリア、試行と位置。",
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "trait-recovery-pace",
+      "english": "Recovery Pace",
+      "category": "対人・守備",
+      "definition": "背後を取られたあと、戻るスピードで距離を詰める。",
+      "indicators": "帰陣・追走時の速度や距離。位置と速度の直接計測。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-defensive-discipline",
+      "english": "Defensive Discipline",
+      "category": "対人・守備",
+      "definition": "守備の配置と相手への対応を安定して保つ。",
+      "indicators": "配置維持の観測、危険なファウル等。ファウル数のみでの判断は避ける。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-defensive-intensity",
+      "english": "Defensive Intensity",
+      "category": "対人・守備",
+      "definition": "守備局面で繰り返し介入し、相手に時間を与えない。",
+      "indicators": "相手の保持機会あたりの複数の守備行動。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-pressing-intensity",
+      "english": "Pressing Intensity",
+      "category": "対人・守備",
+      "definition": "相手のビルドアップに繰り返し圧力をかける。",
+      "indicators": "位置つきプレッシャー頻度、相手の受球機会。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-speed",
+      "english": "Speed",
+      "category": "対人・守備",
+      "definition": "走行で高いスピードを発揮する。",
+      "indicators": "トラッキングで計測された走行速度、比較の条件。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-defends-the-box",
+      "english": "Defends the Box",
+      "category": "対人・守備",
+      "definition": "自陣のボックス内で相手の侵入やシュートを処理する。",
+      "indicators": "ボックス内クリア・ブロック・空中戦と侵入機会。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-ball-security",
+      "english": "Ball Security",
+      "category": "保持・運び",
+      "definition": "ボールを失う頻度が低く、持ったボールを守る。",
+      "indicators": "タッチあたりの被奪取、パスの成功、試行数。",
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "trait-ball-retention",
+      "english": "Ball Retention",
+      "category": "保持・運び",
+      "definition": "受けたあともチームの保持を継続できる。",
+      "indicators": "プレッシャー下の保持継続、失わずにつないだ割合。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-progressive-passing",
+      "english": "Progressive Passing",
+      "category": "配球・創出",
+      "definition": "前方へ陣地を進めるパスを通す。",
+      "indicators": "前進パス頻度・成功、前進の定義。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-progressive-passer",
+      "english": "Progressive Passer",
+      "category": "配球・創出",
+      "definition": "前進パスの選択に特徴がある。",
+      "indicators": "成功した前進パスの頻度・構成比。Progressive Passingと照合。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-long-pass-specialist",
+      "english": "Long Pass Specialist",
+      "category": "配球・創出",
+      "definition": "長いパスを選び、遠い味方に届ける。",
+      "indicators": "ロングパス頻度・選択率・成功率。",
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "trait-press-resistance",
+      "english": "Press Resistance",
+      "category": "保持・運び",
+      "definition": "寄せられても保持を続け、味方へつなぐか自分で外す。",
+      "indicators": "プレッシャー下の受球・保持継続・前進。相手の接近を確認。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-creative-passing",
+      "english": "Creative Passing",
+      "category": "配球・創出",
+      "definition": "相手守備を動かす発想やパスでチャンスを作る。",
+      "indicators": "キーパス・xAとパスの始点・終点。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-line-breaker",
+      "english": "Line Breaker",
+      "category": "配球・創出",
+      "definition": "パスで相手の守備の列を越す。",
+      "indicators": "ライン突破パス／90分。定義と前線への配球を照合。",
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "trait-chance-creation",
+      "english": "Chance Creation",
+      "category": "配球・創出",
+      "definition": "味方のシュート機会を作る行動が目立つ。",
+      "indicators": "チャンス創出、キーパス、xA。Chance Creatorと照合。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-chance-creator",
+      "english": "Chance Creator",
+      "category": "配球・創出",
+      "definition": "味方が打つシュートの直前に、チャンスになるパスを供給する。",
+      "indicators": "キーパスの頻度・タッチあたりの割合。取得できる場合はxAも照合。",
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "trait-crosser",
+      "english": "Crosser",
+      "category": "配球・創出",
+      "definition": "サイドからクロスを繰り返し供給する。",
+      "indicators": "クロス試行／90分とパスに対する選択率。",
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "trait-accurate-crosser",
+      "english": "Accurate Crosser",
+      "category": "配球・創出",
+      "definition": "クロスを味方に正確に合わせる。",
+      "indicators": "クロス成功率・成功頻度・試行数。",
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "trait-crossing-specialist",
+      "english": "Crossing Specialist",
+      "category": "配球・創出",
+      "definition": "クロスの頻度と届ける精度の両面で特徴がある。",
+      "indicators": "クロス試行・成功頻度・成功率。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-early-crosser",
+      "english": "Early Crosser",
+      "category": "配球・創出",
+      "definition": "ゴールライン近くまで進む前にクロスを入れる。",
+      "indicators": "クロスの始点、アーリークロスの本数と割合。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-cutback-delivery",
+      "english": "Cutback Delivery",
+      "category": "配球・創出",
+      "definition": "深い位置から中央の後方へ折り返す。",
+      "indicators": "折り返しの起点・向き・到達地点。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-ball-carrying",
+      "english": "Ball Carrying",
+      "category": "保持・運び",
+      "definition": "ボールを持って移動し、プレーできるエリアを広げる。",
+      "indicators": "キャリーの頻度・距離・開始位置。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-progressive-carrying",
+      "english": "Progressive Carrying",
+      "category": "保持・運び",
+      "definition": "キャリーで相手ゴール方向へ陣地を進める。",
+      "indicators": "前進キャリーの回数と距離。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-progressive-carrier",
+      "english": "Progressive Carrier",
+      "category": "保持・運び",
+      "definition": "受けたところから長く前進して運ぶ。",
+      "indicators": "前進キャリーの頻度・距離・比率。Progressive Carryingと照合。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-dribbler",
+      "english": "Dribbler",
+      "category": "保持・運び",
+      "definition": "相手を抜くためのドリブルを積極的に選ぶ。",
+      "indicators": "ドリブル試行／90分・成功頻度。",
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "trait-high-dribble-success",
+      "english": "High Dribble Success",
+      "category": "保持・運び",
+      "definition": "試行したドリブルを高い割合で成功させる。",
+      "indicators": "ドリブル成功数÷試行数。最低試行数を併記。",
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "trait-box-to-box",
+      "english": "Box-to-Box",
+      "category": "保持・運び",
+      "definition": "中盤から自陣・敵陣双方の深い位置へ関与する。",
+      "indicators": "両ボックス周辺での行動位置と移動・受球記録。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-goal-threat",
+      "english": "Goal Threat",
+      "category": "得点関与",
+      "definition": "シュートを打つ量や得点機の質が目立つ。",
+      "indicators": "npxGとシュート頻度を優先。総xGを使う版ではPK込みを明記。",
+      "observed_in_reference_export": true
+    },
+    {
+      "id": "trait-box-threat",
+      "english": "Box Threat",
+      "category": "得点関与",
+      "definition": "相手ボックス内で繰り返し受け、ゴールを脅かす。",
+      "indicators": "ボックス内受球・タッチ・シュート。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-elite-finisher",
+      "english": "Elite Finisher",
+      "category": "得点関与",
+      "definition": "得点機を実際のゴールに変える成果が目立つ。",
+      "indicators": "得点−xGとシュート数・期間。短期の上振れを考慮。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-long-shot",
+      "english": "Long Shot",
+      "category": "得点関与",
+      "definition": "ボックス外からのシュートを選ぶ。",
+      "indicators": "ボックス外シュートの回数と比率。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-long-range-shooting",
+      "english": "Long-Range Shooting",
+      "category": "得点関与",
+      "definition": "遠い位置から繰り返し、または有効なシュートを打つ。",
+      "indicators": "シュート距離、ボックス外からの試行と枠内・得点。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-frequent-box-reception",
+      "english": "Frequent Box Reception",
+      "category": "得点関与",
+      "definition": "相手ボックス内でパスを受けることが多い。",
+      "indicators": "ボックス内受球数と全受球に占める割合。",
+      "observed_in_reference_export": false
+    },
+    {
+      "id": "trait-set-piece-threat",
+      "english": "Set-Piece Threat",
+      "category": "得点関与",
+      "definition": "セットプレーからゴールを脅かす。",
+      "indicators": "セットプレー由来のシュート・xG。PKを分けて確認。",
+      "observed_in_reference_export": false
+    }
+  ],
+  "method": {
+    "shared": [
+      [
+        "比較相手を揃える",
+        "同じリーグ・シーズン・配置・期間・データ提供元で比較。BIG6のカードでも比較相手はリーグ全体。Role集計の入口は一般に300分、Traitの通常目安は450分。選手や指標によって比較に使える人数は異なる。"
+      ],
+      [
+        "90分で頻度を揃える",
+        "合計回数 × 90 ÷ 出場分。例として450分で10回の前進キャリーは90分あたり2回。成功率は成功総数を試行総数で割る。"
+      ],
+      [
+        "保持する時間の差をならす",
+        "チーム保持率を％で表す例。保持側は90分値 × 50 ÷ チーム保持率。非保持側は90分値 × 50 ÷（100 − チーム保持率）。提供元が補正済みの数値はそのまま使う。守備機会が数えられる場合は、機会あたりの値も見る。"
+      ],
+      [
+        "どの行動を選んだかを見る",
+        "クロス試行÷パス試行、前進キャリー÷全キャリーなどで、ボールを受けたあとに何を選ぶことが多いかを見る。回数、成功率、位置を合わせて読む。"
+      ],
+      [
+        "P値と機能軸の点数",
+        "P＝100 ×（本人未満の人数＋同値人数÷2）÷有効人数。P80は同条件で比べたときに上位約20％の目安。機能軸の点数はその機能に対応する複数指標を集約した値で、TraitのP値は主指標の比較上の位置。集約用の配点はポジションや機能で異なる。"
+      ],
+      [
+        "試合の動きとデータを照合する",
+        "タックル数は回数を、プレス開始位置は守備の役割を示す。位置や守備機会が取得できないときは試合資料と補助指標を参照する。欠測の数値は空欄で扱う。出場0分のカードに出るRoleは登録や過去の資料に基づく表示。"
+      ],
+      [
+        "Traitを付ける目安",
+        "原則P75以上。P90以上は特に上位の目安。補助指標と試行数を確認して最大3件。特性ごとの既定条件や初期の試算条件がある場合は、該当する検証に限って用いる。"
+      ]
+    ],
+    "groups": {
+      "GK": [
+        "保持の検証では、ロングパス選択率がP35未満ならBall-Playing、P35〜65ならBalanced、P65超ならDirect。検証時の目安。非保持はゴール前での対応とライン背後への飛び出しを比較する。"
+      ],
+      "CB": [
+        "保持は前進パス、前進キャリー、後方循環の3機能。初期の目安は各機能の頻度と選択比率がともにP75以上。新しい正式ウェイトの指標対応は資料未確認。",
+        "非保持の旧厳格検証は配置別900分以上、比較対象20人以上、該当20局面以上。守備ラインの位置と行動を照合し、局面関与率と本人の守備行動内構成比をともにP75以上とする試算がある。"
+      ],
+      "SB": [
+        "保持は外側の追い越し、突破・侵入、内側での構築、後方維持の4機能。レーンやボックス到達は実際の位置と合わせて判定。守備では人へ出る行動と空間を埋める行動を照合する。"
+      ],
+      "DM": [
+        "保持は底からの前進配球、持ち出し、循環の3機能。非保持はCB前の空間を守る機能と、受け手へ出て奪う機能。正式ウェイトと個別指標の対応は資料未確認。"
+      ],
+      "CM": [
+        "保持はパスの関与とテンポ、前進キャリー、チャンス創出、ボックス侵入の4機能。非保持は中盤のコース遮断と対人への介入を比較。正式ウェイトと個別指標の対応は資料未確認。"
+      ],
+      "IH/AM": [
+        "保持はラストパス、高い中央での組み立て、ボックス侵入、持ち運びの4機能。非保持の既往試算は450分以上で、対人側が補正タックルのPを60％・回収のPを40％、空間側が補正インターセプトのPを100％。守備位置・コースの直接観測は別途照合する。"
+      ],
+      "WB/SH": [
+        "保持の実測試算はクロスが頻度60％＋選択率40％。運びは前進キャリー50％＋ドリブル試行30％＋敵陣終盤3分の1へのキャリー進入20％。リンクはボックス外の内側受球40％＋中央向き前進パス40％＋チームパス関与20％。ボックス侵入はボックス内受球頻度50％＋受球割合25％＋非PKシュート25％。",
+        "非保持v1.1はP＝前方プレス、T＝追走、S＝内向きパス遮断。Defensive VersatilityはSが80以上かつPまたはTが80以上。単独Roleの優位は最大50以上かつ次点に15点超の差。Balancedは3軸すべて50以上で最大と最小の差が15点以内。検証用の目安。"
+      ],
+      "WG": [
+        "保持の検討式はTraditional＝クロス試行60％＋クロス比率40％。Inside Forward＝npxG40％＋シュート30％＋ボックス内タッチ30％。Wide Playmaker＝キーパス40％＋xA30％＋前進パス30％。Ball-Carrying＝ドリブル試行50％＋前進キャリー50％。",
+        "BIG6版では同節の非PK xG比較群が揃わず、総xG（PK込み）で補助。非保持では前方へのプレス、相手ランナーへの追走、奪回後の出口という役割を試合資料と照合。"
+      ],
+      "CF": [
+        "保持の検討式はFinisher＝npxG40％＋シュート30％＋ボックス内タッチ30％。Target＝空中戦試行50％＋ロング受球30％＋被ファウル20％。Linking＝パス試行40％＋キーパス30％＋ボックス外タッチ30％。",
+        "BIG6版の保持点数は未取得の指標を含むため代理指標で算出。非保持では、CB・GKへの寄せ、ピボットへのコース遮断、奪回時の出口を区別する。"
+      ]
+    },
+    "metrics": [
+      [
+        "xG",
+        "シュートが得点になる確率を、位置や状況から見積もった期待値。"
+      ],
+      [
+        "npxG",
+        "ペナルティーキックを除いたxG。"
+      ],
+      [
+        "xA",
+        "味方に作った得点機の質を表す期待アシスト。提供元により定義が異なる。"
+      ],
+      [
+        "キーパス",
+        "味方のシュートに直接つながったパス。アシストを含むかは提供元の定義による。"
+      ],
+      [
+        "前進キャリー",
+        "ボールを足元で運び、相手ゴール方向に一定以上進んだ行動。"
+      ],
+      [
+        "ライン突破パス",
+        "相手の守備の列を越えて届けるパス。"
+      ],
+      [
+        "ボックス内受球",
+        "ペナルティーエリア内で味方のパスを受けたこと。ボックス内タッチは運んで入って触った回数も含む。"
+      ],
+      [
+        "ファイナルサード",
+        "相手ゴール側のピッチ3分の1。"
+      ],
+      [
+        "カバーシャドー",
+        "相手へ寄せるとき、身体の背後にあるパスコースを同時に隠すこと。"
+      ]
+    ],
+    "threshold_examples": {
+      "balanced": {
+        "label": "Balanced",
+        "values": [
+          62,
+          58
+        ],
+        "summary": "2軸とも中位以上で、差は4点。2軸の参考基準の例。"
+      },
+      "versatility": {
+        "label": "Defensive Versatility",
+        "values": [
+          85,
+          83
+        ],
+        "summary": "人への対応と空間管理の両方が80以上。2軸の参考基準の例。"
+      },
+      "specialized": {
+        "label": "一方の機能が優位",
+        "values": [
+          87,
+          52
+        ],
+        "summary": "両軸の差は35点。水準と点差を確認し、該当ポジションの基準で判断する。"
+      }
+    }
+  },
+  "coverage_source": "N5_BIG6_202627_WG_CF.json",
+  "phases": {
+    "in_possession": "保持",
+    "out_of_possession": "非保持"
+  }
+}</script>
+<script>
+'use strict';
+const data=JSON.parse(document.getElementById('n5-data').textContent);
+const el=id=>document.getElementById(id);
+const roles=new Map(data.roles.map(r=>[r.id,r]));
+const traits=new Map(data.traits.map(r=>[r.id,r]));
+const positions=new Map(data.positions.map(p=>[p.group,p]));
+const state={group:'SB',pattern:1};
+const node=(tag,word,cls)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(word!==undefined)e.textContent=word;return e;};
+const anchor=(id,label)=>{const a=node('a',label);a.href='#'+id;return a;};
+const clean=x=>x.toLowerCase().normalize('NFKC').normalize('NFD').replace(/\p{Mn}/gu,'');
+const searchMatched=(query,items)=>query.split(/\s+/).every(t=>clean(items.join(' ')).includes(t));
+function button(label,active,action){
+  const b=node('button',label);b.type='button';b.setAttribute('aria-pressed',String(active));b.addEventListener('click',action);return b;
+}
+function renderPosition(){
+  const controls=el('position-controls');
+  controls.replaceChildren(...data.positions.map(p=>button(p.group,p.group===state.group,()=>{
+    state.group=p.group;state.pattern=0;el('role-search').value='';el('phase-filter').value='';
+    renderPosition();renderRoles();[...controls.children].find(b=>b.textContent===p.group)?.focus();
+  })));
+  const p=positions.get(state.group);const pattern=p.patterns[state.pattern];const role=roles.get(pattern.role_id);
+  const dest=el('field-copy');const title=node('h3',p.group+' · '+p.ja);title.id=p.id;title.className='anchor';
+  const picks=node('div',undefined,'pills');picks.setAttribute('role','group');picks.setAttribute('aria-label','作図する役割を選ぶ');
+  picks.append(...p.patterns.map((demo,i)=>button(demo.label,i===state.pattern,()=>{
+    state.pattern=i;renderPosition();el('field-copy').querySelectorAll('button')[i]?.focus();
+  })));
+  const note=node('p',undefined,'field-note');note.append(anchor(role.id,role.english),document.createTextNode('　'+pattern.description));
+  dest.replaceChildren(title,node('p',p.where),picks,note);
+  const plot=el('plot');plot.replaceChildren();
+  const pitch=el('pitch');pitch.style.setProperty('--highlight',role.phase==='in_possession'?'#e8fa58':'#f5b9fc');
+  pitch.setAttribute('aria-label',p.group+'の模式図。'+pattern.description);
+  for(const [label,x,y] of p.marks){
+    const mark=node('span',label,'pawn');mark.style.left=x+'%';mark.style.top=y+'%';plot.append(mark);
+  }
+  const [x,y]=pattern.from;const [xx,yy]=pattern.to;
+  const box=pitch.getBoundingClientRect();const dx=(xx-x)*box.width/100,dy=(yy-y)*box.height/100;
+  const line=node('span',undefined,'arrowline');line.style.left=x+'%';line.style.top=y+'%';
+  line.style.width=Math.hypot(dx,dy)+'px';line.style.transform='rotate('+Math.atan2(dy,dx)+'rad)';
+  const end=node('span',undefined,'pawn end');end.style.left=xx+'%';end.style.top=yy+'%';
+  plot.prepend(line);plot.append(end);
+}
+function term(r,isRole,contextLabel){
+  const t=node('article',undefined,'term');t.id=r.id;t.tabIndex=-1;
+  const h=node('h4');h.append(anchor(r.id,r.english));
+  const sub=isRole?(contextLabel?r.position_group+' · ':'')+r.japanese:r.category;
+  const detail=node('details');detail.append(node('summary','データで見るポイント'),node('p',r.indicators));
+  t.append(h,node('span',sub,'jp'),node('p',r.definition),detail);
+  return t;
+}
+function renderRoles(){
+  const query=clean(el('role-search').value.trim());const filter=el('phase-filter').value;
+  const items=data.roles.filter(r=>(!filter||r.phase===filter)&&(query?searchMatched(query,[r.english,r.japanese,r.position_group,r.definition,r.indicators]):r.position_group===state.group));
+  el('role-result').textContent=(query?'全ポジションの検索結果':state.group)+' · '+items.length+'件';
+  const board=el('role-board');
+  if(!items.length){board.replaceChildren(node('p','該当するRoleがありません。'));return;}
+  board.replaceChildren(...Object.entries(data.phases).filter(([k])=>!filter||filter===k).map(([k,label])=>{
+    const phase=node('div',undefined,'phase '+(k==='out_of_possession'?'out':'in'));
+    phase.append(node('h3',label),...items.filter(r=>r.phase===k).map(r=>term(r,true,Boolean(query))));
+    return phase;
+  }));
+}
+function renderTraits(){
+  const query=clean(el('trait-search').value.trim());const category=el('trait-category').value;const used=el('trait-used').value;
+  const items=data.traits.filter(r=>(!category||r.category===category)&&(!used||r.observed_in_reference_export)&&
+    searchMatched(query,[r.english,r.category,r.definition,r.indicators]));
+  el('trait-result').textContent=items.length+'件';
+  el('trait-list').replaceChildren(...(items.length?items.map(r=>term(r,false,false)):[node('p','該当するTraitがありません。')]));
+}
+function openHash(focus=false){
+  const id=decodeURIComponent(location.hash.slice(1));
+  if(!roles.has(id)&&!traits.has(id)&&!id.startsWith('position-'))return;
+  if(roles.has(id)||id.startsWith('position-')){
+    const role=roles.get(id);const p=role?positions.get(role.position_group):data.positions.find(x=>x.id===id);
+    if(!p)return;
+    state.group=p.group;const matched=p.patterns.findIndex(x=>x.role_id===id);state.pattern=matched<0?0:matched;
+    el('role-search').value='';el('phase-filter').value='';renderPosition();renderRoles();
+  }else{
+    el('trait-used').value='';el('trait-search').value='';el('trait-category').value='';renderTraits();
+  }
+  const target=el(id);
+  requestAnimationFrame(()=>{if(!target)return;target.classList.add('linked');
+    if(focus&&target.tabIndex===-1)target.focus({preventScroll:true});target.scrollIntoView({block:'start'});});
+}
+function renderPercent(){
+  const p=Number(el('pct').value);
+  el('pct-value').textContent='P'+p;el('pct-fill').style.width=p+'%';
+  el('pct-note').textContent='同条件の比較群で、下に約'+p+'％が位置する目安です。' + (p>=75?' P75はTraitの一般的な目安です。':'');
+}
+function renderComparison(){
+  const example=data.method.threshold_examples[el('compare').value];
+  el('compare-chart').replaceChildren(...example.values.map((v,i)=>{
+    const b=node('div',undefined,'axis-bar');const txt=node('div',undefined,'axis-text');
+    txt.append(node('span',i?'空間・コースを守る':'人・ボールへ出る'),node('span',v+'点'));
+    const tr=node('div',undefined,'track');const f=node('div',undefined,'fill'+(i?' space':''));f.style.width=v+'%';tr.append(f);
+    b.append(txt,tr);return b;
+  }));
+  el('compare-note').textContent=example.summary;
+}
+function explainer(label,paragraphs){
+  const d=node('details');d.append(node('summary',label),...paragraphs.map(p=>node('p',p)));return d;
+}
+function renderMethod(){
+  const blocks=data.method.shared.map(([label,text])=>explainer(label,[text]));
+  const derived=explainer('Complete・Balanced・Defensive Versatility',[
+    'CompleteはGKを除く保持で、全独立軸70以上を検討する。平均点だけでは各機能の水準は分からない。',
+    'Balancedは複数軸が中位以上で拮抗。Defensive Versatilityは相手への対応と空間管理が両方とも高い。図は2軸の例。WB／SHは3軸、CB・WG・CFには配置固有の機能を参照する。'
+  ]);
+  const allGroups=node('details');const wrap=node('div',undefined,'method-sections');
+  wrap.append(...Object.entries(data.method.groups).map(([g,v])=>explainer(g,v)));allGroups.append(node('summary','ポジション別の配点・閾値を読む'),wrap);
+  const stats=node('details');stats.append(node('summary','元スタッツの用語'));
+  const ul=node('ul');for(const [k,v] of data.method.metrics){const li=node('li');li.append(node('strong',k),document.createTextNode('　'+v));ul.append(li);}
+  stats.append(ul);el('method-sections').replaceChildren(...blocks,derived,allGroups,stats);
+}
+el('role-count').textContent=data.positions.length+'ポジショングループ · '+data.roles.length+'のRole';
+el('trait-count').textContent=data.traits.length+'語収録';
+for(const category of [...new Set(data.traits.map(t=>t.category))])el('trait-category').add(new Option(category,category));
+el('phase-filter').addEventListener('change',renderRoles);el('role-search').addEventListener('input',renderRoles);
+['trait-category','trait-used'].forEach(id=>el(id).addEventListener('change',renderTraits));
+el('trait-search').addEventListener('input',()=>{el('trait-used').value='';renderTraits();});
+el('pct').addEventListener('input',renderPercent);el('compare').addEventListener('change',renderComparison);
+window.addEventListener('hashchange',()=>openHash(true));
+window.addEventListener('resize',()=>renderPosition());
+renderPosition();renderRoles();renderTraits();renderMethod();renderPercent();renderComparison();openHash();
+</script>
+</body>
+</html>

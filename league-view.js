@@ -179,7 +179,7 @@
   }
   function roleBox(p) {
     var pr = p.profile;
-    var head = el('div', { class: 'lg-box-h' }, el('span', { class: 'hl', text: 'ROLE & TRAITS' }), el('small', { text: 'タイプ分け' }));
+    var head = el('div', { class: 'lg-box-h' }, el('span', { class: 'hl', text: 'ROLE & TRAITS' }), el('small', { text: 'タイプ分け' }), el('a', { class: 'lg-guide-link', href: 'glossary.html', text: '分類の見方 →' }));
     if (!pr) return el('section', { class: 'lg-box' }, head, el('p', { class: 'lg-muted', text: 'この選手のタイプ分けはまだ登録されていません。' }));
     function phase(label, x, ph) {
       if (!x) return el('div', { class: 'rt-sec' }, el('div', { class: 'rt-label', text: label }), el('div', { class: 'rt-held', text: '未登録' }));
