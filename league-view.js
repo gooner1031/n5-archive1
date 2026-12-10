@@ -71,8 +71,7 @@
     ga: { label: 'G+A', v: function (p) { return p.now.g + p.now.a; } },
     min: { label: '出場時間', v: function (p) { return p.now.min; } },
     xg: { label: 'xG', v: function (p) { return p.now.xg; } },
-    xa: { label: 'xA', v: function (p) { return p.now.xa; } },
-    cs: { label: 'クリーンシート', v: function (p) { return p.now.cs; } }
+    xa: { label: 'xA', v: function (p) { return p.now.xa; } }
   };
   var f = { q: '', club: '', pos: '', role: '', typed: false, sort: 'club' };
 
@@ -169,10 +168,9 @@
   function tile(v, label, big) { return el('div', { class: 'lg-tile' + (big ? ' big' : '') }, el('b', { text: String(v) }), el('span', { text: label })); }
   function seasonBox(p) {
     var n = p.now, gk = p.pos === 'GK';
-    var top = [tile(n.ap, '出場', 1), tile(n.st, '先発', 1), gk ? tile(n.cs, 'クリーンシート', 1) : tile(n.g, 'ゴール', 1), gk ? tile(n.sv, 'セーブ', 1) : tile(n.a, 'アシスト', 1)];
-    var sub = [tile(n.min.toLocaleString('ja-JP'), '出場時間（分）'), gk ? tile(n.gc, '失点') : tile(dec(n.xg), 'xG'), gk ? tile(n.g + n.a, 'G+A') : tile(dec(n.xa), 'xA'),
-      gk ? tile(n.yc, '警告') : tile(n.cs, 'クリーンシート'), tile(n.yc + ' / ' + n.rc, '警告 / 退場')];
-    if (gk) sub.splice(3, 1);
+    var top = [tile(n.ap, '出場', 1), tile(n.st, '先発', 1), gk ? tile(n.sv, 'セーブ', 1) : tile(n.g, 'ゴール', 1), gk ? tile(n.gc, '失点', 1) : tile(n.a, 'アシスト', 1)];
+    var sub = [tile(n.min.toLocaleString('ja-JP'), '出場時間（分）'), gk ? tile(n.g + n.a, 'G+A') : tile(dec(n.xg), 'xG'), tile(dec(n.xa), 'xA'), tile(n.yc + ' / ' + n.rc, '警告 / 退場')];
+    if (gk) sub.splice(2, 1);
     return el('section', { class: 'lg-box' },
       el('div', { class: 'lg-box-h' }, el('span', { class: 'hl', text: 'SEASON ' + (L.season || '') }), el('small', { text: 'プレミアリーグ' })),
       el('div', { class: 'lg-tiles' }, top), el('div', { class: 'lg-tiles sub' }, sub));
@@ -212,7 +210,7 @@
     if (!rows.length) { box.append(el('p', { class: 'lg-muted', text: hist.failed ? '過去の成績を読み込めませんでした。' : 'プレミアリーグでの過去の出場記録はありません。' })); return box; }
     function c(r, k) { var i = cols.indexOf(k); return i < 0 ? 0 : r[i]; }
     var gk = p.pos === 'GK';
-    var spec = gk ? [['min', '時間'], ['st', '先発'], ['cs', 'CS'], ['sv', 'セーブ'], ['gc', '失点']]
+    var spec = gk ? [['min', '時間'], ['st', '先発'], ['sv', 'セーブ'], ['gc', '失点']]
       : [['min', '時間'], ['st', '先発'], ['g', 'G'], ['a', 'A'], ['xg', 'xG'], ['xa', 'xA']];
     var tot = {};
     function cell(k, v, season) {
