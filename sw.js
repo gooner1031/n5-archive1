@@ -1,6 +1,6 @@
 // N5 service worker: offline shell + fresh data.
-const VERSION = 'n5-v8';
-const SHELL = ['./', 'index.html', 'players.js', 'clubs.js', 'league.js', 'league-types.js', 'league-view.js', 'n5-icon.png', 'favicon.png', 'manifest.webmanifest',
+const VERSION = 'n5-v9';
+const SHELL = ['./', 'index.html', 'players.js', 'clubs.js', 'league.js', 'league-types.js', 'league-guide.js', 'league-view.js', 'n5-icon.png', 'favicon.png', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -15,7 +15,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   const sameOrigin = url.origin === location.origin;
   // Pages and data: network first so new players appear, fall back to cache offline.
-  const fresh = sameOrigin && (req.mode === 'navigate' || /\/((players|clubs|league|league-types|league-view)\.js|league-history\.json)$/.test(url.pathname));
+  const fresh = sameOrigin && (req.mode === 'navigate' || /\/((players|clubs|league|league-types|league-guide|league-view)\.js|league-history\.json)$/.test(url.pathname));
   if (fresh) {
     // cache:'no-cache' asks the server whether the file changed, so a new data file is not hidden by the browser's own 10-minute cache.
     e.respondWith(fetch(req, { cache: 'no-cache' }).then(r => { const c = r.clone(); caches.open(VERSION).then(x => x.put(req, c)); return r; })

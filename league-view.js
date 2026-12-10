@@ -180,6 +180,7 @@
   function roleBox(p) {
     var pr = p.profile;
     var head = el('div', { class: 'lg-box-h' }, el('span', { class: 'hl', text: 'ROLE & TRAITS' }), el('small', { text: 'タイプ分け' }));
+    head.append(el('a', { class: 'lg-guide-link', href: '#premier/guide', text: '分類の見方 ›' }));
     if (!pr) return el('section', { class: 'lg-box' }, head, el('p', { class: 'lg-muted', text: 'この選手のタイプ分けはまだ登録されていません。' }));
     function phase(label, x, ph) {
       if (!x) return el('div', { class: 'rt-sec' }, el('div', { class: 'rt-label', text: label }), el('div', { class: 'rt-held', text: '未登録' }));
@@ -192,6 +193,7 @@
         ja ? el('div', { class: 'rt-ja', text: ja }) : null,
         x.secondary ? el('div', { class: 'rt-sub' }, '＋ ' + x.secondary, ja2 ? el('span', { class: 'rt-ja', text: '（' + ja2 + '）' }) : null) : null);
     }
+    head.append(el('a', { class: 'lg-guide-link', href: '#premier/guide', text: '分類の見方 ›' }));
     return el('section', { class: 'lg-box' }, head,
       el('div', { class: 'rt' }, phase('IN POSSESSION', pr.inPos, 'inPos'), phase('OUT OF POSSESSION', pr.outPos, 'outPos'),
         pr.traits.length || p.traitCand.length ? el('div', { class: 'rt-sec' }, el('div', { class: 'rt-label' }, 'TRAITS', !pr.traits.length ? el('span', { class: 'lg-cand', text: '候補' }) : null),
@@ -265,9 +267,13 @@
     var m = /^#premier(?:\/(.+))?$/.exec(h);
     if (!m) return false;
     show();
-    var p = m[1] ? byId[m[1]] : null;
-    $('lgListWrap').hidden = !!p; $('lgPage').hidden = !p;
-    if (p) {
+    var guide = m[1] === 'guide' && window.N5_GUIDE;
+    var p = m[1] && !guide ? byId[m[1]] : null;
+    $('lgListWrap').hidden = !!p || !!guide; $('lgPage').hidden = !p && !guide;
+    if (guide) {
+      window.N5_GUIDE.render($('lgPage'));
+      try { window.scrollTo(0, 0); } catch (e) {}
+    } else if (p) {
       renderPlayer(p);
       if (!hist) loadHistory().then(function () { if (location.hash === '#premier/' + encodeURIComponent(p.id) || decodeURIComponent(location.hash) === '#premier/' + p.id) renderPlayer(p); });
       try { window.scrollTo(0, 0); } catch (e) {}

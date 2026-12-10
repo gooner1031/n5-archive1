@@ -423,6 +423,35 @@ dialog::backdrop{background:rgba(21,23,26,.45)}
 .lg-table tbody th,.lg-table tfoot th,.lg-table thead th:first-child{text-align:left}
 .lg-table tbody tr+tr td,.lg-table tbody tr+tr th{border-top:1px solid var(--line)}
 .lg-table tfoot td,.lg-table tfoot th{border-top:1.5px solid var(--ink);background:var(--lime-soft)}
+.lg-guide-link{margin-left:auto;font:700 12px/1 var(--sans);color:var(--text);text-decoration:underline;text-decoration-color:var(--lime);text-decoration-thickness:3px;white-space:nowrap}
+.lg-guide-card{display:flex;align-items:center;gap:10px;padding:14px 16px;border-radius:var(--r-md);background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--ink);color:inherit;text-decoration:none}
+.lg-guide-card b{font:800 15px/1.3 var(--sans)}
+.lg-guide-card span{font-size:12px;color:var(--text-2)}
+.lg-guide-card i{margin-left:auto;font:800 20px/1 var(--num);font-style:normal}
+.gd-jump{display:flex;gap:6px;flex-wrap:wrap}
+.gd-p{margin:0;font-size:14px;line-height:1.8}
+.gd-p.strong{font-weight:700}
+.gd-p.note{font-size:12px;color:var(--text-2);line-height:1.7}
+.gd-dl{margin:0;display:grid;gap:0}
+.gd-dl div{padding:10px 0;display:grid;gap:3px}
+.gd-dl div+div{border-top:1px solid var(--line)}
+.gd-dl dt{font:800 12px/1.3 var(--num);letter-spacing:.08em}
+.gd-dl dd{margin:0;font-size:14px;line-height:1.75}
+.gd-det{border-top:1px solid var(--line);padding:2px 0}
+.gd-det summary{padding:12px 0;font:800 15px/1.4 var(--sans);cursor:pointer}
+.gd-phase{margin:14px 0 4px;font:800 11px/1.4 var(--sans);letter-spacing:.1em;color:var(--text-2)}
+.gd-role{padding:8px 0;border-top:1px dashed var(--line)}
+.gd-role-h{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px}
+.gd-role-h b{font:700 18px/1.2 var(--num);letter-spacing:.01em}
+.gd-role-h span{font-size:12px;color:var(--text-2)}
+.gd-role-h em{margin-left:auto;font:700 12px/1 var(--sans);font-style:normal;color:var(--text-3)}
+.gd-role-d{margin:3px 0 0;font-size:13px;line-height:1.7}
+.gd-role-d.pending{color:var(--text-3)}
+.tag.gd-on{background:var(--lime-soft);box-shadow:inset 0 0 0 1px var(--ink)}
+.gd-measure{display:grid;gap:6px}
+.gd-m{display:grid;gap:2px;padding:10px 12px;border-radius:var(--r-sm);background:var(--surface-2)}
+.gd-m b{font:700 15px/1.2 var(--num)}
+.gd-m span{font-size:12px;line-height:1.6;color:var(--text-2)}
 .lg-cand{display:inline-block;margin-left:8px;padding:2px 6px;border-radius:5px;box-shadow:inset 0 0 0 1px var(--line-2);font:700 10px/1.3 var(--sans);letter-spacing:0;color:var(--text-2);vertical-align:1px}
 .rt-role.cand{color:var(--text-2)}
 .tag.lg-tag-cand{background:transparent;box-shadow:inset 0 0 0 1px var(--line-2);border:1px dashed transparent}
@@ -610,6 +639,7 @@ dialog::backdrop{background:rgba(21,23,26,.45)}
       </div>
     </div>
     <p class="lg-stat" id="lgStat" aria-live="polite"></p>
+    <a class="lg-guide-card" href="#premier/guide"><b>分類の見方</b><span>ロール・特性の意味と、判定のしかた</span><i aria-hidden="true">›</i></a>
     <div class="lg-clubs" id="lgClubs"></div>
     <div class="result-bar"><p class="count" id="lgCount"></p></div>
     <ul class="lg-list" id="lgList"></ul>
@@ -2146,6 +2176,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = N5;
 </script>
 <script src="league.js"></script>
 <script src="league-types.js"></script>
+<script src="league-guide.js"></script>
 <script src="league-view.js"></script>
 <script>
 (()=>{const bar=document.getElementById('installBar'),btn=document.getElementById('installBtn'),txt=document.getElementById('installText');let dp=null;
