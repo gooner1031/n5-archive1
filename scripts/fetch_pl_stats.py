@@ -87,6 +87,13 @@ def num(v, places=None):
     return round(f, places)
 
 
+def num_opt(v):
+    """Like num(), but None when FPL does not give the field (so the page can leave it out)."""
+    if v is None or v == "":
+        return None
+    return num(v)
+
+
 def main():
     boot = get("bootstrap-static/")
     by_short = {c[3]: c for c in CLUBS}
@@ -122,6 +129,8 @@ def main():
                 "xg": num(e.get("expected_goals"), 2), "xa": num(e.get("expected_assists"), 2),
                 "cs": num(e.get("clean_sheets")), "gc": num(e.get("goals_conceded")), "sv": num(e.get("saves")),
                 "yc": num(e.get("yellow_cards")), "rc": num(e.get("red_cards")),
+                # Defensive actions FPL counts (tackles, ball recoveries, clearances+blocks+interceptions). FPL has no shots or key passes.
+                "tk": num_opt(e.get("tackles")), "rec": num_opt(e.get("recoveries")), "cbi": num_opt(e.get("clearances_blocks_interceptions")),
             },
         }
         players.append(p)

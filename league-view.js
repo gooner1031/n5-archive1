@@ -29,6 +29,12 @@
   function str(v, max) { return (typeof v === 'string' ? v : '').trim().slice(0, max || 80); }
   function int(v) { return typeof v === 'number' && isFinite(v) ? v : 0; }
   function fold(s) { return String(s || '').normalize('NFKC').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+  function opt(v) { return typeof v === 'number' && isFinite(v) ? v : null; }
+  function per90(v, min) { return min >= 90 ? (Math.round(v / min * 90 * 100) / 100).toFixed(2) : '–'; }
+  function slug(x) { return String(x).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
+  /* Address of a role or trait in glossary.html (the glossary opens the matching card). */
+  function glRole(group, ph, name) { return 'glossary.html#role-' + slug(group + ' ' + (ph === 'inPos' ? 'in possession' : 'out of possession') + ' ' + name); }
+  function glTrait(name) { return 'glossary.html#trait-' + slug(name); }
   function dec(v) { return (Math.round(int(v) * 10) / 10).toFixed(1); }
   function fmtDate(d) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ''); return m ? m[1] + '.' + m[2] + '.' + m[3] : ''; }
 
@@ -48,7 +54,7 @@
       born: /^\d{4}-\d{2}-\d{2}$/.test(d.born || '') ? d.born : '', joined: str(d.joined, 10),
       roles: Array.isArray(t.positions) ? t.positions.slice(0, 4) : [],
       now: { ap: int(now.ap), st: int(now.st), min: int(now.min), g: int(now.g), a: int(now.a), xg: int(now.xg), xa: int(now.xa),
-        cs: int(now.cs), gc: int(now.gc), sv: int(now.sv), yc: int(now.yc), rc: int(now.rc) },
+        cs: int(now.cs), tk: opt(now.tk), rec: opt(now.rec), cbi: opt(now.cbi), gc: int(now.gc), sv: int(now.sv), yc: int(now.yc), rc: int(now.rc) },
       profile: shell ? shell.profile : null,
       conf: t.conf && typeof t.conf === 'object' ? { inPos: str(t.conf.inPos, 8), outPos: str(t.conf.outPos, 8) } : {},
       traitCand: Array.isArray(t.traitCand) ? t.traitCand.map(function (x) { return str(x, 40); }).filter(Boolean).slice(0, 3) : [],
@@ -171,9 +177,22 @@
     var top = [tile(n.ap, '出場', 1), tile(n.st, '先発', 1), gk ? tile(n.sv, 'セーブ', 1) : tile(n.g, 'ゴール', 1), gk ? tile(n.gc, '失点', 1) : tile(n.a, 'アシスト', 1)];
     var sub = [tile(n.min.toLocaleString('ja-JP'), '出場時間（分）'), gk ? tile(n.g + n.a, 'G+A') : tile(dec(n.xg), 'xG'), tile(dec(n.xa), 'xA'), tile(n.yc + ' / ' + n.rc, '警告 / 退場')];
     if (gk) sub.splice(2, 1);
-    return el('section', { class: 'lg-box' },
+    var box = el('section', { class: 'lg-box' },
       el('div', { class: 'lg-box-h' }, el('span', { class: 'hl', text: 'SEASON ' + (L.season || '') }), el('small', { text: 'プレミアリーグ' })),
       el('div', { class: 'lg-tiles' }, top), el('div', { class: 'lg-tiles sub' }, sub));
+    if (!gk) {
+      box.append(el('div', { class: 'lg-sublabel', text: '90分あたり' }),
+        el('div', { class: 'lg-tiles sub' }, [tile(per90(n.g, n.min), 'G'), tile(per90(n.a, n.min), 'A'), tile(per90(n.xg, n.min), 'xG'), tile(per90(n.xa, n.min), 'xA')]));
+      if (n.tk != null || n.rec != null || n.cbi != null) {
+        var d = [];
+        if (n.tk != null) d.push(tile(n.tk, 'タックル'));
+        if (n.rec != null) d.push(tile(n.rec, 'ボール奪取（リカバリー）'));
+        if (n.cbi != null) d.push(tile(n.cbi, 'クリア・ブロック・インターセプト'));
+        box.append(el('div', { class: 'lg-sublabel', text: '守備の内訳' }), el('div', { class: 'lg-tiles sub' }, d));
+      }
+    }
+    box.append(el('p', { class: 'lg-fine', text: '90分あたりは出場90分以上の選手だけ表示します。シュート数・キーパス（決定機創出）はFPL公式データにないため載せていません。' }));
+    return box;
   }
   function roleBox(p) {
     var pr = p.profile;
@@ -186,15 +205,15 @@
       var cand = x.status === 'proxy_candidate';
       return el('div', { class: 'rt-sec' }, el('div', { class: 'rt-label' }, label,
           cand ? el('span', { class: 'lg-cand', text: '候補' + (p.conf[ph] ? '・信頼度 ' + p.conf[ph] : '') }) : null),
-        el('div', { class: 'rt-role' + (cand ? ' cand' : ''), text: x.role }),
+        el('div', { class: 'rt-role' + (cand ? ' cand' : '') }, el('a', { class: 'lg-gl', href: glRole(pr.group, ph, x.role), text: x.role })),
         ja ? el('div', { class: 'rt-ja', text: ja }) : null,
-        x.secondary ? el('div', { class: 'rt-sub' }, '＋ ' + x.secondary, ja2 ? el('span', { class: 'rt-ja', text: '（' + ja2 + '）' }) : null) : null);
+        x.secondary ? el('div', { class: 'rt-sub' }, '＋ ', el('a', { class: 'lg-gl', href: glRole(pr.group, ph, x.secondary), text: x.secondary }), ja2 ? el('span', { class: 'rt-ja', text: '（' + ja2 + '）' }) : null) : null);
     }
     return el('section', { class: 'lg-box' }, head,
       el('div', { class: 'rt' }, phase('IN POSSESSION', pr.inPos, 'inPos'), phase('OUT OF POSSESSION', pr.outPos, 'outPos'),
         pr.traits.length || p.traitCand.length ? el('div', { class: 'rt-sec' }, el('div', { class: 'rt-label' }, 'TRAITS', !pr.traits.length ? el('span', { class: 'lg-cand', text: '候補' }) : null),
-          el('div', { class: 'tags' }, pr.traits.map(function (t) { return el('span', { class: 'tag' + (N5.findTrait(t) ? '' : ' unk'), text: t }); })
-            .concat(p.traitCand.map(function (t) { return el('span', { class: 'tag lg-tag-cand', title: '候補', text: t }); })))) : null,
+          el('div', { class: 'tags' }, pr.traits.map(function (t) { return el('a', { class: 'tag lg-gl' + (N5.findTrait(t) ? '' : ' unk'), href: glTrait(t), text: t }); })
+            .concat(p.traitCand.map(function (t) { return el('a', { class: 'tag lg-tag-cand lg-gl', href: glTrait(t), title: '候補', text: t }); })))) : null,
         pr.note ? el('p', { class: 'rt-note', text: pr.note }) : null),
       hasCand(p) ? el('p', { class: 'lg-fine', text: '「候補」はスタッツからの暫定的な判定です。信頼度は判定の確かさの目安です。' + (p.typeAsof ? '（' + fmtDate(p.typeAsof) + '時点）' : '') }) : null);
   }
@@ -219,18 +238,42 @@
       if (k === 'st' && season && season < '2022/23' && !v) return '–';
       return String(v || 0);
     }
-    var body = rows.slice().reverse().map(function (r) {
-      var season = String(c(r, 'season') || '');
-      spec.forEach(function (s) { tot[s[0]] = (tot[s[0]] || 0) + (+c(r, s[0]) || 0); });
-      return el('tr', null, el('th', { text: season }), spec.map(function (s) { return el('td', { text: cell(s[0], c(r, s[0]), season) }); }));
+    var per = false;
+    function pcell(k, r, season) {
+      var m = +c(r, 'min') || 0;
+      if (k === 'xg' || k === 'xa') return season && season < '2022/23' ? '–' : per90(+c(r, k) || 0, m);
+      return per90(+c(r, k) || 0, m);
+    }
+    var P90 = { g: 1, a: 1, xg: 1, xa: 1 };
+    var wrap = el('div', { class: 'lg-tablewrap' });
+    var modeBtns = [['合計', false], ['90分あたり', true]].map(function (m) {
+      var b = el('button', { type: 'button', class: 'lg-mode', text: m[0] });
+      b.addEventListener('click', function () { per = m[1]; draw(); });
+      return b;
     });
-    var foot = el('tr', { class: 'tot' }, el('th', { text: '通算' }), spec.map(function (s) {
-      return el('td', { text: s[0] === 'xg' || s[0] === 'xa' ? dec(tot[s[0]]) : s[0] === 'min' ? tot.min.toLocaleString('ja-JP') : String(tot[s[0]]) });
-    }));
-    box.append(el('div', { class: 'lg-tablewrap' }, el('table', { class: 'lg-table' },
-      el('thead', null, el('tr', null, el('th', { text: 'シーズン' }), spec.map(function (s) { return el('th', { text: s[1] }); }))),
-      el('tbody', null, body), el('tfoot', null, foot))),
-      el('p', { class: 'lg-fine', text: 'プレミアリーグの成績だけです（他リーグ・カップ戦は含みません）。xG・xAと先発数は2022/23以降のみ。' }));
+    function draw() {
+      tot = {};
+      modeBtns.forEach(function (b, i) { b.classList.toggle('is-on', (i === 1) === per); b.setAttribute('aria-pressed', String((i === 1) === per)); });
+      var body = rows.slice().reverse().map(function (r) {
+        var season = String(c(r, 'season') || '');
+        spec.forEach(function (s) { tot[s[0]] = (tot[s[0]] || 0) + (+c(r, s[0]) || 0); });
+        return el('tr', null, el('th', { text: season }), spec.map(function (s) {
+          return el('td', { text: per && P90[s[0]] ? pcell(s[0], r, season) : cell(s[0], c(r, s[0]), season) });
+        }));
+      });
+      var foot = el('tr', { class: 'tot' }, el('th', { text: '通算' }), spec.map(function (s) {
+        var k = s[0];
+        if (per && P90[k]) return el('td', { text: per90(tot[k], tot.min) });
+        return el('td', { text: k === 'xg' || k === 'xa' ? dec(tot[k]) : k === 'min' ? tot.min.toLocaleString('ja-JP') : String(tot[k]) });
+      }));
+      wrap.replaceChildren(el('table', { class: 'lg-table' },
+        el('thead', null, el('tr', null, el('th', { text: 'シーズン' }), spec.map(function (s) { return el('th', { text: per && P90[s[0]] ? s[1] + '/90' : s[1] }); }))),
+        el('tbody', null, body), el('tfoot', null, foot)));
+    }
+    draw();
+    if (!gk) box.append(el('div', { class: 'lg-modes' }, modeBtns));
+    box.append(wrap,
+      el('p', { class: 'lg-fine', text: 'プレミアリーグの成績だけです（他リーグ・カップ戦は含みません）。xG・xAと先発数は2022/23以降のみ。クラブ名はFPL公式データにないため載せていません。' }));
     return box;
   }
   function renderPlayer(p) {
