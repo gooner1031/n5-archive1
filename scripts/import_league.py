@@ -11,6 +11,9 @@ Role and trait names are matched against the dictionary in index.html (ROLES / T
 Nothing is guessed: a name that is not in the dictionary is kept as typed and listed in the report,
 a row whose club is not one of the 20 clubs is skipped and listed, and "判定保留" stays as held.
 
+A .json in the N5 type format (n5-big6-types-v1) is read too. --only=SB takes only that position group from it
+(for a file where only that group was reviewed; its in_role / out_role / traits are then stored as confirmed).
+
 Each row is matched to a player in league.js (the FPL roster, scripts/fetch_pl_stats.py) by club and name
 (full name, FPL short name, or a surname that only one player at the club has). A row that matches nobody is
 skipped and listed. A row for a player already typed replaces that player's type.
@@ -186,7 +189,7 @@ GROUP_FIX = {"SH": "WB/SH", "WB": "WB/SH", "AM": "IH/AM", "IH": "IH/AM"}
 HELD_METHODS = {"position_prior"}
 
 
-def import_json(path, clubs, find, elsewhere, club_ja, types, skipped, warnings):
+def import_json(path, clubs, find, elsewhere, club_ja, types, skipped, warnings, only=""):
     data = json.load(open(path, encoding="utf-8"))
     rows = data.get("players") if isinstance(data, dict) else None
     if not isinstance(rows, list):
@@ -195,6 +198,8 @@ def import_json(path, clubs, find, elsewhere, club_ja, types, skipped, warnings)
     done = 0
     for n, r in enumerate(rows, start=1):
         if not isinstance(r, dict):
+            continue
+        if only and str(r.get("position_group") or "") != only:
             continue
         en = str(r.get("player") or "").strip()
         who = "%d件目 %s" % (n, en or "?")
@@ -287,6 +292,7 @@ def import_json(path, clubs, find, elsewhere, club_ja, types, skipped, warnings)
 
 def main(argv):
     global ROLES, TRAITS
+    only = next((a.split("=", 1)[1] for a in argv if a.startswith("--only=")), "")
     args = [a for a in argv if not a.startswith("--")]
     if len(args) != 1:
         sys.exit(__doc__)
@@ -326,7 +332,7 @@ def main(argv):
     types = dict(old)
     skipped, warnings, done = [], [], 0
     if args[0].lower().endswith(".json"):
-        done = import_json(args[0], clubs, find, elsewhere, club_ja, types, skipped, warnings)
+        done = import_json(args[0], clubs, find, elsewhere, club_ja, types, skipped, warnings, only)
         return report(league, by_club, club_ja, types, done, skipped, warnings, dry)
 
     header, rows = read_table(args[0])
