@@ -238,7 +238,12 @@ def import_json(path, clubs, find, elsewhere, club_ja, types, skipped, warnings,
 
         def phase(ph, formal_key, assigned_key, cand_key, status_key):
             formal = r.get(formal_key)
-            if formal:
+            # A role read from last season's play (the player has no minutes this season) is a candidate, not a confirmed role.
+            last_season = str(r.get("role_basis_season") or "") not in ("", str(data.get("season") or "2026/27"))
+            if formal and last_season:
+                a = {}
+                name, status = formal if isinstance(formal, str) else formal.get("english"), "proxy_candidate"
+            elif formal:
                 name, status = formal if isinstance(formal, str) else formal.get("english"), "confirmed"
             else:
                 a = r.get(assigned_key) or {}
@@ -274,6 +279,13 @@ def import_json(path, clubs, find, elsewhere, club_ja, types, skipped, warnings,
                     out.append(c or nm)
             return out[:3]
         traits = trait_names(r.get("traits"))
+        if str(r.get("role_basis_season") or "") not in ("", "2026/27") and traits:
+            r = dict(r, assigned_traits=r.get("traits"), traits=[])
+            traits = []
+        # No role at all for a phase = not enough play to judge it: keep it held rather than "not registered".
+        held = {"status": "insufficient_data", "role": "", "secondary": ""}
+        if group and (in_pos or out_pos or r.get("trait_assignment_reason")):
+            in_pos, out_pos = in_pos or dict(held), out_pos or dict(held)
         cands = [t for t in trait_names(r.get("assigned_traits") or r.get("trait_candidates")) if t not in traits][:3 - len(traits)]
         profile = {"group": group, "inPos": in_pos, "outPos": out_pos, "traits": traits, "note": ""}
         entry = {"en": player["en"], "club": club, "ja": "", "positions": positions,
