@@ -30,7 +30,7 @@ N5 Scouting（@N5Scouting）の若手選手データベース。GitHub Pages で
 | `league-history.json` | 過去のプレミアリーグ成績（シーズンごと）。選手ページを開いたときに読みます | 同上 |
 | `league-types.js` | タイプ分け（FPLの選手コードごと。`profile` は players.js と同じ形）とカナ表記 | `python3 scripts/import_league.py 表.csv`（.tsv / .xlsx も可。`--dry-run` で確認だけ、`--replace` で入れ直し） |
 
-N5のタイプ分けJSON（`n5-big6-types-v1`）もそのまま取り込めます：`python3 scripts/import_league.py N5_BIG6_202627_traits.json`。`in_role` / `out_role` / `traits` が確定、`in_possession_assigned` などの候補は「候補」（`proxy_candidate`、信頼度つき）として入ります。ポジションだけから出した候補（`position_prior`）は判定保留にします。
+N5のタイプ分けJSON（`n5-big6-types-v1`）もそのまま取り込めます：`python3 scripts/import_league.py N5_BIG6_202627_traits.json`。`in_role` / `out_role` / `traits` が確定、`in_possession_assigned` などの候補は「候補」（`proxy_candidate`、信頼度つき）として入ります。ポジションだけから出した候補（`position_prior`）は判定保留にします。今季の出場がなく昨季のプレーから出したロール（`role_basis_seasons` が昨季の局面）は「候補」に、`role_basis_annotation`（昨季実績ベース・ロール根拠不足など）は根拠の一行として選手ページのメモに入ります。
 
 一覧表の列：`クラブ, 選手名(英字), 選手名(カナ), ポジション, 保持ロール, 保持ロール2, 非保持ロール, 非保持ロール2, 特性, メモ`。選手はクラブと名前（フルネーム、FPLの表示名、クラブ内で1人だけの姓）で名簿に結びつけます。見つからない行・20クラブにないクラブの行は取り込まずに報告し、辞書にないロール・特性はそのまま入れて報告します。
 
