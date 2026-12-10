@@ -367,6 +367,62 @@ dialog::backdrop{background:rgba(21,23,26,.45)}
 .install-steps h3{margin:12px 0 4px;font-size:13px}
 .install-steps ol{margin:0;padding-left:20px;font-size:13px;color:var(--text-2);line-height:1.8}
 @media (display-mode:standalone){.hide-standalone{display:none}}
+/* Premier League players (league-view.js) */
+#lgListWrap{display:flex;flex-direction:column;gap:12px}
+#lgListWrap[hidden],#lgPage[hidden]{display:none}
+.lg-entry{display:flex;align-items:center;gap:12px;width:100%;padding:16px;border:0;border-radius:var(--r-md);background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--ink);text-align:left;color:inherit}
+.lg-entry b{display:block;font:800 16px/1.3 var(--sans)}
+.lg-entry span{display:block;font-size:12px;color:var(--text-2);margin-top:2px}
+.lg-entry i{margin-left:auto;font:800 20px/1 var(--num);font-style:normal}
+.lg-clubs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}
+.lg-club{display:flex;align-items:center;justify-content:space-between;gap:6px;height:38px;padding:0 10px 0 12px;border:0;border-radius:var(--r-sm);background:var(--surface);box-shadow:inset 3px 0 0 var(--club,var(--lime)),var(--edge);font:700 12px/1.2 var(--sans);color:inherit;text-align:left}
+.lg-club-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg-club b{font:700 16px/1 var(--num);color:var(--text-2)}
+.lg-club[aria-pressed="true"]{background:var(--lime-soft);box-shadow:inset 3px 0 0 var(--club,var(--lime)),inset 0 0 0 1.5px var(--ink)}
+.lg-stat{margin:0;font:700 13px/1.5 var(--sans);color:var(--text-2)}
+.lg-list{list-style:none;margin:0;padding:0;border-radius:var(--r-md);background:var(--surface);box-shadow:var(--edge);overflow:hidden}
+.lg-list:empty{display:none}
+.lg-list li+li .lg-row{border-top:1px solid var(--line)}
+.lg-sep{padding:14px 14px 6px;font:800 12px/1.3 var(--sans);letter-spacing:.04em;color:var(--text-2);background:var(--surface-2)}
+.lg-row{display:flex;align-items:center;gap:10px;padding:11px 14px 11px 16px;color:inherit;text-decoration:none;box-shadow:inset 3px 0 0 var(--club,var(--lime))}
+.lg-row:active{background:var(--surface-2)}
+.lg-rank{flex:none;width:22px;font:700 15px/1 var(--num);color:var(--text-3);text-align:right}
+.lg-pos{flex:none;min-width:30px;height:22px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px;border-radius:6px;background:var(--ink);color:#fff;font:700 12px/1 var(--num);letter-spacing:.04em}
+.lg-name{flex:1;min-width:0}
+.lg-name b{display:block;font:700 15px/1.35 var(--sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg-name small{display:block;font-size:12px;color:var(--text-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg-typed{flex:none;padding:3px 6px;border-radius:5px;background:var(--lime);font:800 10px/1 var(--sans);letter-spacing:.06em}
+.lg-val{flex:none;min-width:52px;text-align:right}
+.lg-val b{display:block;font:700 19px/1.05 var(--num);font-variant-numeric:tabular-nums}
+.lg-val small{display:block;font:700 10px/1.3 var(--sans);color:var(--text-3)}
+.lg-src{margin:0;padding-left:18px;font-size:12px;color:var(--text-3);line-height:1.8}
+.lg-src a{color:inherit}
+.lg-player{display:flex;flex-direction:column;gap:12px}
+.lg-back{align-self:flex-start;font:700 14px/1 var(--sans);color:var(--text);text-decoration:underline;text-decoration-color:var(--lime);text-decoration-thickness:3px;padding:6px 0}
+.lg-ph-head{padding:18px 18px 16px;border-radius:var(--r-lg);background:var(--surface);box-shadow:inset 0 4px 0 var(--club,var(--lime)),var(--edge)}
+.lg-ph-grp{font:700 12px/1.2 var(--num);letter-spacing:.14em;color:var(--text-2)}
+.lg-ph-head h1{margin:6px 0 0;font:800 30px/1.15 var(--sans);overflow-wrap:anywhere}
+.lg-ph-en{margin-top:4px;font:700 18px/1.2 var(--num);letter-spacing:.02em;color:var(--text-2)}
+.lg-box{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--edge)}
+.lg-box-h{display:flex;align-items:baseline;gap:8px}
+.lg-box-h .hl{font:800 12px/1.2 var(--sans);letter-spacing:.12em}
+.lg-box-h small{font-size:12px;color:var(--text-3)}
+.lg-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.lg-tiles.sub{grid-template-columns:repeat(auto-fit,minmax(78px,1fr))}
+.lg-tile{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px;border-radius:var(--r-sm);background:var(--surface-2)}
+.lg-tile b{font:700 20px/1 var(--num);font-variant-numeric:tabular-nums}
+.lg-tile.big{background:var(--ink);color:#fff}
+.lg-tile.big b{font-size:32px}
+.lg-tile span{font:700 11px/1.3 var(--sans);color:inherit;opacity:.75}
+.lg-muted{margin:0;font-size:14px;color:var(--text-2)}
+.lg-fine{margin:0;font-size:12px;line-height:1.6;color:var(--text-3)}
+.lg-tablewrap{overflow-x:auto;margin:0 -4px}
+.lg-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.lg-table th,.lg-table td{padding:8px 6px;text-align:right;font:700 15px/1.2 var(--num);white-space:nowrap}
+.lg-table thead th{font:700 11px/1.2 var(--sans);color:var(--text-2);border-bottom:1.5px solid var(--ink)}
+.lg-table tbody th,.lg-table tfoot th,.lg-table thead th:first-child{text-align:left}
+.lg-table tbody tr+tr td,.lg-table tbody tr+tr th{border-top:1px solid var(--line)}
+.lg-table tfoot td,.lg-table tfoot th{border-top:1.5px solid var(--ink);background:var(--lime-soft)}
 </style>
 </head>
 <body>
@@ -424,6 +480,7 @@ dialog::backdrop{background:rgba(21,23,26,.45)}
         <button type="button" data-preset="lefty"><b>左利き</b><span>サウスポーだけ</span></button>
         <button type="button" data-preset="pot"><b>ポテンシャル順</b><span>N5の評価が高い順</span></button>
       </div>
+      <button class="lg-entry" type="button" data-open="premier"><span><b>プレミア全選手</b><span>26/27の全20クラブ。今季・過去のスタッツとタイプ分け</span></span><i aria-hidden="true">›</i></button>
     </div>
     <div class="support">
       <p><b>N5を応援する</b>選手の紹介とこのアプリの運営を続けるための投げ銭です。</p>
@@ -507,6 +564,7 @@ dialog::backdrop{background:rgba(21,23,26,.45)}
       <p>新しい選手の紹介は X で毎日届きます。</p>
       <button class="btn" type="button" id="moreFollow">フォローする</button>
     </div>
+    <button class="lg-entry" type="button" data-open="premier"><span><b>プレミア全選手</b><span>26/27の全20クラブ。今季・過去のスタッツとタイプ分け</span></span><i aria-hidden="true">›</i></button>
     <div class="panel">
       <h2>データについて</h2>
       <p>市場価値は Transfermarkt を参照して手で記録しています。ポテンシャルは N5 独自の8段階評価です。</p>
@@ -525,6 +583,36 @@ dialog::backdrop{background:rgba(21,23,26,.45)}
       <button class="btn" type="button" id="editToggle">編集モードをオンにする</button>
     </div>
     <footer class="footer"><span>N5 SCOUTING · PLAYER DATABASE</span><a href="https://x.com/N5Scouting" target="_blank" rel="noopener noreferrer">X @N5Scouting</a></footer>
+  </section>
+
+  <section class="view" id="view-league" hidden>
+    <div id="lgListWrap">
+    <div class="page-head"><small id="lgSeason">Premier League</small><h1>プレミア全選手</h1><p>26/27シーズンの全20クラブの選手の今季・過去のスタッツと、保持・非保持ロール、特性のタイプ分けです。</p></div>
+    <div class="find-head">
+      <label class="search">
+        <svg aria-hidden="true"><use href="#i-find"/></svg>
+        <span class="sr">選手・クラブ・ロールを検索</span>
+        <input id="lgQ" type="search" placeholder="選手・クラブ・ロール・特性で検索" autocomplete="off">
+      </label>
+      <div class="more-filters">
+        <select id="lgClub" aria-label="クラブで絞り込み"></select>
+        <select id="lgPos" aria-label="ポジションで絞り込み"></select>
+        <select id="lgRole" aria-label="ロールで絞り込み"></select>
+        <select id="lgSort" aria-label="並び替え"></select>
+      </div>
+      <div class="chips">
+        <button class="chip" type="button" id="lgTyped" aria-pressed="false">タイプ分けありだけ</button>
+        <button class="chip" type="button" id="lgReset">条件を解除</button>
+      </div>
+    </div>
+    <p class="lg-stat" id="lgStat" aria-live="polite"></p>
+    <div class="lg-clubs" id="lgClubs"></div>
+    <div class="result-bar"><p class="count" id="lgCount"></p></div>
+    <ul class="lg-list" id="lgList"></ul>
+    <div class="empty" id="lgEmpty" hidden></div>
+    <div class="panel"><h2>データの出典</h2><ul class="lg-src" id="lgSrc"></ul></div>
+    </div>
+    <div id="lgPage" hidden></div>
   </section>
 </div>
 
@@ -1018,7 +1106,7 @@ var N5 = (function () {
     [['nottinghamforest','ノッティンガム'],'#e5302b'],[['everton','エバートン','エヴァートン'],'#3d6fd9'],[['brighton','ブライトン'],'#1f8ae0'],
     [['wolverhampton','wolves','ウルブス','ウルヴス'],'#fdb913'],[['leeds','リーズ'],'#f5d90a'],[['brentford','ブレントフォード'],'#e43a3a'],
     [['fulham','フラム'],'#e8e8e8'],[['crystalpalace','クリスタルパレス'],'#3a74e0'],[['bournemouth','ボーンマス'],'#e5302b'],
-    [['sunderland','サンダーランド'],'#e5302b'],[['burnley','バーンリー'],'#8fb9e8'],[['realmadrid','レアルマドリード','レアルマドリー'],'#f2f2f2'],
+    [['sunderland','サンダーランド'],'#e5302b'],[['burnley','バーンリー'],'#8fb9e8'],[['coventry','コヴェントリー','コベントリー'],'#6cb4f0'],[['hullcity','ハルシティ'],'#f5a623'],[['ipswich','イプスウィッチ'],'#2f6fe8'],[['realmadrid','レアルマドリード','レアルマドリー'],'#f2f2f2'],
     [['barcelona','バルセロナ'],'#d6336c'],[['atleticomadrid','atletico','アトレティコ'],'#e5412b'],[['sevilla','セビージャ','セビリア'],'#e8e8e8'],
     [['realsociedad','レアルソシエダ'],'#4a86e8'],[['athleticclub','athleticbilbao','アスレティック'],'#e5302b'],[['villarreal','ビジャレアル'],'#f5d90a'],
     [['valencia','バレンシア'],'#f08a1c'],[['bayern','バイエルン'],'#e0243a'],[['dortmund','ドルトムント'],'#fde100'],
@@ -2052,6 +2140,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = N5;
 
 })();
 </script>
+<script src="league.js"></script>
+<script src="league-types.js"></script>
+<script src="league-view.js"></script>
 <script>
 (()=>{const bar=document.getElementById('installBar'),btn=document.getElementById('installBtn'),txt=document.getElementById('installText');let dp=null;
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;

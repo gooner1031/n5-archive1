@@ -1,0 +1,302 @@
+"""Import a Premier League role-type table into league-types.js.
+
+Usage (from the repository root):
+    python3 scripts/import_league.py TABLE [--dry-run] [--replace]
+
+TABLE is a .csv, .tsv or .xlsx file. One row per player. Columns (Japanese or English headings, any order):
+    クラブ, 選手名(英字), 選手名(カナ), ポジション, 保持ロール, 保持ロール2, 非保持ロール, 非保持ロール2, 特性, メモ
+Only クラブ and 選手名(英字) are required. 特性 is up to 3 traits separated by "/" (or 特性1..特性3 columns).
+
+Role and trait names are matched against the dictionary in index.html (ROLES / TRAITS), English or Japanese.
+Nothing is guessed: a name that is not in the dictionary is kept as typed and listed in the report,
+a row whose club is not one of the 20 clubs is skipped and listed, and "判定保留" stays as held.
+
+Each row is matched to a player in league.js (the FPL roster, scripts/fetch_pl_stats.py) by club and name
+(full name, FPL short name, or a surname that only one player at the club has). A row that matches nobody is
+skipped and listed. A row for a player already typed replaces that player's type.
+--replace starts from an empty list instead. --dry-run prints the report without writing.
+"""
+import csv
+import json
+import os
+import re
+import sys
+import unicodedata
+from datetime import datetime, timezone
+
+
+LEAGUE_JS = "league.js"
+TYPES_JS = "league-types.js"
+TYPES_HEAD = ("// Premier League 2026/27 role types (in possession / out of possession / traits), keyed by FPL player code.\n"
+              "// Written by scripts/import_league.py from a table. Do not guess roles: a missing role stays missing.\n")
+INDEX_HTML = "index.html"
+
+ALIASES = {
+    "arsenal": ["ars"], "aston-villa": ["villa", "アストンビラ"], "bournemouth": ["afcbournemouth"],
+    "brighton": ["brightonhovealbion", "brightonandhovealbion"], "coventry": ["coventry", "コベントリー", "コヴェントリーシティ", "コベントリーシティ"],
+    "crystal-palace": ["palace"], "everton": ["エバートン"], "hull": ["hull", "ハル"], "ipswich": ["ipswich", "イプスウィッチタウン"],
+    "leeds": ["leeds", "リーズユナイテッド"], "liverpool": ["リバプール"],
+    "man-city": ["mancity", "マンc", "マンシティ"], "man-united": ["manutd", "manunited", "マンu", "マンユナイテッド"],
+    "newcastle": ["newcastle", "ニューカッスルユナイテッド"], "nottingham-forest": ["forest", "nottmforest", "ノッティンガム", "フォレスト"],
+    "tottenham": ["spurs", "tottenham", "スパーズ", "トッテナムホットスパー"],
+}
+POS_GROUP = {"GK": "GK", "CB": "CB", "LCB": "CB", "RCB": "CB", "SB": "SB", "LSB": "SB", "LB": "SB", "RSB": "SB", "RB": "SB",
+             "DM": "DM", "CM": "CM", "AM": "IH/AM", "IH": "IH/AM", "WB": "WB/SH", "LWB": "WB/SH", "RWB": "WB/SH",
+             "LM": "WB/SH", "RM": "WB/SH", "SH": "WB/SH", "WG": "WG", "LW": "WG", "RW": "WG", "SS": "CF", "CF": "CF", "ST": "CF", "FW": "CF"}
+HELD = re.compile(r"判定保留|^N/?A$|保留", re.I)
+
+COLUMNS = {
+    "club": ["クラブ", "club", "team", "チーム", "所属"],
+    "en": ["選手名英字", "英字", "英語名", "nameen", "name", "player", "playername", "選手名", "en"],
+    "ja": ["選手名カナ", "カナ", "日本語名", "選手名日本語", "nameja", "ja"],
+    "pos": ["ポジション", "position", "positions", "pos"],
+    "in1": ["保持ロール", "保持", "inrole", "inpossession", "inpos"],
+    "in2": ["保持ロール2", "保持2", "inrole2", "inpossession2", "inpos2"],
+    "out1": ["非保持ロール", "非保持", "outrole", "outofpossession", "outpos"],
+    "out2": ["非保持ロール2", "非保持2", "outrole2", "outofpossession2", "outpos2"],
+    "traits": ["特性", "traits", "trait"],
+    "note": ["メモ", "備考", "note", "notes", "判定根拠"],
+}
+
+
+def rkey(s):
+    """Same as rkey() in index.html: NFKC, lower case, letters/digits/Japanese only."""
+    s = unicodedata.normalize("NFKC", str(s or "")).lower()
+    return re.sub(r"[^a-z0-9぀-ヿ㐀-鿿]", "", s)
+
+
+def club_key(s):
+    s = unicodedata.normalize("NFKC", str(s or "")).lower()
+    s = "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn")
+    return re.sub(r"[\s.\-・･＝=&'’()（）]", "", s)
+
+
+FOLD = {"ø": "o", "Ø": "o", "æ": "ae", "Æ": "ae", "ß": "ss", "đ": "d", "Đ": "d", "ł": "l", "Ł": "l", "ı": "i", "œ": "oe", "þ": "th", "ð": "d"}
+
+
+def slugify(s):
+    """Same as slugify() in index.html."""
+    s = "".join(FOLD.get(c, c) for c in str(s or ""))
+    s = "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn").lower()
+    s = re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+    return s[:60].rstrip("-")
+
+
+# ---------- dictionary (read from index.html so there is one copy) ----------
+def load_dictionary():
+    src = open(INDEX_HTML, encoding="utf-8").read()
+    m = re.search(r"var ROLES = (\{.*?\n  \});", src, re.S)
+    t = re.search(r"var TRAITS = (\[.*?\]);", src, re.S)
+    if not m or not t:
+        sys.exit("index.html に ROLES / TRAITS が見つかりません")
+    body = m.group(1).replace("'", '"')
+    body = re.sub(r"(\s)(inPos|outPos):", r'\1"\2":', body)
+    roles = json.loads(body)
+    return roles, json.loads(t.group(1))
+
+
+ROLES, TRAITS = None, None
+
+
+def find_role(group, phase, name):
+    k = rkey(name)
+    if not k:
+        return None
+    groups = list(ROLES)
+    order = [group] + [g for g in groups if g != group] if group in ROLES else groups
+    for g in order:
+        for r in ROLES[g].get(phase, []):
+            if rkey(r[0]) == k or rkey(r[1]) == k:
+                return {"english": r[0], "group": g}
+    return None
+
+
+def find_trait(name):
+    k = rkey(name)
+    for t in TRAITS:
+        if rkey(t) == k:
+            return t
+    return None
+
+
+# ---------- league.js (read) / league-types.js (write) ----------
+def load_js(path, var):
+    src = open(path, encoding="utf-8").read()
+    i = src.index(var)
+    return json.loads(src[src.index("{", i):src.rindex("}") + 1])
+
+
+def save_types(types, updated):
+    keys = sorted(types, key=lambda k: (types[k]["club"], types[k]["en"].lower()))
+    lines = ["window.N5_LEAGUE_TYPES = {", '  "updatedAt": %s,' % json.dumps(updated), '  "types": {' + ("" if keys else "}")]
+    if keys:
+        lines.append(",\n".join("    %s: %s" % (json.dumps(k), json.dumps(types[k], ensure_ascii=False)) for k in keys))
+        lines.append("  }")
+    lines.append("};")
+    open(TYPES_JS, "w", encoding="utf-8").write(TYPES_HEAD + "\n".join(lines) + "\n")
+
+
+# ---------- table ----------
+def read_table(path):
+    ext = os.path.splitext(path)[1].lower()
+    if ext in (".xlsx", ".xlsm"):
+        import openpyxl
+        ws = openpyxl.load_workbook(path, read_only=True, data_only=True).worksheets[0]
+        rows = [["" if v is None else str(v) for v in r] for r in ws.iter_rows(values_only=True)]
+    else:
+        raw = open(path, encoding="utf-8-sig").read()
+        delim = "\t" if ext == ".tsv" or raw.split("\n", 1)[0].count("\t") > raw.split("\n", 1)[0].count(",") else ","
+        rows = list(csv.reader(raw.splitlines(), delimiter=delim))
+    rows = [[c.strip() for c in r] for r in rows]
+    while rows and not any(rows[0]):
+        rows.pop(0)
+    if not rows:
+        sys.exit("表が空です")
+    return rows[0], rows[1:]
+
+
+def map_columns(header):
+    keys = [rkey(h) for h in header]
+    found, traits_cols = {}, []
+    for field, names in COLUMNS.items():
+        if field == "traits":
+            continue
+        for i, k in enumerate(keys):
+            if k in [rkey(n) for n in names] and field not in found and i not in found.values():
+                found[field] = i
+    for i, k in enumerate(keys):
+        if re.fullmatch(r"(特性|traits?)\d?", k) and i not in found.values():
+            traits_cols.append(i)
+    return found, traits_cols
+
+
+def parse_positions(s):
+    s = re.sub(r"[（(][^）)]*[）)]", " ", unicodedata.normalize("NFKC", s or "")).upper()
+    out = []
+    for t in re.split(r"[・･/,、\s]+", s):
+        t = re.sub(r"[^A-Z]", "", t)
+        if 1 <= len(t) <= 3 and t not in out:
+            out.append(t)
+    return out[:4]
+
+
+def main(argv):
+    global ROLES, TRAITS
+    args = [a for a in argv if not a.startswith("--")]
+    if len(args) != 1:
+        sys.exit(__doc__)
+    dry, replace = "--dry-run" in argv, "--replace" in argv
+    ROLES, TRAITS = load_dictionary()
+    league = load_js(LEAGUE_JS, "window.N5_LEAGUE")
+    if not league.get("players"):
+        sys.exit("league.js に選手がいません。先に scripts/fetch_pl_stats.py で名簿を取り込んでください")
+    old = {} if replace else load_js(TYPES_JS, "window.N5_LEAGUE_TYPES").get("types", {})
+    clubs = {}
+    for c in league["clubs"]:
+        for a in [c["key"], c["en"], c["ja"], c.get("short", "")] + ALIASES.get(c["key"], []):
+            clubs[club_key(a)] = c["key"]
+    club_ja = {c["key"]: c["ja"] for c in league["clubs"]}
+
+    # Name keys per club: full name, FPL short name, and a surname held by one player only.
+    by_club = {}
+    for p in league["players"]:
+        by_club.setdefault(p["club"], []).append(p)
+    def find(club, name):
+        k = slugify(name)
+        pool = by_club.get(club, [])
+        hit = [p for p in pool if k in (slugify(p["en"]), slugify(p.get("short")))]
+        if not hit:
+            last = k.split("-")[-1] if k else ""
+            hit = [p for p in pool if last and slugify(p["en"]).split("-")[-1] == last]
+        return hit
+
+    header, rows = read_table(args[0])
+    cols, trait_cols = map_columns(header)
+    if "club" not in cols or "en" not in cols:
+        sys.exit("「クラブ」と「選手名(英字)」の列が見つかりません。1行目の見出し：" + " / ".join(header))
+
+    types = dict(old)
+    skipped, warnings, done = [], [], 0
+
+    def cell(r, f):
+        i = cols.get(f)
+        return r[i].strip() if i is not None and i < len(r) else ""
+
+    for line, r in enumerate(rows, start=2):
+        if not any(r):
+            continue
+        en, club_raw = cell(r, "en"), cell(r, "club")
+        club = clubs.get(club_key(club_raw))
+        if not en:
+            skipped.append("%d行目：英字の選手名がありません" % line)
+            continue
+        if not club:
+            skipped.append("%d行目 %s：クラブ「%s」が26/27のプレミア20クラブにありません" % (line, en, club_raw))
+            continue
+        hit = find(club, en)
+        if len(hit) != 1:
+            skipped.append("%d行目 %s：%sの名簿に%s" % (line, en, club_ja[club],
+                           "見つかりません" if not hit else "同じ名前の選手が複数います（" + " / ".join(p["en"] for p in hit) + "）"))
+            continue
+        player = hit[0]
+        positions = parse_positions(cell(r, "pos"))
+        group = next((POS_GROUP[p] for p in positions if p in POS_GROUP), "")
+        who = "%d行目 %s" % (line, en)
+
+        def phase(main, sub, ph):
+            names = [x for x in (cell(r, main), cell(r, sub)) if x]
+            if not names:
+                return None
+            if HELD.search(names[0]):
+                return {"status": "insufficient_data", "role": "", "secondary": ""}
+            got = []
+            for n in names[:2]:
+                f = find_role(group, ph, n)
+                if not f:
+                    warnings.append("%s：辞書にないロール「%s」（そのまま入れました）" % (who, n))
+                    got.append(n)
+                    continue
+                if group and f["group"] != group:
+                    warnings.append("%s：%s は %s のロールではありません（%s）" % (who, f["english"], group, f["group"]))
+                got.append(f["english"])
+            return {"status": "confirmed", "role": got[0], "secondary": got[1] if len(got) > 1 else ""}
+
+        raw_traits = []
+        for i in ([cols["traits"]] if "traits" in cols else []) + trait_cols:
+            if i < len(r) and r[i].strip():
+                raw_traits += [t.strip() for t in re.split(r"\s*[/／,、・\n]\s*", r[i]) if t.strip()]
+        if len(raw_traits) > 3:
+            warnings.append("%s：特性は最大3つです。最初の3つだけ入れました" % who)
+        traits = []
+        for t in raw_traits[:3]:
+            c = find_trait(t)
+            if not c:
+                warnings.append("%s：辞書にない特性「%s」（そのまま入れました）" % (who, t))
+            traits.append(c or t)
+        if positions and not group:
+            warnings.append("%s：ポジション「%s」からロール区分が決まりません" % (who, cell(r, "pos")))
+        profile = {"group": group, "inPos": phase("in1", "in2", "inPos"), "outPos": phase("out1", "out2", "outPos"),
+                   "traits": traits, "note": cell(r, "note")}
+        types[str(player["fpl"])] = {"en": player["en"], "club": club, "ja": cell(r, "ja"), "positions": positions,
+                                     "profile": profile if (profile["inPos"] or profile["outPos"] or traits) else None}
+        done += 1
+
+    per_club = {}
+    for t in types.values():
+        per_club[t["club"]] = per_club.get(t["club"], 0) + 1
+    print("取り込み %d行（タイプ登録 合計 %d人 / 名簿 %d人）" % (done, len(types), len(league["players"])))
+    print("クラブ別：" + "、".join("%s %d/%d" % (club_ja[c["key"]], per_club.get(c["key"], 0), len(by_club.get(c["key"], []))) for c in league["clubs"]))
+    for title, items in (("取り込めなかった行", skipped), ("確認してほしい点", warnings)):
+        if items:
+            print("\n%s（%d）" % (title, len(items)))
+            for x in items:
+                print("- " + x)
+    if dry:
+        print("\n--dry-run のため league-types.js は書き換えていません")
+        return
+    save_types(types, datetime.now(timezone.utc).strftime("%Y-%m-%d"))
+    print("\nleague-types.js を書き換えました")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
