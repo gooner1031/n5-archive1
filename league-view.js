@@ -82,7 +82,7 @@
     return p;
   }).filter(Boolean);
   var introSlug = N5.assignSlugs ? N5.assignSlugs(intro).byId : {};
-  var byFpl = {}, byName = {};
+  var byFpl = {}, byName = {}, introProf = {};
   function nkey(s) { return fold(s).replace(/[øØ]/g, 'o').replace(/[^a-z0-9]+/g, ' ').trim(); }
   all.forEach(function (p) {
     if (p.fpl) byFpl[p.fpl] = p;
@@ -95,6 +95,7 @@
     if (!hit && c && c.length === 1) hit = c[0];
     if (hit) {
       hit.intro = tag(n);
+      introProf[n.id] = hit;
       if (!hit.ja && n.ja) hit.ja = n.ja;
       if (!hit.profile && n.profile) { hit.profile = n.profile; hit.group = n.profile.group; }
       hit.hay += ' ' + fold(n.ja) + ' n5';
@@ -108,6 +109,7 @@
       profile: pr, conf: {}, traitCand: [], typeAsof: '', group: pr ? pr.group : '', color: N5.clubColor(n)
     };
     x.intro = tag(n);
+    introProf[n.id] = x;
     x.hay = fold([x.en, x.ja, x.clubJa, x.league, x.roles.join(' '), 'n5',
       pr && pr.inPos && [pr.inPos.role, pr.inPos.secondary, N5.roleJa(x.group, 'inPos', pr.inPos.role)].join(' '),
       pr && pr.outPos && [pr.outPos.role, pr.outPos.secondary, N5.roleJa(x.group, 'outPos', pr.outPos.role)].join(' '),
@@ -120,6 +122,8 @@
   function colorOf(p) { return p.ext ? p.color : clubColor(p.club); }
   function href(p) { return '#premier/' + encodeURIComponent(p.id); }
   /* For index.html: the type page of a player N5 introduced (players.js id), or ''. */
+  /* For index.html's filters: the ROLE & TRAITS of a player N5 introduced (from the type table when players.js has none). */
+  window.N5_TYPE_PROFILE = function (id) { var q = introProf[id]; return q && q.profile ? q.profile : null; };
   window.N5_TYPE_LINK = function (id) {
     var s = introSlug[id]; if (!s) return '';
     for (var i = 0; i < all.length; i++) if (all[i].intro && all[i].intro.slug === s) return href(all[i]);
@@ -199,8 +203,7 @@
   /* "Find by type": four filters, each usable alone or with any of the others, in any order:
      position group, role in possession, role out of possession, traits (several = all of them).
      A count is how many players would match if that chip were picked, given the other picks. */
-  var expanded = {};
-  function typeMatch(p, skip) {
+    function typeMatch(p, skip) {
     var pr = p.profile;
     if (skip !== 'group' && f.group && p.group !== f.group) return false;
     if (skip !== 'inPos' && f.inPos && !hasRole(p, 'inPos', f.inPos)) return false;
@@ -218,44 +221,40 @@
     var k = Object.keys(ja);
     return k.length === 1 ? k[0] : en;
   }
+  /* Each facet is a button that opens the wheel picker (window.N5Wheel, index.html). */
   function facet(key, title, values, labelOf, picked, onPick) {
     var typed = all.filter(function (p) { return p.profile && typeMatch(p, key); }), n = {};
     typed.forEach(function (p) { values(p).forEach(function (v, i, a) { if (a.indexOf(v) === i) n[v] = (n[v] || 0) + 1; }); });
     var keys = Object.keys(n);
-    picked.forEach(function (v) { if (keys.indexOf(v) < 0) keys.push(v); });
-    keys.sort(function (a, b) { return (n[b] || 0) - (n[a] || 0) || labelOf(a).localeCompare(labelOf(b), 'ja'); });
-    var LIMIT = 10, more = keys.length > LIMIT + 2 && !expanded[key];
-    var shown = more ? keys.filter(function (v, i) { return i < LIMIT || picked.indexOf(v) >= 0; }) : keys;
-    var chips = shown.map(function (v) {
-      var on = picked.indexOf(v) >= 0, lab = labelOf(v);
-      return el('button', { type: 'button', class: 'lg-rchip', title: lab !== v ? v : null, 'aria-pressed': on ? 'true' : 'false', onclick: function () { onPick(v, on); renderList(); } },
-        el('span', { text: lab }), el('b', { text: String(n[v] || 0) }));
-    });
-    if (keys.length > LIMIT + 2) chips.push(el('button', { type: 'button', class: 'lg-more', text: more ? 'ほか' + (keys.length - shown.length) + '件' : '閉じる',
-      onclick: function () { open[key] = !expanded[key]; renderTypes(); } }));
-    return el('div', { class: 'lg-rrow' }, el('div', { class: 'lg-rlabel' }, title, picked.length ? el('button', { type: 'button', class: 'lg-clear', text: '解除',
-      onclick: function () { onPick(null); renderList(); } }) : null), el('div', { class: 'lg-rchips' }, chips));
+    if (key === 'group') keys.sort(function (a, b) { return N5.ROLE_GROUPS.indexOf(a) - N5.ROLE_GROUPS.indexOf(b); });
+    else if (key === 'traits') keys.sort(function (a, b) { return a.localeCompare(b); });
+    else keys.sort(function (a, b) { return (n[b] || 0) - (n[a] || 0) || labelOf(a).localeCompare(labelOf(b), 'ja'); });
+    var v = picked[0] || '';
+    return el('button', { type: 'button', class: 'pk' + (v ? ' on' : '') + (key === 'traits' ? ' wide' : ''), onclick: function () {
+      window.N5Wheel.pick({ title: title, total: typed.length, value: v, onPick: function (x) { onPick(x, !x); renderList(); },
+        items: keys.map(function (k) { return { value: k, label: labelOf(k), sub: labelOf(k) !== k ? k : '', n: n[k] }; }) });
+    } }, el('small', { text: title }), el('b', { text: v ? labelOf(v) : 'すべて' }));
   }
   function renderTypes() {
     var any = f.group || f.inPos || f.outPos || f.traits.length;
     var out = [
-      el('p', { class: 'lg-hint', text: 'どこから選んでもOK。1つだけでも、組み合わせても絞り込めます。数字は選んだときの人数です。' }),
-      facet('group', 'ポジション', function (p) { return p.group ? [p.group] : []; }, function (g) { return GROUP_JA[g] || g; }, f.group ? [f.group] : [],
-        function (v, on) { f.group = v && !on ? v : ''; }),
-      facet('inPos', 'ボールを持つとき（保持ロール）', function (p) { return rolesOf(p, 'inPos'); }, function (r) { return roleLabel('inPos', r); }, f.inPos ? [f.inPos] : [],
-        function (v, on) { f.inPos = v && !on ? v : ''; }),
-      facet('outPos', '守るとき（非保持ロール）', function (p) { return rolesOf(p, 'outPos'); }, function (r) { return roleLabel('outPos', r); }, f.outPos ? [f.outPos] : [],
-        function (v, on) { f.outPos = v && !on ? v : ''; }),
-      facet('traits', '特性（複数選ぶと、すべて持つ選手）', traitsOf, function (t) { return t; }, f.traits,
-        function (v, on) { f.traits = !v ? [] : on ? f.traits.filter(function (t) { return t !== v; }) : f.traits.concat(v); }),
-      el('div', { class: 'lg-types-foot' },
-        any ? el('p', { class: 'lg-sel', text: typeLabel() }) : null,
-        any ? el('button', { type: 'button', class: 'btn primary', text: filtered().length + '人を見る',
-          onclick: function () { $('lgCount').scrollIntoView({ behavior: 'smooth', block: 'start' }); } }) : null,
-        any ? el('button', { type: 'button', class: 'lg-clear', text: 'タイプの条件をすべて解除', onclick: function () { f.group = f.inPos = f.outPos = ''; f.traits = []; renderList(); } }) : null,
-        el('a', { class: 'lg-guide-link', href: 'glossary.html', text: 'それぞれのタイプの意味（用語集）→' }))
+      el('div', { class: 'lg-pks' },
+        facet('group', 'ポジション', function (p) { return p.group ? [p.group] : []; }, function (g) { return GROUP_JA[g] || g; }, f.group ? [f.group] : [],
+          function (v) { f.group = v; }),
+        facet('inPos', '保持ロール', function (p) { return rolesOf(p, 'inPos'); }, function (r) { return roleLabel('inPos', r); }, f.inPos ? [f.inPos] : [],
+          function (v) { f.inPos = v; }),
+        facet('outPos', '非保持ロール', function (p) { return rolesOf(p, 'outPos'); }, function (r) { return roleLabel('outPos', r); }, f.outPos ? [f.outPos] : [],
+          function (v) { f.outPos = v; }),
+        facet('traits', '特性', traitsOf, function (t) { return t; }, f.traits, function (v) { f.traits = v ? [v] : []; })),
+      el('p', { class: 'lg-hint', text: 'どれか1つだけでも、組み合わせても絞り込めます。回して選ぶと、その人数が出ます。' }),
+      any ? el('div', { class: 'lg-types-foot' },
+        el('p', { class: 'lg-sel', text: typeLabel() }),
+        el('button', { type: 'button', class: 'btn primary', text: filtered().length + '人を見る',
+          onclick: function () { $('lgCount').scrollIntoView({ behavior: 'smooth', block: 'start' }); } }),
+        el('button', { type: 'button', class: 'lg-clear', text: 'タイプの条件をすべて解除', onclick: function () { f.group = f.inPos = f.outPos = ''; f.traits = []; renderList(); } })) : null,
+      el('a', { class: 'lg-guide-link', href: 'glossary.html', text: 'それぞれのタイプの意味（用語集）→' })
     ];
-    $('lgTypes').replaceChildren.apply($('lgTypes'), out);
+    $('lgTypes').replaceChildren.apply($('lgTypes'), out.filter(Boolean));
   }
   function typeLabel() {
     var l = [];
@@ -552,4 +551,5 @@
   $('lgSeason').textContent = 'Premier League ' + (L.season || '');
   renderSelects();
   route();
+  try { window.dispatchEvent(new Event('n5-types')); } catch (e) {}
 })();
