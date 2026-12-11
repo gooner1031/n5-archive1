@@ -491,6 +491,8 @@ dialog::backdrop{background:rgba(21,23,26,.45)}
 .wh-list::-webkit-scrollbar{display:none}
 .wh-item{height:44px;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;font:700 17px/1.2 var(--sans);color:var(--text-2);cursor:pointer;opacity:.55}
 .wh-item.sel{color:var(--text);opacity:1}
+.wh-grp{flex:none;font:700 10px/1 var(--sans);font-style:normal;padding:3px 6px;border-radius:5px;background:var(--ink);color:#fff;opacity:.85}
+.wh-item span{white-space:nowrap}
 .wh-item small{font:700 11px/1 var(--sans);color:var(--text-3)}
 .wh-item b{font:700 13px/1 var(--num);color:var(--text-3)}
 .wh-hint{margin:0;text-align:center;font-size:12px;color:var(--text-3)}
@@ -978,6 +980,7 @@ var N5 = (function () {
   };
   var TRAITS = ["Shot Stopper", "Goal Preventer", "Close-range Saver", "Penalty Saver", "Cross Commander", "Aerial Command", "Sweeping", "Distribution Accuracy", "Long Distribution", "Chance Initiator", "1v1 Specialist", "High Save Rate", "Short Distribution", "Direct Distribution", "Accurate Long Passing", "Penalty Stopper", "Aerial Dominance", "Ground Duel Specialist", "Ground Duel", "1v1 Defender", "Tackling", "Aggressive", "Anticipation", "Ball Recovery", "Interception", "Shot Blocking", "Clearance", "Recovery Pace", "Defensive Discipline", "Defensive Intensity", "Pressing Intensity", "Speed", "Defends the Box", "Ball Security", "Ball Retention", "Progressive Passing", "Progressive Passer", "Long Pass Specialist", "Press Resistance", "Creative Passing", "Line Breaker", "Chance Creation", "Chance Creator", "Crosser", "Accurate Crosser", "Crossing Specialist", "Early Crosser", "Cutback Delivery", "Ball Carrying", "Progressive Carrying", "Progressive Carrier", "Dribbler", "High Dribble Success", "Box-to-Box", "Goal Threat", "Box Threat", "Elite Finisher", "Long Shot", "Long-Range Shooting", "Frequent Box Reception", "Set-Piece Threat"];
   var ROLE_GROUPS = Object.keys(ROLES);
+  var GROUP_JA = { 'GK': 'GK', 'CB': 'センターバック', 'SB': 'サイドバック', 'DM': '守備的MF', 'CM': 'セントラルMF', 'IH/AM': '攻撃的MF', 'WB/SH': 'ウイングバック', 'WG': 'ウイング', 'CF': 'センターフォワード' };
   var ROLE_STATUSES = ['confirmed', 'proxy_candidate', 'insufficient_data', 'not_applicable'];
   var POS_GROUP = { GK:'GK', CB:'CB', LCB:'CB', RCB:'CB', SB:'SB', LSB:'SB', LB:'SB', RSB:'SB', RB:'SB', DM:'DM', CM:'CM', AM:'IH/AM', IH:'IH/AM',
     WB:'WB/SH', LWB:'WB/SH', RWB:'WB/SH', LM:'WB/SH', RM:'WB/SH', WG:'WG', LW:'WG', RW:'WG', SS:'CF', CF:'CF', ST:'CF', FW:'CF' };
@@ -1242,7 +1245,11 @@ var N5 = (function () {
   }
   /* A player's ROLE & TRAITS: the one typed in, else the type table's (league-view.js) for a Premier League player. */
   function prof(p) { return p.profile || (typeof window !== 'undefined' && window.N5_TYPE_PROFILE && window.N5_TYPE_PROFILE(p.id)) || {}; }
-  function hasRole(p, ph, r) { var x = prof(p)[ph]; return !!x && (x.role === r || x.secondary === r); }
+  /* A role filter is "group|English role" (e.g. "CB|Ball-Carrying Centre-Back"): the same role name exists in several position groups. */
+  function hasRole(p, ph, key) {
+    var i = key.indexOf('|'), g = key.slice(0, i), r = key.slice(i + 1), pr = prof(p), x = pr[ph];
+    return pr.group === g && !!x && (x.role === r || x.secondary === r);
+  }
   function filterPlayers(list, f) {
     var q = String(f.q || '').trim().toLowerCase();
     return list.filter(function (p) {
@@ -1265,21 +1272,17 @@ var N5 = (function () {
       return true;
     });
   }
-  /* Roles (English names) that at least one player has, in dictionary order. */
+  /* "group|role" keys that at least one player has, in position order then dictionary order. */
   function roleOpts(list, ph) {
     var have = {};
-    list.forEach(function (p) { var x = prof(p)[ph]; if (x) { if (x.role) have[x.role] = 1; if (x.secondary) have[x.secondary] = 1; } });
+    list.forEach(function (p) { var pr = prof(p), x = pr[ph]; if (x && pr.group) { if (x.role) have[pr.group + '|' + x.role] = 1; if (x.secondary) have[pr.group + '|' + x.secondary] = 1; } });
     var out = [];
-    ROLE_GROUPS.forEach(function (g) { ROLES[g][ph].forEach(function (r) { if (have[r[0]] && out.indexOf(r[0]) < 0) out.push(r[0]); }); });
-    Object.keys(have).forEach(function (r) { if (out.indexOf(r) < 0) out.push(r); });
+    ROLE_GROUPS.forEach(function (g) {
+      var names = ROLES[g][ph].map(function (r) { return r[0]; });
+      Object.keys(have).forEach(function (k) { if (k.indexOf(g + '|') === 0 && names.indexOf(k.slice(g.length + 1)) < 0) names.push(k.slice(g.length + 1)); });
+      names.forEach(function (r) { if (have[g + '|' + r]) out.push(g + '|' + r); });
+    });
     return out;
-  }
-  /* Japanese helper name of a role, whichever group it is in ("" when the groups disagree). */
-  function roleJaAny(ph, en) {
-    var ja = {};
-    ROLE_GROUPS.forEach(function (g) { ROLES[g][ph].forEach(function (r) { if (r[0] === en) ja[r[1]] = 1; }); });
-    var k = Object.keys(ja);
-    return k.length === 1 ? k[0] : '';
   }
   function options(list) {
     function uniq(a) { return a.filter(function (x, i) { return x && a.indexOf(x) === i; }); }
@@ -1297,7 +1300,7 @@ var N5 = (function () {
     };
   }
 
-  return { POS_ORDER: POS_ORDER, clubColor: clubColor, ACCENTS: ACCENTS, ACCENT_NAMES: ACCENT_NAMES, SORTS: SORTS, slugify: slugify, assignSlugs: assignSlugs, primaryPos: primaryPos, postedFromUrl: postedFromUrl, flagToName: flagToName, firstFlag: firstFlag, parsePost: parsePost, splitPosts: splitPosts, parseProfile: parseProfile, profileFromForm: profileFromForm, roleGroup: roleGroup, roleJa: roleJa, roleJaAny: roleJaAny, findRole: findRole, findTrait: findTrait, ROLES: ROLES, ROLE_GROUPS: ROLE_GROUPS, TRAITS: TRAITS, parsePositions: parsePositions, parseValue: parseValue, age: age, normalize: normalize, splitName: splitName, nowM: nowM, gainPct: gainPct, fmtM: fmtM, gainText: gainText, sortPlayers: sortPlayers, filterPlayers: filterPlayers, options: options };
+  return { POS_ORDER: POS_ORDER, clubColor: clubColor, ACCENTS: ACCENTS, ACCENT_NAMES: ACCENT_NAMES, SORTS: SORTS, slugify: slugify, assignSlugs: assignSlugs, primaryPos: primaryPos, postedFromUrl: postedFromUrl, flagToName: flagToName, firstFlag: firstFlag, parsePost: parsePost, splitPosts: splitPosts, parseProfile: parseProfile, profileFromForm: profileFromForm, roleGroup: roleGroup, roleJa: roleJa, GROUP_JA: GROUP_JA, findRole: findRole, findTrait: findTrait, ROLES: ROLES, ROLE_GROUPS: ROLE_GROUPS, TRAITS: TRAITS, parsePositions: parsePositions, parseValue: parseValue, age: age, normalize: normalize, splitName: splitName, nowM: nowM, gainPct: gainPct, fmtM: fmtM, gainText: gainText, sortPlayers: sortPlayers, filterPlayers: filterPlayers, options: options };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = N5;
 </script>
@@ -1546,10 +1549,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = N5;
   function pickLabel(key, v) {
     if (key === 'age') return v + '歳';
     if (key === 'pot') return v + '/8';
-    if (key === 'inPos' || key === 'outPos') return N5.roleJaAny(key, v) || v;
+    if (key === 'inPos' || key === 'outPos') { var i = v.indexOf('|'); return N5.GROUP_JA[v.slice(0, i)] + '：' + (N5.roleJa(v.slice(0, i), key, v.slice(i + 1)) || v.slice(i + 1)); }
     return v;
   }
-  function pickSub(key, v) { return (key === 'inPos' || key === 'outPos') && N5.roleJaAny(key, v) ? v : ''; }
+  function roleName(key, v) { var i = v.indexOf('|'); return N5.roleJa(v.slice(0, i), key, v.slice(i + 1)) || v.slice(i + 1); }
+  function pickSub(key, v) { return (key === 'inPos' || key === 'outPos') ? v.slice(v.indexOf('|') + 1) : ''; }
   function pickOptions(key) { return N5.options(state.players)[key] || []; }
   function renderFilters() {
     var o = N5.options(state.players);
@@ -1565,7 +1569,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = N5;
     var title = PICKS.filter(function (k) { return k[0] === key; })[0][1];
     var items = pickOptions(key).map(function (v) {
       var f2 = Object.assign({}, state.f); f2[key] = v;
-      return { value: v, label: pickLabel(key, v), sub: pickSub(key, v), n: N5.filterPlayers(state.players, f2).length };
+      var role = key === 'inPos' || key === 'outPos';
+      return { value: v, label: role ? roleName(key, v) : pickLabel(key, v), grp: role ? N5.GROUP_JA[v.slice(0, v.indexOf('|'))] : '', sub: pickSub(key, v), n: N5.filterPlayers(state.players, f2).length };
     });
     window.N5Wheel.pick({ title: title, items: items, value: state.f[key], total: N5.filterPlayers(state.players, Object.assign({}, state.f, (function () { var o = {}; o[key] = ''; return o; })())).length,
       onPick: function (v) { state.f[key] = v; renderFilters(); renderList(); } });
@@ -2275,14 +2280,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = N5;
     idx = Math.max(0, Math.min(rows.length - 1, Math.round(list.scrollTop / H)));
     rows.forEach(function (r, i) { r.classList.toggle('sel', i === idx); r.setAttribute('aria-selected', i === idx ? 'true' : 'false'); });
     var it = cur.items[idx];
-    document.getElementById('whHint').textContent = (it.value ? it.label + '：' : 'すべて：') + it.n + '人';
+    document.getElementById('whHint').textContent = (it.value ? (it.grp ? it.grp + '・' : '') + it.label + (it.grp && it.sub ? '（' + it.sub + '）' : '') + '：' : 'すべて：') + it.n + '人';
   }
   function pick(o) {
     cur = { onPick: o.onPick, items: [{ value: '', label: 'すべて', sub: '', n: o.total }].concat(o.items) };
     document.getElementById('whTitle').textContent = o.title;
     rows = cur.items.map(function (it, i) {
       var r = mk('div', 'wh-item'); r.setAttribute('role', 'option');
-      r.append(mk('span', '', it.label)); if (it.sub) r.append(mk('small', '', it.sub)); r.append(mk('b', '', String(it.n)));
+      if (it.grp) r.append(mk('em', 'wh-grp', it.grp)); r.append(mk('span', '', it.label)); if (it.sub && !it.grp) r.append(mk('small', '', it.sub)); r.append(mk('b', '', String(it.n)));
       r.addEventListener('click', function () { list.scrollTo({ top: i * H, behavior: 'smooth' }); });
       return r;
     });
