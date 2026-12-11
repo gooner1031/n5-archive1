@@ -191,6 +191,22 @@ GROUP_FIX = {"SH": "WB/SH", "WB": "WB/SH", "AM": "IH/AM", "IH": "IH/AM"}
 HELD_METHODS = {"position_prior"}
 
 
+def basis_note(a):
+    """One line on what a player's roles rest on when it is not this season's play (role_basis_annotation)."""
+    if not isinstance(a, dict) or a.get("status") in (None, "", "current_season") or not a.get("label"):
+        return ""
+    where = " ".join(str(x) for x in (a.get("season"), a.get("club")) if x)
+    if a.get("competition"):
+        where += "（%s）" % a["competition"]
+    played = "・".join(x for x in ("%s分" % a["minutes"] if a.get("minutes") is not None else "",
+                                   "%s試合" % a["appearances"] if a.get("appearances") is not None else "") if x)
+    phases = "・".join({"in": "保持", "out": "非保持"}[x] for x in ("in", "out") if x in (a.get("applies_to") or []))
+    out = str(a["label"]) + ("：" + " ".join(x for x in (where, played) if x) if where or played else "")
+    if phases:
+        out += "。%sロールは昨季のプレーからの候補" % phases
+    return out
+
+
 def import_json(path, clubs, find, elsewhere, club_ja, types, skipped, warnings, only="", marked=""):
     data = json.load(open(path, encoding="utf-8"))
     rows = data.get("players") if isinstance(data, dict) else None
@@ -239,7 +255,10 @@ def import_json(path, clubs, find, elsewhere, club_ja, types, skipped, warnings,
         def phase(ph, formal_key, assigned_key, cand_key, status_key):
             formal = r.get(formal_key)
             # A role read from last season's play (the player has no minutes this season) is a candidate, not a confirmed role.
-            last_season = str(r.get("role_basis_season") or "") not in ("", str(data.get("season") or "2026/27"))
+            # role_basis_seasons gives the season per phase ({"in": "2025/26", "out": null}); older files have one role_basis_season.
+            per_phase = r.get("role_basis_seasons") if isinstance(r.get("role_basis_seasons"), dict) else {}
+            basis = per_phase.get("in" if ph == "inPos" else "out") if per_phase else r.get("role_basis_season")
+            last_season = str(basis or "") not in ("", str(data.get("season") or "2026/27"))
             if formal and last_season:
                 a = {}
                 name, status = formal if isinstance(formal, str) else formal.get("english"), "proxy_candidate"
@@ -287,7 +306,7 @@ def import_json(path, clubs, find, elsewhere, club_ja, types, skipped, warnings,
         if group and (in_pos or out_pos or r.get("trait_assignment_reason")):
             in_pos, out_pos = in_pos or dict(held), out_pos or dict(held)
         cands = [t for t in trait_names(r.get("assigned_traits") or r.get("trait_candidates")) if t not in traits][:3 - len(traits)]
-        profile = {"group": group, "inPos": in_pos, "outPos": out_pos, "traits": traits, "note": ""}
+        profile = {"group": group, "inPos": in_pos, "outPos": out_pos, "traits": traits, "note": basis_note(r.get("role_basis_annotation"))}
         entry = {"en": player["en"], "club": club, "ja": "", "positions": positions,
                  "profile": profile if (in_pos or out_pos or traits) else None}
         if conf:
