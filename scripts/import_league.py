@@ -333,14 +333,16 @@ def import_json(path, clubs, find, elsewhere, club_ja, types, skipped, warnings,
     return done
 
 
-REV_COLUMNS = {"en": "選手", "club": "クラブ", "pos": "正規ポジション", "old": "旧主ポジション", "most": "先発最多位置",
+# 表示ポジション / ロール判定グループ are in the later versions of the file: they win over 正規ポジション when present.
+OPTIONAL_REV = {"disp", "judge"}
+REV_COLUMNS = {"disp": "表示ポジション", "judge": "ロール判定グループ", "en": "選手", "club": "クラブ", "pos": "正規ポジション", "old": "旧主ポジション", "most": "先発最多位置",
                "in": "保持Role", "in_group": "保持根拠ポジション群", "in_how": "保持採用方法", "in_season": "保持参照シーズン", "in_club": "保持根拠クラブ", "in_comp": "保持根拠大会",
                "out": "非保持Role", "out_group": "非保持根拠ポジション群", "out_how": "非保持採用方法", "out_season": "非保持参照シーズン", "out_club": "非保持根拠クラブ", "out_comp": "非保持根拠大会"}
 
 
 def import_revision(header, rows, clubs, find, elsewhere, club_ja, types, skipped, warnings):
     idx = {k: header.index(v) for k, v in REV_COLUMNS.items() if v in header}
-    miss = [v for k, v in REV_COLUMNS.items() if k not in idx]
+    miss = [v for k, v in REV_COLUMNS.items() if k not in idx and k not in OPTIONAL_REV]
     if miss:
         sys.exit("改訂版CSVに必要な列がありません：" + " / ".join(miss))
     done = 0
@@ -348,7 +350,7 @@ def import_revision(header, rows, clubs, find, elsewhere, club_ja, types, skippe
         if not any(r):
             continue
         def c(k):
-            return r[idx[k]].strip() if idx[k] < len(r) else ""
+            return r[idx[k]].strip() if k in idx and idx[k] < len(r) else ""
         en, club = c("en"), clubs.get(club_key(c("club")))
         who = "%d行目 %s" % (line, en)
         if not club:
@@ -363,12 +365,14 @@ def import_revision(header, rows, clubs, find, elsewhere, club_ja, types, skippe
                            "見つかりません" if not hit else "同じ名前の選手が複数います（" + " / ".join(p["en"] for p in hit) + "）"))
             continue
         player = hit[0]
-        pos = parse_positions(c("pos"))
-        group = next((POS_GROUP[p] for p in pos if p in POS_GROUP), "")
-        if not group:
-            skipped.append("%s：ポジション「%s」からロール区分が決まりません" % (who, c("pos")))
+        shown = c("disp") or c("pos")
+        pos = parse_positions(shown)
+        group = GROUP_FIX.get(c("judge"), c("judge")) or next((POS_GROUP[p] for p in pos if p in POS_GROUP), "")
+        if group not in ROLES:
+            skipped.append("%s：ポジション「%s」からロール区分が決まりません" % (who, shown))
             continue
-        positions = pos + [p for p in parse_positions(c("most")) if p not in pos]
+        positions = pos + [p for p in parse_positions(c("pos")) + parse_positions(c("most")) if p not in pos]
+        positions = positions[:3]
         notes = []
 
         def phase(key, ph, label):
@@ -390,8 +394,8 @@ def import_revision(header, rows, clubs, find, elsewhere, club_ja, types, skippe
             return out
 
         in_pos, out_pos = phase("in", "inPos", "保持"), phase("out", "outPos", "非保持")
-        if c("old") and c("old") != c("pos"):
-            notes.insert(0, "ポジション %s → %s" % (c("old"), c("pos")))
+        if c("old") and c("old") != shown:
+            notes.insert(0, "ポジション %s → %s" % (c("old"), shown))
         old = types.get(str(player["fpl"])) or {}
         op = old.get("profile") or {}
         entry = {"en": player["en"], "club": club, "ja": old.get("ja", ""), "positions": positions,
