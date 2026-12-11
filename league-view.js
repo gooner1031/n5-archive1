@@ -136,21 +136,17 @@
     xg: { label: 'xG', v: function (p) { return p.now.xg; } },
     xa: { label: 'xA', v: function (p) { return p.now.xa; } }
   };
-  function fresh() { return { q: '', club: '', pos: '', group: '', role: '', typed: false, intro: false, sort: 'club' }; }
+  function fresh() { return { q: '', club: '', pos: '', group: '', inPos: '', outPos: '', traits: [], typed: false, intro: false, sort: 'club' }; }
   var f = fresh();
 
-  /* f.role is "inPos|Inside Forward": the role in that phase, as main or secondary. */
-  function hasRole(p, key) {
-    var i = key.indexOf('|'), x = (p.profile || {})[key.slice(0, i)], r = key.slice(i + 1);
-    return !!x && (x.role === r || x.secondary === r);
-  }
+  /* The role in that phase, as main or secondary. */
+  function hasRole(p, ph, r) { var x = (p.profile || {})[ph]; return !!x && (x.role === r || x.secondary === r); }
   function filtered() {
     var q = fold(f.q).split(/\s+/).filter(Boolean);
     return all.filter(function (p) {
       if (f.club && p.club !== f.club) return false;
       if (f.pos && p.pos !== f.pos) return false;
-      if (f.group && p.group !== f.group) return false;
-      if (f.role && !hasRole(p, f.role)) return false;
+      if ((f.group || f.inPos || f.outPos || f.traits.length) && !(p.profile && typeMatch(p))) return false;
       if (f.typed && !p.profile) return false;
       if (f.intro && !p.intro) return false;
       if (f.club && p.ext) return false;
@@ -200,32 +196,73 @@
       return b;
     }));
   }
-  /* "Find by type": pick a position group, then a role in possession or out of possession. Counts are players with that role. */
-  function renderTypes() {
-    var typed = all.filter(function (p) { return p.profile && p.group; }), gn = {};
-    typed.forEach(function (p) { gn[p.group] = (gn[p.group] || 0) + 1; });
-    var groups = N5.ROLE_GROUPS.filter(function (g) { return gn[g]; }).map(function (g) {
-      return el('button', { type: 'button', class: 'lg-grp', 'aria-pressed': f.group === g ? 'true' : 'false',
-        onclick: function () { f.group = f.group === g ? '' : g; f.role = ''; renderList(); } },
-        el('span', { text: GROUP_JA[g] || g }), el('b', { text: String(gn[g]) }));
+  /* "Find by type": four filters, each usable alone or with any of the others, in any order:
+     position group, role in possession, role out of possession, traits (several = all of them).
+     A count is how many players would match if that chip were picked, given the other picks. */
+  var expanded = {};
+  function typeMatch(p, skip) {
+    var pr = p.profile;
+    if (skip !== 'group' && f.group && p.group !== f.group) return false;
+    if (skip !== 'inPos' && f.inPos && !hasRole(p, 'inPos', f.inPos)) return false;
+    if (skip !== 'outPos' && f.outPos && !hasRole(p, 'outPos', f.outPos)) return false;
+    if (skip !== 'traits') for (var i = 0; i < f.traits.length; i++) if (traitsOf(p).indexOf(f.traits[i]) < 0) return false;
+    return true;
+  }
+  function traitsOf(p) { return ((p.profile || {}).traits || []).concat(p.traitCand); }
+  function rolesOf(p, ph) { var x = (p.profile || {})[ph]; return x && x.role ? [x.role, x.secondary].filter(Boolean) : []; }
+  /* Japanese name of a role: the picked group's, else the one every group shares, else the English name. */
+  function roleLabel(ph, en) {
+    if (f.group) return N5.roleJa(f.group, ph, en) || en;
+    var ja = {};
+    N5.ROLE_GROUPS.forEach(function (g) { (N5.ROLES[g][ph] || []).forEach(function (r) { if (r[0] === en) ja[r[1]] = 1; }); });
+    var k = Object.keys(ja);
+    return k.length === 1 ? k[0] : en;
+  }
+  function facet(key, title, values, labelOf, picked, onPick) {
+    var typed = all.filter(function (p) { return p.profile && typeMatch(p, key); }), n = {};
+    typed.forEach(function (p) { values(p).forEach(function (v, i, a) { if (a.indexOf(v) === i) n[v] = (n[v] || 0) + 1; }); });
+    var keys = Object.keys(n);
+    picked.forEach(function (v) { if (keys.indexOf(v) < 0) keys.push(v); });
+    keys.sort(function (a, b) { return (n[b] || 0) - (n[a] || 0) || labelOf(a).localeCompare(labelOf(b), 'ja'); });
+    var LIMIT = 10, more = keys.length > LIMIT + 2 && !expanded[key];
+    var shown = more ? keys.filter(function (v, i) { return i < LIMIT || picked.indexOf(v) >= 0; }) : keys;
+    var chips = shown.map(function (v) {
+      var on = picked.indexOf(v) >= 0, lab = labelOf(v);
+      return el('button', { type: 'button', class: 'lg-rchip', title: lab !== v ? v : null, 'aria-pressed': on ? 'true' : 'false', onclick: function () { onPick(v, on); renderList(); } },
+        el('span', { text: lab }), el('b', { text: String(n[v] || 0) }));
     });
-    var out = [el('div', { class: 'lg-grps' }, groups)];
-    if (!f.group) out.push(el('p', { class: 'lg-hint', text: 'ポジションを選ぶと、その中のタイプ（ロール）と人数が出ます。' }));
-    else {
-      var mine = typed.filter(function (p) { return p.group === f.group; });
-      [['inPos', 'ボールを持つとき（保持）'], ['outPos', '守るとき（非保持）']].forEach(function (ph) {
-        var chips = (N5.ROLES[f.group] ? N5.ROLES[f.group][ph[0]] : []).map(function (r) {
-          var key = ph[0] + '|' + r[0], c = mine.filter(function (p) { return hasRole(p, key); }).length;
-          if (!c) return null;
-          return el('button', { type: 'button', class: 'lg-rchip', title: r[0], 'aria-pressed': f.role === key ? 'true' : 'false',
-            onclick: function () { f.role = f.role === key ? '' : key; renderList(); if (f.role) $('lgCount').scrollIntoView({ behavior: 'smooth', block: 'start' }); } },
-            el('span', { text: r[1] }), el('b', { text: String(c) }));
-        }).filter(Boolean);
-        if (chips.length) out.push(el('div', { class: 'lg-rrow' }, el('div', { class: 'lg-rlabel', text: ph[1] }), el('div', { class: 'lg-rchips' }, chips)));
-      });
-      out.push(el('a', { class: 'lg-guide-link', href: 'glossary.html', text: 'それぞれのタイプの意味（用語集）→' }));
-    }
+    if (keys.length > LIMIT + 2) chips.push(el('button', { type: 'button', class: 'lg-more', text: more ? 'ほか' + (keys.length - shown.length) + '件' : '閉じる',
+      onclick: function () { open[key] = !expanded[key]; renderTypes(); } }));
+    return el('div', { class: 'lg-rrow' }, el('div', { class: 'lg-rlabel' }, title, picked.length ? el('button', { type: 'button', class: 'lg-clear', text: '解除',
+      onclick: function () { onPick(null); renderList(); } }) : null), el('div', { class: 'lg-rchips' }, chips));
+  }
+  function renderTypes() {
+    var any = f.group || f.inPos || f.outPos || f.traits.length;
+    var out = [
+      el('p', { class: 'lg-hint', text: 'どこから選んでもOK。1つだけでも、組み合わせても絞り込めます。数字は選んだときの人数です。' }),
+      facet('group', 'ポジション', function (p) { return p.group ? [p.group] : []; }, function (g) { return GROUP_JA[g] || g; }, f.group ? [f.group] : [],
+        function (v, on) { f.group = v && !on ? v : ''; }),
+      facet('inPos', 'ボールを持つとき（保持ロール）', function (p) { return rolesOf(p, 'inPos'); }, function (r) { return roleLabel('inPos', r); }, f.inPos ? [f.inPos] : [],
+        function (v, on) { f.inPos = v && !on ? v : ''; }),
+      facet('outPos', '守るとき（非保持ロール）', function (p) { return rolesOf(p, 'outPos'); }, function (r) { return roleLabel('outPos', r); }, f.outPos ? [f.outPos] : [],
+        function (v, on) { f.outPos = v && !on ? v : ''; }),
+      facet('traits', '特性（複数選ぶと、すべて持つ選手）', traitsOf, function (t) { return t; }, f.traits,
+        function (v, on) { f.traits = !v ? [] : on ? f.traits.filter(function (t) { return t !== v; }) : f.traits.concat(v); }),
+      el('div', { class: 'lg-types-foot' },
+        any ? el('p', { class: 'lg-sel', text: typeLabel() }) : null,
+        any ? el('button', { type: 'button', class: 'btn primary', text: filtered().length + '人を見る',
+          onclick: function () { $('lgCount').scrollIntoView({ behavior: 'smooth', block: 'start' }); } }) : null,
+        any ? el('button', { type: 'button', class: 'lg-clear', text: 'タイプの条件をすべて解除', onclick: function () { f.group = f.inPos = f.outPos = ''; f.traits = []; renderList(); } }) : null,
+        el('a', { class: 'lg-guide-link', href: 'glossary.html', text: 'それぞれのタイプの意味（用語集）→' }))
+    ];
     $('lgTypes').replaceChildren.apply($('lgTypes'), out);
+  }
+  function typeLabel() {
+    var l = [];
+    if (f.group) l.push(GROUP_JA[f.group] || f.group);
+    if (f.inPos) l.push(roleLabel('inPos', f.inPos) + '（保持）');
+    if (f.outPos) l.push(roleLabel('outPos', f.outPos) + '（非保持）');
+    return l.concat(f.traits).join(' × ');
   }
   /* The three things this page is for. The example for "similar players" is the latest introduced player with a type. */
   function renderUses() {
@@ -236,7 +273,7 @@
         el('span', { class: 'lg-use-n', text: n }), el('span', null, el('b', { text: title }), el('small', { text: text })));
     }
     $('lgUses').replaceChildren(
-      use('1', 'タイプから探す', 'ロールを選ぶと、同じ役割の選手が並びます', { onclick: function () { $('lgTypes').scrollIntoView({ behavior: 'smooth', block: 'start' }); } }),
+      use('1', 'タイプから探す', 'ポジション・ロール・特性を、どれからでも組み合わせて絞り込み', { onclick: function () { $('lgTypes').scrollIntoView({ behavior: 'smooth', block: 'start' }); } }),
       ex ? use('2', '似た選手を見つける', '選手ページの下に近いタイプの選手。例：' + name(ex), { href: href(ex) }) : null,
       introCount ? use('3', 'N5が紹介した選手', 'Xで紹介した' + introCount + '人に印。毎日増えます', { 'aria-pressed': f.intro ? 'true' : 'false', onclick: function () { setIntro(!f.intro); } }) : null);
   }
@@ -285,8 +322,7 @@
     empty.hidden = !!list.length;
     empty.textContent = !all.length ? '選手データを準備中です。毎日の自動更新で、20クラブの全選手が入ります。' : '条件に合う選手がいません。';
     var label = [];
-    if (f.role) { var i = f.role.indexOf('|'), ph = f.role.slice(0, i), r = f.role.slice(i + 1); label.push((N5.roleJa(f.group, ph, r) || r) + '（' + (ph === 'inPos' ? '保持' : '非保持') + '）'); }
-    else if (f.group) label.push(GROUP_JA[f.group] || f.group);
+    if (typeLabel()) label.push(typeLabel());
     if (f.intro) label.push('N5紹介');
     $('lgCount').textContent = all.length ? (label.length ? label.join('・') + '：' : '') + list.length + '人' + (s.v && list.length > 100 ? '（上位100人を表示）' : '') : '';
   }
