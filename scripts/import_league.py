@@ -11,6 +11,12 @@ Role and trait names are matched against the dictionary in index.html (ROLES / T
 Nothing is guessed: a name that is not in the dictionary is kept as typed and listed in the report,
 a row whose club is not one of the 20 clubs is skipped and listed, and "判定保留" stays as held.
 
+A .csv of the N5 revision format ("改訂版": columns 選手, クラブ, 正規ポジション, 保持Role, 非保持Role, 保持採用方法 ...) is read too.
+It revises players that are already typed: position, group and the two roles are replaced (a role taken from another
+position group than the player's own, e.g. a CM judged with DM roles, carries that group in its "group" field), while each player's traits,
+trait candidates, Japanese name and minutes stay. A role whose 採用方法 rests on last season ("昨季…") is stored as a
+candidate (proxy_candidate); one that rests on this season's play is stored as confirmed.
+
 A .json in the N5 type format (n5-big6-types-v1) is read too. --only=SB takes only that position group from it
 (for a file where only that group was reviewed; its in_role / out_role / traits are then stored as confirmed).
 --only-marked=KEY takes only the players that have the field KEY filled in (the reviewer marks the players they reviewed,
@@ -45,6 +51,8 @@ ALIASES = {
     "newcastle": ["newcastle", "ニューカッスルユナイテッド"], "nottingham-forest": ["forest", "nottmforest", "ノッティンガム", "フォレスト"],
     "tottenham": ["spurs", "tottenham", "スパーズ", "トッテナムホットスパー"],
 }
+# Spellings a table uses that FPL spells differently (slugified table name -> FPL name).
+NAME_ALIASES = {"savinho": "Sávio", "yegor-yarmolyuk": "Yehor Yarmoliuk"}
 POS_GROUP = {"GK": "GK", "CB": "CB", "LCB": "CB", "RCB": "CB", "SB": "SB", "LSB": "SB", "LB": "SB", "RSB": "SB", "RB": "SB",
              "DM": "DM", "CM": "CM", "AM": "IH/AM", "IH": "IH/AM", "WB": "WB/SH", "LWB": "WB/SH", "RWB": "WB/SH",
              "LM": "WB/SH", "RM": "WB/SH", "SH": "WB/SH", "WG": "WG", "LW": "WG", "RW": "WG", "SS": "CF", "CF": "CF", "ST": "CF", "FW": "CF"}
@@ -325,6 +333,78 @@ def import_json(path, clubs, find, elsewhere, club_ja, types, skipped, warnings,
     return done
 
 
+REV_COLUMNS = {"en": "選手", "club": "クラブ", "pos": "正規ポジション", "old": "旧主ポジション", "most": "先発最多位置",
+               "in": "保持Role", "in_group": "保持根拠ポジション群", "in_how": "保持採用方法", "in_season": "保持参照シーズン", "in_club": "保持根拠クラブ", "in_comp": "保持根拠大会",
+               "out": "非保持Role", "out_group": "非保持根拠ポジション群", "out_how": "非保持採用方法", "out_season": "非保持参照シーズン", "out_club": "非保持根拠クラブ", "out_comp": "非保持根拠大会"}
+
+
+def import_revision(header, rows, clubs, find, elsewhere, club_ja, types, skipped, warnings):
+    idx = {k: header.index(v) for k, v in REV_COLUMNS.items() if v in header}
+    miss = [v for k, v in REV_COLUMNS.items() if k not in idx]
+    if miss:
+        sys.exit("改訂版CSVに必要な列がありません：" + " / ".join(miss))
+    done = 0
+    for line, r in enumerate(rows, start=2):
+        if not any(r):
+            continue
+        def c(k):
+            return r[idx[k]].strip() if idx[k] < len(r) else ""
+        en, club = c("en"), clubs.get(club_key(c("club")))
+        who = "%d行目 %s" % (line, en)
+        if not club:
+            skipped.append("%s：クラブ「%s」が26/27のプレミア20クラブにありません" % (who, c("club")))
+            continue
+        hit = find(club, en)
+        if not hit and slugify(en) in NAME_ALIASES:
+            hit = find(club, NAME_ALIASES[slugify(en)])
+        if len(hit) != 1:
+            other = [] if hit else elsewhere(en)[:1]
+            skipped.append("%s：%sの名簿に%s" % (who, club_ja[club], ("見つかりません（FPLでは%sの所属）" % club_ja[other[0]["club"]]) if other else
+                           "見つかりません" if not hit else "同じ名前の選手が複数います（" + " / ".join(p["en"] for p in hit) + "）"))
+            continue
+        player = hit[0]
+        pos = parse_positions(c("pos"))
+        group = next((POS_GROUP[p] for p in pos if p in POS_GROUP), "")
+        if not group:
+            skipped.append("%s：ポジション「%s」からロール区分が決まりません" % (who, c("pos")))
+            continue
+        positions = pos + [p for p in parse_positions(c("most")) if p not in pos]
+        notes = []
+
+        def phase(key, ph, label):
+            name = c(key)
+            if not name:
+                return {"status": "insufficient_data", "role": "", "secondary": ""}
+            basis = GROUP_FIX.get(c(key + "_group"), c(key + "_group")) or group
+            f = find_role(basis, ph, name)
+            if not f:
+                warnings.append("%s：辞書にないロール「%s」（そのまま入れました）" % (who, name))
+            elif f["group"] != basis:
+                warnings.append("%s：%s は %s のロールではありません（%s）" % (who, f["english"], basis, f["group"]))
+            last = "昨季" in c(key + "_how")
+            if last:
+                notes.append("%sロールは昨季（%s）の%s・%sの記録から" % (label, c(key + "_season"), c(key + "_club"), c(key + "_comp")))
+            out = {"status": "proxy_candidate" if last else "confirmed", "role": f["english"] if f else name, "secondary": ""}
+            if basis != group:
+                out["group"] = basis  # the role belongs to this position group, not the player's own
+            return out
+
+        in_pos, out_pos = phase("in", "inPos", "保持"), phase("out", "outPos", "非保持")
+        if c("old") and c("old") != c("pos"):
+            notes.insert(0, "ポジション %s → %s" % (c("old"), c("pos")))
+        old = types.get(str(player["fpl"])) or {}
+        op = old.get("profile") or {}
+        entry = {"en": player["en"], "club": club, "ja": old.get("ja", ""), "positions": positions,
+                 "profile": {"group": group, "inPos": in_pos, "outPos": out_pos, "traits": op.get("traits", []), "note": "。".join(notes)}}
+        for k in ("traitCand", "min"):
+            if old.get(k) is not None:
+                entry[k] = old[k]
+        entry["asof"] = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        types[str(player["fpl"])] = entry
+        done += 1
+    return done
+
+
 def main(argv):
     global ROLES, TRAITS
     only = next((a.split("=", 1)[1] for a in argv if a.startswith("--only=")), "")
@@ -372,6 +452,9 @@ def main(argv):
         return report(league, by_club, club_ja, types, done, skipped, warnings, dry)
 
     header, rows = read_table(args[0])
+    if "保持Role" in header and "正規ポジション" in header:
+        done = import_revision(header, rows, clubs, find, elsewhere, club_ja, types, skipped, warnings)
+        return report(league, by_club, club_ja, types, done, skipped, warnings, dry)
     cols, trait_cols = map_columns(header)
     if "club" not in cols or "en" not in cols:
         sys.exit("「クラブ」と「選手名(英字)」の列が見つかりません。1行目の見出し：" + " / ".join(header))
