@@ -395,6 +395,7 @@ dialog::backdrop{background:rgba(21,23,26,.45)}
 .lg-rrow{display:grid;gap:6px}
 .lg-rlabel{font:800 11px/1.2 var(--sans);letter-spacing:.06em;color:var(--text-2)}
 .lg-hint{margin:0;font-size:12px;color:var(--text-3)}
+.lg-pks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .lg-rlabel{display:flex;align-items:center;gap:8px}
 .lg-clear{border:0;background:none;padding:2px 0;color:var(--text);font:700 12px/1 var(--sans);text-decoration:underline;text-decoration-color:var(--lime);text-decoration-thickness:3px;letter-spacing:0}
 .lg-more{height:34px;padding:0 12px;border-radius:99px;border:1px dashed var(--line-2);background:none;color:var(--text-2);font:700 13px/1 var(--sans)}
@@ -477,6 +478,22 @@ dialog::backdrop{background:rgba(21,23,26,.45)}
 .rt-role.cand{color:var(--text-2)}
 .tag.lg-tag-cand{background:transparent;box-shadow:inset 0 0 0 1px var(--line-2);border:1px dashed transparent}
 .lg-typed.cand{background:transparent;box-shadow:inset 0 0 0 1px var(--line-2);color:var(--text-2)}
+@media (max-width:600px){#wheelDlg{height:fit-content;margin:auto 0 0;border-radius:20px 20px 0 0}}
+#wheelDlg{height:fit-content;margin:auto 0 0;width:100%;max-width:560px;margin-left:auto;margin-right:auto;border-radius:20px 20px 0 0}
+.pk{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-height:52px;padding:7px 28px 7px 12px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%2315171a' stroke-width='1.8'%3E%3Cpath d='M3 4.5 6 7.5l3-3'/%3E%3C/svg%3E") right 11px center no-repeat;color:var(--text);text-align:left}
+.pk small{font:700 11px/1.2 var(--sans);color:var(--text-3)}
+.pk b{font:800 14px/1.2 var(--sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.pk.on{border-color:var(--ink);background-color:var(--lime-soft)}
+.pk.wide{grid-column:1/-1}
+.wh-view{position:relative;height:220px}
+.wh-band{position:absolute;left:0;right:0;top:88px;height:44px;border-radius:12px;background:var(--lime-soft);box-shadow:inset 0 0 0 1.5px var(--ink);pointer-events:none}
+.wh-list{position:relative;height:220px;overflow-y:auto;scroll-snap-type:y mandatory;padding:88px 0;scrollbar-width:none;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(transparent,#000 32%,#000 68%,transparent);mask-image:linear-gradient(transparent,#000 32%,#000 68%,transparent)}
+.wh-list::-webkit-scrollbar{display:none}
+.wh-item{height:44px;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;font:700 17px/1.2 var(--sans);color:var(--text-2);cursor:pointer;opacity:.55}
+.wh-item.sel{color:var(--text);opacity:1}
+.wh-item small{font:700 11px/1 var(--sans);color:var(--text-3)}
+.wh-item b{font:700 13px/1 var(--num);color:var(--text-3)}
+.wh-hint{margin:0;text-align:center;font-size:12px;color:var(--text-3)}
 </style>
 </head>
 <body>
@@ -560,12 +577,15 @@ dialog::backdrop{background:rgba(21,23,26,.45)}
         <button class="chip" type="button" id="favFilter" aria-pressed="false"></button>
       </div>
       <div class="more-filters" id="moreFilters" hidden>
-        <select id="fLeague" aria-label="リーグで絞り込み"></select>
-        <select id="fNat" aria-label="国籍で絞り込み"></select>
-        <select id="fPos" aria-label="ポジションで絞り込み"></select>
-        <select id="fClub" aria-label="クラブで絞り込み"></select>
-        <select id="fYear" aria-label="生まれ年で絞り込み"></select>
-        <select id="fPot" aria-label="ポテンシャルで絞り込み"></select>
+        <button class="pk" type="button" data-pk="nat"><small>国籍</small><b>すべて</b></button>
+        <button class="pk" type="button" data-pk="league"><small>リーグ</small><b>すべて</b></button>
+        <button class="pk" type="button" data-pk="club"><small>クラブ</small><b>すべて</b></button>
+        <button class="pk" type="button" data-pk="pos"><small>ポジション</small><b>すべて</b></button>
+        <button class="pk" type="button" data-pk="age"><small>年齢</small><b>すべて</b></button>
+        <button class="pk" type="button" data-pk="pot"><small>ポテンシャル</small><b>すべて</b></button>
+        <button class="pk" type="button" data-pk="inPos"><small>保持ロール</small><b>すべて</b></button>
+        <button class="pk" type="button" data-pk="outPos"><small>非保持ロール</small><b>すべて</b></button>
+        <button class="pk wide" type="button" data-pk="trait"><small>特性</small><b>すべて</b></button>
         <button class="reset" type="button" id="resetFilters">条件をすべて解除</button>
       </div>
     </div>
@@ -674,6 +694,14 @@ dialog::backdrop{background:rgba(21,23,26,.45)}
 </div>
 
 
+<dialog id="wheelDlg" class="wheel" aria-labelledby="whTitle">
+  <div class="sheet">
+    <div class="sheet-top"><h2 id="whTitle"></h2><button class="x" type="button" id="whClose" aria-label="閉じる"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div>
+    <div class="wh-view"><div class="wh-band" aria-hidden="true"></div><div class="wh-list" id="whList" role="listbox" tabindex="0"></div></div>
+    <p class="wh-hint" id="whHint">上下に回して選びます</p>
+    <button class="btn primary big" type="button" id="whOk">決定</button>
+  </div>
+</dialog>
 <dialog id="followDlg" aria-labelledby="followTitle">
   <div class="sheet">
     <div class="sheet-top">
@@ -1212,24 +1240,46 @@ var N5 = (function () {
       return (pb - pa) || cmpStr(a.ja || a.en, b.ja || b.en);
     });
   }
+  /* A player's ROLE & TRAITS: the one typed in, else the type table's (league-view.js) for a Premier League player. */
+  function prof(p) { return p.profile || (typeof window !== 'undefined' && window.N5_TYPE_PROFILE && window.N5_TYPE_PROFILE(p.id)) || {}; }
+  function hasRole(p, ph, r) { var x = prof(p)[ph]; return !!x && (x.role === r || x.secondary === r); }
   function filterPlayers(list, f) {
     var q = String(f.q || '').trim().toLowerCase();
     return list.filter(function (p) {
       if (f.nat && p.natName !== f.nat) return false;
       if (f.pos && p.positions.indexOf(f.pos) < 0) return false;
       if (f.club && p.club !== f.club) return false;
-      if (f.year && p.born.slice(0, 4) !== f.year) return false;
+      if (f.age && String(age(p.born)) !== f.age) return false;
+      if (f.inPos && !hasRole(p, 'inPos', f.inPos)) return false;
+      if (f.outPos && !hasRole(p, 'outPos', f.outPos)) return false;
+      if (f.trait && (prof(p).traits || []).indexOf(f.trait) < 0) return false;
       if (f.league && p.league !== f.league) return false;
       if (f.pot && String(p.potential) !== f.pot) return false;
       if (f.u21) { var ag = age(p.born); if (ag == null || ag > 21) return false; }
       if (f.lefty && p.foot !== 'L') return false;
       if (q) {
-        var pr = p.profile || {};
+        var pr = prof(p);
         var hay = [p.ja, p.en, p.club, p.league, p.natName, p.positions.join(' '), pr.inPos && pr.inPos.role, pr.inPos && pr.inPos.secondary, pr.outPos && pr.outPos.role, pr.outPos && pr.outPos.secondary, (pr.traits || []).join(' ')].join(' ').toLowerCase();
         if (hay.indexOf(q) < 0) return false;
       }
       return true;
     });
+  }
+  /* Roles (English names) that at least one player has, in dictionary order. */
+  function roleOpts(list, ph) {
+    var have = {};
+    list.forEach(function (p) { var x = prof(p)[ph]; if (x) { if (x.role) have[x.role] = 1; if (x.secondary) have[x.secondary] = 1; } });
+    var out = [];
+    ROLE_GROUPS.forEach(function (g) { ROLES[g][ph].forEach(function (r) { if (have[r[0]] && out.indexOf(r[0]) < 0) out.push(r[0]); }); });
+    Object.keys(have).forEach(function (r) { if (out.indexOf(r) < 0) out.push(r); });
+    return out;
+  }
+  /* Japanese helper name of a role, whichever group it is in ("" when the groups disagree). */
+  function roleJaAny(ph, en) {
+    var ja = {};
+    ROLE_GROUPS.forEach(function (g) { ROLES[g][ph].forEach(function (r) { if (r[0] === en) ja[r[1]] = 1; }); });
+    var k = Object.keys(ja);
+    return k.length === 1 ? k[0] : '';
   }
   function options(list) {
     function uniq(a) { return a.filter(function (x, i) { return x && a.indexOf(x) === i; }); }
@@ -1240,12 +1290,14 @@ var N5 = (function () {
       pos: pos,
       club: uniq(list.map(function (p) { return p.club; })).sort(cmpStr),
       league: uniq(list.map(function (p) { return p.league; })).sort(cmpStr),
-      year: uniq(list.map(function (p) { return p.born.slice(0, 4); })).sort().reverse(),
+      age: uniq(list.map(function (p) { var a = age(p.born); return a == null ? '' : String(a); })).sort(function (a, b) { return a - b; }),
+      inPos: roleOpts(list, 'inPos'), outPos: roleOpts(list, 'outPos'),
+      trait: uniq([].concat.apply([], list.map(function (p) { return prof(p).traits || []; }))).sort(),
       pot: uniq(list.map(function (p) { return p.potential == null ? '' : String(p.potential); })).sort().reverse()
     };
   }
 
-  return { POS_ORDER: POS_ORDER, clubColor: clubColor, ACCENTS: ACCENTS, ACCENT_NAMES: ACCENT_NAMES, SORTS: SORTS, slugify: slugify, assignSlugs: assignSlugs, primaryPos: primaryPos, postedFromUrl: postedFromUrl, flagToName: flagToName, firstFlag: firstFlag, parsePost: parsePost, splitPosts: splitPosts, parseProfile: parseProfile, profileFromForm: profileFromForm, roleGroup: roleGroup, roleJa: roleJa, findRole: findRole, findTrait: findTrait, ROLES: ROLES, ROLE_GROUPS: ROLE_GROUPS, TRAITS: TRAITS, parsePositions: parsePositions, parseValue: parseValue, age: age, normalize: normalize, splitName: splitName, nowM: nowM, gainPct: gainPct, fmtM: fmtM, gainText: gainText, sortPlayers: sortPlayers, filterPlayers: filterPlayers, options: options };
+  return { POS_ORDER: POS_ORDER, clubColor: clubColor, ACCENTS: ACCENTS, ACCENT_NAMES: ACCENT_NAMES, SORTS: SORTS, slugify: slugify, assignSlugs: assignSlugs, primaryPos: primaryPos, postedFromUrl: postedFromUrl, flagToName: flagToName, firstFlag: firstFlag, parsePost: parsePost, splitPosts: splitPosts, parseProfile: parseProfile, profileFromForm: profileFromForm, roleGroup: roleGroup, roleJa: roleJa, roleJaAny: roleJaAny, findRole: findRole, findTrait: findTrait, ROLES: ROLES, ROLE_GROUPS: ROLE_GROUPS, TRAITS: TRAITS, parsePositions: parsePositions, parseValue: parseValue, age: age, normalize: normalize, splitName: splitName, nowM: nowM, gainPct: gainPct, fmtM: fmtM, gainText: gainText, sortPlayers: sortPlayers, filterPlayers: filterPlayers, options: options };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = N5;
 </script>
@@ -1276,7 +1328,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = N5;
   var state = {
     players: [], status: 'loading', stale: false, canEdit: null,
     sort: { key: 'posted', rev: false }, tab: 'home', view: 'card',
-    f: { q: '', nat: '', pos: '', club: '', league: '', year: '', pot: '', fav: false, u21: false, lefty: false },
+    f: { q: '', nat: '', pos: '', club: '', league: '', age: '', pot: '', inPos: '', outPos: '', trait: '', fav: false, u21: false, lefty: false },
     detailId: null, editId: null, accentTouched: false, parseToken: 0, dupTarget: null, saving: false,
     live: false, publishing: false, pubErr: ''
   };
@@ -1489,31 +1541,42 @@ if (typeof module !== 'undefined' && module.exports) module.exports = N5;
     renderChips(); renderList();
   }
 
-  function fillSelect(id, label, values, cur, fmt) {
-    var s = $(id);
-    var opts = [el('option', { value: '', text: label + '：すべて' })].concat(values.map(function (v) { return el('option', { value: v, text: fmt ? fmt(v) : v }); }));
-    s.replaceChildren.apply(s, opts);
-    s.value = values.indexOf(cur) >= 0 ? cur : '';
-    s.classList.toggle('on', !!s.value);
-    return s.value;
+  /* Filters are wheel pickers: each button opens a sheet with a scroll wheel (window.N5Wheel). */
+  var PICKS = [['nat', '国籍'], ['league', 'リーグ'], ['club', 'クラブ'], ['pos', 'ポジション'], ['age', '年齢'], ['pot', 'ポテンシャル'], ['inPos', '保持ロール'], ['outPos', '非保持ロール'], ['trait', '特性']];
+  function pickLabel(key, v) {
+    if (key === 'age') return v + '歳';
+    if (key === 'pot') return v + '/8';
+    if (key === 'inPos' || key === 'outPos') return N5.roleJaAny(key, v) || v;
+    return v;
   }
+  function pickSub(key, v) { return (key === 'inPos' || key === 'outPos') && N5.roleJaAny(key, v) ? v : ''; }
+  function pickOptions(key) { return N5.options(state.players)[key] || []; }
   function renderFilters() {
     var o = N5.options(state.players);
-    state.f.nat = fillSelect('fNat', '国籍', o.nat, state.f.nat);
-    state.f.pos = fillSelect('fPos', 'ポジション', o.pos, state.f.pos);
-    state.f.club = fillSelect('fClub', 'クラブ', o.club, state.f.club);
-    state.f.league = fillSelect('fLeague', 'リーグ', o.league, state.f.league);
-    state.f.year = fillSelect('fYear', '生まれ年', o.year, state.f.year, function (y) { return y + '年生まれ'; });
-    state.f.pot = fillSelect('fPot', 'ポテンシャル', o.pot, state.f.pot, function (v) { return 'ポテンシャル ' + v + '/8'; });
+    PICKS.forEach(function (k) {
+      if (o[k[0]].indexOf(state.f[k[0]]) < 0) state.f[k[0]] = '';
+      var b = document.querySelector('[data-pk="' + k[0] + '"]'), v = state.f[k[0]];
+      b.classList.toggle('on', !!v);
+      b.querySelector('b').textContent = v ? pickLabel(k[0], v) : 'すべて';
+    });
     renderMoreCnt();
   }
+  function openPick(key) {
+    var title = PICKS.filter(function (k) { return k[0] === key; })[0][1];
+    var items = pickOptions(key).map(function (v) {
+      var f2 = Object.assign({}, state.f); f2[key] = v;
+      return { value: v, label: pickLabel(key, v), sub: pickSub(key, v), n: N5.filterPlayers(state.players, f2).length };
+    });
+    window.N5Wheel.pick({ title: title, items: items, value: state.f[key], total: N5.filterPlayers(state.players, Object.assign({}, state.f, (function () { var o = {}; o[key] = ''; return o; })())).length,
+      onPick: function (v) { state.f[key] = v; renderFilters(); renderList(); } });
+  }
   function renderMoreCnt() {
-    var f = state.f, n = [f.nat, f.pos, f.club, f.league, f.year, f.pot].filter(Boolean).length, c = $('moreCnt');
+    var f = state.f, n = [f.nat, f.pos, f.club, f.league, f.age, f.pot, f.inPos, f.outPos, f.trait].filter(Boolean).length, c = $('moreCnt');
     c.textContent = String(n); c.hidden = !n;
   }
-  function filtersActive() { var f = state.f; return !!(f.q || f.nat || f.pos || f.club || f.league || f.year || f.pot || f.fav || f.u21 || f.lefty); }
+  function filtersActive() { var f = state.f; return !!(f.q || f.nat || f.pos || f.club || f.league || f.age || f.pot || f.inPos || f.outPos || f.trait || f.fav || f.u21 || f.lefty); }
   function clearFilters() {
-    state.f = { q: '', nat: '', pos: '', club: '', league: '', year: '', pot: '', fav: false, u21: false, lefty: false };
+    state.f = { q: '', nat: '', pos: '', club: '', league: '', age: '', pot: '', inPos: '', outPos: '', trait: '', fav: false, u21: false, lefty: false };
     $('q').value = '';
     renderFilters(); renderFavFilter(); renderQuick(); renderList();
   }
@@ -2056,9 +2119,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = N5;
     dl.append(el('option', { value: '判定保留' }));
   })();
   $('q').addEventListener('input', function () { state.f.q = this.value; renderList(); });
-  [['fNat', 'nat'], ['fPos', 'pos'], ['fClub', 'club'], ['fLeague', 'league'], ['fYear', 'year'], ['fPot', 'pot']].forEach(function (x) {
-    $(x[0]).addEventListener('change', function () { state.f[x[1]] = this.value; this.classList.toggle('on', !!this.value); renderMoreCnt(); renderList(); });
-  });
+  window.addEventListener('n5-types', function () { renderFilters(); renderList(); });
+  document.querySelectorAll('[data-pk]').forEach(function (b) { b.addEventListener('click', function () { openPick(b.getAttribute('data-pk')); }); });
   $('addBtn').addEventListener('click', function () { openEditor(null); });
   $('followOpen').addEventListener('click', function () { renderFollowState(); $('followDlg').showModal(); });
   $('followClose').addEventListener('click', function () { $('followDlg').close(); });
@@ -2201,6 +2263,44 @@ if (typeof module !== 'undefined' && module.exports) module.exports = N5;
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit).catch(function () {});
   var resizeT; window.addEventListener('resize', function () { clearTimeout(resizeT); resizeT = setTimeout(refit, 150); });
 
+})();
+</script>
+<script>
+/* Wheel picker: a vertical scroll-snap list in a bottom sheet. N5Wheel.pick({title, items:[{value,label,sub,n}], value, total, onPick}).
+   The first row is "すべて" (value ""). The row in the middle band is the choice; "決定" applies it. */
+(function () {
+  var dlg = document.getElementById('wheelDlg'), list = document.getElementById('whList'), H = 44, cur = null, idx = 0, rows = [], t;
+  function mk(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function mark() {
+    idx = Math.max(0, Math.min(rows.length - 1, Math.round(list.scrollTop / H)));
+    rows.forEach(function (r, i) { r.classList.toggle('sel', i === idx); r.setAttribute('aria-selected', i === idx ? 'true' : 'false'); });
+    var it = cur.items[idx];
+    document.getElementById('whHint').textContent = (it.value ? it.label + '：' : 'すべて：') + it.n + '人';
+  }
+  function pick(o) {
+    cur = { onPick: o.onPick, items: [{ value: '', label: 'すべて', sub: '', n: o.total }].concat(o.items) };
+    document.getElementById('whTitle').textContent = o.title;
+    rows = cur.items.map(function (it, i) {
+      var r = mk('div', 'wh-item'); r.setAttribute('role', 'option');
+      r.append(mk('span', '', it.label)); if (it.sub) r.append(mk('small', '', it.sub)); r.append(mk('b', '', String(it.n)));
+      r.addEventListener('click', function () { list.scrollTo({ top: i * H, behavior: 'smooth' }); });
+      return r;
+    });
+    list.replaceChildren.apply(list, rows);
+    var start = Math.max(0, cur.items.map(function (x) { return x.value; }).indexOf(o.value || ''));
+    dlg.showModal();
+    list.style.scrollSnapType = 'none'; list.scrollTop = start * H;
+    requestAnimationFrame(function () { list.style.scrollSnapType = ''; mark(); list.focus({ preventScroll: true }); });
+  }
+  list.addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(mark, 40); mark(); });
+  list.addEventListener('keydown', function (e) {
+    var d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+    if (d) { e.preventDefault(); list.scrollTo({ top: Math.max(0, Math.min(rows.length - 1, idx + d)) * H, behavior: 'smooth' }); }
+  });
+  document.getElementById('whOk').addEventListener('click', function () { var v = cur.items[idx].value; dlg.close(); cur.onPick(v); });
+  document.getElementById('whClose').addEventListener('click', function () { dlg.close(); });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+  window.N5Wheel = { pick: pick };
 })();
 </script>
 <script src="league.js"></script>
