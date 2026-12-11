@@ -59,8 +59,28 @@ h1,h2,h3,p{margin-top:0} h1{font-size:clamp(2.35rem,7.7vw,5rem);letter-spacing:-
 input[type=search],select{background:var(--card);border:1px solid var(--line);border-radius:.5rem;min-height:2.3rem;color:var(--ink);padding:.35rem .55rem;max-width:100%}
 .result{color:var(--muted);font-size:.78rem;min-height:1.25rem;margin-bottom:.35rem}
 .role-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
-.phase{min-width:0}.phase>h3{margin:.2rem 0 .46rem;padding:.28rem .63rem;border-radius:.45rem;font-weight:820;font-size:.9rem;background:#dfebdd;color:#244832}
-.phase.out>h3{background:#eee1ef;color:#522d60}
+.phase{min-width:0}.phase>h3{margin:.2rem 0 .5rem;padding:.55rem .8rem;border-radius:.6rem;font-weight:880;font-size:1.08rem;line-height:1.3;background:var(--hold);color:#fff;display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .55rem}
+.phase>h3 small{font-size:.72rem;font-weight:700;letter-spacing:.08em;opacity:.85}
+.phase>h3 .when{flex-basis:100%;font-size:.78rem;font-weight:650;opacity:.92}
+.phase>h3 .num{margin-left:auto;font-size:.78rem;font-weight:800;background:#ffffff2e;border-radius:1rem;padding:.02rem .5rem}
+.phase.out>h3{background:var(--out)}
+.phase.in .term{border-left:4px solid var(--hold)}.phase.out .term{border-left:4px solid var(--out)}
+.role-summary{grid-column:1/-1;display:grid;gap:.45rem;padding-top:.75rem;border-top:1px solid #e3e5da}
+.rs-row{display:grid;grid-template-columns:5.2rem 1fr;gap:.55rem;align-items:start}
+.rs-label{display:block;border-radius:.45rem;padding:.22rem .4rem;color:#fff;font-size:.8rem;font-weight:850;text-align:center;line-height:1.25;background:var(--hold)}
+.rs-label small{display:block;font-size:.58rem;font-weight:700;letter-spacing:.06em;opacity:.85}
+.rs-row.out .rs-label{background:var(--out)}
+.rs-list{display:flex;flex-wrap:wrap;gap:.3rem}
+.rs-list a{display:inline-block;text-decoration:none;border:1px solid #cfe0cf;background:#eef6ec;border-radius:.5rem;padding:.16rem .5rem;font-size:.8rem;font-weight:780;line-height:1.3}
+.rs-row.out .rs-list a{border-color:#e2d0e6;background:#f6eef7}
+.rs-list a small{display:block;font-size:.66rem;font-weight:600;color:var(--muted)}
+.rs-list a:hover{text-decoration:underline}
+.seg-wrap{display:flex;flex-direction:column;font-size:.77rem;font-weight:780;gap:.23rem}
+.seg-wrap .controls button{min-height:2.3rem}
+#phase-filter button[data-phase=in_possession][aria-pressed=true]{background:var(--hold);border-color:var(--hold);color:#fff}
+#phase-filter button[data-phase=out_of_possession][aria-pressed=true]{background:var(--out);border-color:var(--out);color:#fff}
+.trait-tabs{margin:.2rem 0 .1rem}.trait-tabs button:first-child{font-weight:850}
+.pos-of{display:block;font-size:.7rem;color:var(--muted);margin-top:.2rem}
 .term{background:var(--card);border:1px solid var(--line);border-radius:.7rem;padding:.68rem .82rem;margin-bottom:.45rem;transition:background .15s}
 .term:target,.term.linked{border-color:#8b991d;box-shadow:inset 3px 0 #adbf1c;background:#fcffe8}
 .term h4{font-size:1rem;margin:0;font-weight:850;line-height:1.25}
@@ -70,19 +90,12 @@ input[type=search],select{background:var(--card);border:1px solid var(--line);bo
 details summary{cursor:pointer;font-weight:730}
 .trait-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
 .trait-grid .term{margin:0}
-.method-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
-.method-grid h3{margin:0 0 .5rem;font-size:1.04rem}.method-grid p{margin-top:.4rem;font-size:.83rem;color:var(--muted)}
-.axis-bar{margin:.66rem 0}.axis-text{display:flex;justify-content:space-between;gap:.6rem;font-size:.86rem;font-weight:770}
-.track{height:.75rem;border-radius:1rem;background:#ebece3;overflow:hidden;position:relative}
-.fill{height:100%;background:#468261;border-radius:1rem}.fill.space{background:#8f5998}
-.axis-legend{display:flex;justify-content:space-between;margin-top:.15rem;color:var(--muted);font-size:.7rem}
-.percent{accent-color:#456e42;width:100%}.p-number{font-size:2rem;font-weight:900;line-height:1}
 .method-sections details{background:var(--card);border:1px solid var(--line);border-radius:.55rem;padding:.6rem .7rem;margin-top:.38rem}
 .method-sections details p,.method-sections details li{font-size:.86rem;margin:.4rem 0}.method-sections ul{padding-left:1.25rem}
 footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);color:var(--muted);font-size:.76rem}
 .anchor{scroll-margin-top:1.2rem}
-@media(max-width:690px){main{padding:.74rem .76rem 2.2rem}.topbar{padding:.62rem .8rem}.topbar nav{gap:.63rem;font-size:.76rem}.hero{grid-template-columns:1fr;gap:1.1rem}.guide{grid-template-columns:repeat(2,1fr);margin-bottom:1.15rem}.trait-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.position-view{grid-template-columns:minmax(110px,40%) 1fr;gap:.75rem}.field-explain .pills button{font-size:.69rem;padding:.23rem .35rem}.field-explain h3{font-size:1rem}}
-@media(max-width:440px){.role-board,.method-grid,.trait-grid{grid-template-columns:1fr}.section-title{margin-top:1.7rem}.topbar{align-items:flex-start}.hero{border-radius:1rem}.position-view{padding:.64rem}.field-explain p{font-size:.8rem}.topbar nav{flex-wrap:nowrap}}
+@media(max-width:690px){main{padding:.74rem .76rem 2.2rem}.topbar{padding:.62rem .8rem}.topbar nav{gap:.63rem;font-size:.76rem}.hero{grid-template-columns:1fr;gap:1.1rem}.guide{grid-template-columns:repeat(2,1fr);margin-bottom:1.15rem}.trait-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.position-view{grid-template-columns:minmax(110px,40%) 1fr;gap:.75rem}.field-explain .pills button{font-size:.69rem;padding:.23rem .35rem}.field-explain h3{font-size:1rem}.rs-row{grid-template-columns:1fr;gap:.3rem}.rs-label{justify-self:start;display:flex;align-items:baseline;gap:.4rem;padding:.18rem .55rem}.rs-label small{display:inline}}
+@media(max-width:440px){.role-board,.trait-grid{grid-template-columns:1fr}.section-title{margin-top:1.7rem}.topbar{align-items:flex-start}.hero{border-radius:1rem}.position-view{padding:.64rem}.field-explain p{font-size:.8rem}.topbar nav{flex-wrap:nowrap}}
 @media(prefers-reduced-motion:reduce){*,*::after{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
@@ -112,16 +125,18 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
 <p class="diagram-caption">攻撃方向 ↑　説明用の模式図</p>
 </div>
 <div class="field-explain" id="field-copy"></div>
+<div class="role-summary" id="role-summary" aria-label="このポジションのRole一覧"></div>
 </div>
 <div class="toolbar"><label class="query">全ポジションのRoleを検索<input id="role-search" type="search" placeholder="例  Target Forward、アンカー、クロス"></label>
-<label>局面<select id="phase-filter"><option value="">保持・非保持</option><option value="in_possession">保持</option><option value="out_of_possession">非保持</option></select></label></div>
+<div class="seg-wrap"><span>局面</span><div id="phase-filter" class="controls" role="group" aria-label="局面で絞る"></div></div></div>
 <p id="role-result" class="result" aria-live="polite"></p>
 <div id="role-board" class="role-board"></div>
 </section>
 
 <section id="traits" class="anchor">
 <div class="section-title"><h2>Trait辞典</h2><span id="trait-count"></span></div>
-<p>タグは英語表記です。たとえば <strong>Dribbler</strong> はドリブルを選ぶ頻度、<strong>High Dribble Success</strong> は成功する割合に注目します。</p>
+<p>タグは英語表記です。たとえば <strong>Dribbler</strong> はドリブルを選ぶ頻度、<strong>High Dribble Success</strong> は成功する割合に注目します。ポジションを選ぶと、そのポジションで使うTraitだけを表示します。</p>
+<div id="trait-pos" class="controls trait-tabs" role="group" aria-label="Traitをポジションで絞る"></div>
 <div class="toolbar">
 <label class="query">Traitを検索<input id="trait-search" type="search" placeholder="例  Chance Creator、空中戦、受球"></label>
 <label>カテゴリ<select id="trait-category"><option value="">すべて</option></select></label>
@@ -132,25 +147,7 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
 </section>
 
 <section id="method" class="anchor">
-<div class="section-title"><h2>データからの判断基準</h2><span>グラフの点数は説明用の例</span></div>
-<div class="method-grid">
-<div class="detail">
-<h3>パーセンタイルの読み方</h3>
-<label for="pct">P値を動かす</label>
-<input id="pct" class="percent" type="range" min="0" max="100" value="80">
-<div class="p-number" id="pct-value">P80</div>
-<div id="pct-track" class="track" aria-hidden="true"><div id="pct-fill" class="fill" style="width:80%"></div></div>
-<div class="axis-legend" aria-hidden="true"><span>P0</span><span>P50</span><span>P100</span></div>
-<p id="pct-note" aria-live="polite"></p>
-</div>
-<div class="detail">
-<h3>BalancedとDefensive Versatility</h3>
-<label for="compare">守備の例</label>
-<select id="compare"><option value="balanced">Balanced</option><option value="versatility">Defensive Versatility</option><option value="specialized">一方の機能が優位</option></select>
-<div id="compare-chart"></div>
-<p id="compare-note" aria-live="polite"></p>
-</div>
-</div>
+<div class="section-title"><h2>データからの判断基準</h2></div>
 <div class="method-sections" id="method-sections"></div>
 </section>
 <footer>N5 SCOUTING · Role辞書 2026-12-09版 · 用語集 2026-12-10</footer>
@@ -1562,7 +1559,10 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "GK・セーブ",
       "definition": "シュートを止める働きが目立つ。",
       "indicators": "セーブ数・率と被シュートの質。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "GK"
+      ]
     },
     {
       "id": "trait-goal-preventer",
@@ -1570,7 +1570,10 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "GK・セーブ",
       "definition": "枠内シュートの質から見込まれた失点を下回る。",
       "indicators": "PSxGまたはxGOTと実失点の差。提供元の定義を併記。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "GK"
+      ]
     },
     {
       "id": "trait-close-range-saver",
@@ -1578,7 +1581,10 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "GK・セーブ",
       "definition": "近距離のシュートへの対応が目立つ。",
       "indicators": "近距離の枠内被シュートとセーブ。距離と分母を確認。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "GK"
+      ]
     },
     {
       "id": "trait-penalty-saver",
@@ -1586,7 +1592,10 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "GK・セーブ",
       "definition": "PKのセーブ実績が目立つ。",
       "indicators": "被PKとセーブ数。少数試行に注意。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "GK"
+      ]
     },
     {
       "id": "trait-cross-commander",
@@ -1594,7 +1603,10 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "GK・セーブ",
       "definition": "ボックス内でクロスを積極的にキャッチ・パンチする。",
       "indicators": "クロス対応の回数と対象クロスに対する割合。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "GK"
+      ]
     },
     {
       "id": "trait-aerial-command",
@@ -1602,7 +1614,10 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "GK・セーブ",
       "definition": "クロスや浮き球に出て、空中でボールを処理する。",
       "indicators": "高いボールの捕球・パンチ、対応機会。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "GK"
+      ]
     },
     {
       "id": "trait-sweeping",
@@ -1610,7 +1625,10 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "GK・セーブ",
       "definition": "最終ラインの背後に飛び出して処理する。",
       "indicators": "スイーパーアクション／90分と試行数。",
-      "observed_in_reference_export": true
+      "observed_in_reference_export": true,
+      "positions": [
+        "GK"
+      ]
     },
     {
       "id": "trait-distribution-accuracy",
@@ -1618,7 +1636,18 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "配球・創出",
       "definition": "配球を味方に正確に届ける。",
       "indicators": "パス成功率と成功頻度。距離別に見ると役割の違いが分かる。",
-      "observed_in_reference_export": true
+      "observed_in_reference_export": true,
+      "positions": [
+        "GK",
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-long-distribution",
@@ -1626,7 +1655,10 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "配球・創出",
       "definition": "長い配球を使って離れた味方に届ける。",
       "indicators": "ロングパス選択率と成功本数。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "GK"
+      ]
     },
     {
       "id": "trait-chance-initiator",
@@ -1634,7 +1666,10 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "配球・創出",
       "definition": "攻撃の早い段階で得点機につながる配球を入れる。",
       "indicators": "得点機までつながったシークエンスの起点となる配球。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "GK"
+      ]
     },
     {
       "id": "trait-1v1-specialist",
@@ -1642,7 +1677,10 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "対人・守備",
       "definition": "1対1の局面で相手との勝負に強みが見える。",
       "indicators": "GKは対面シュート、フィールド選手は該当デュエルの試行と結果。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "GK"
+      ]
     },
     {
       "id": "trait-high-save-rate",
@@ -1650,7 +1688,10 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "GK・セーブ",
       "definition": "枠内被シュートに占めるセーブの割合が高い。",
       "indicators": "セーブ数÷枠内被シュート数。シュートの質と試行数を併記。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "GK"
+      ]
     },
     {
       "id": "trait-short-distribution",
@@ -1658,7 +1699,10 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "配球・創出",
       "definition": "近くの味方への配球で後方の構築を助ける。",
       "indicators": "短距離パス・スローの選択比率と成功。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "GK"
+      ]
     },
     {
       "id": "trait-direct-distribution",
@@ -1666,7 +1710,10 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "配球・創出",
       "definition": "後方から少ない手数で前方に届ける。",
       "indicators": "配球の到達地点・前進距離・長い配球の選択。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "GK"
+      ]
     },
     {
       "id": "trait-accurate-long-passing",
@@ -1674,7 +1721,18 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "配球・創出",
       "definition": "長距離のパスを高い割合で味方に届ける。",
       "indicators": "ロングパス成功数÷試行数。成功頻度も参照。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "GK",
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-penalty-stopper",
@@ -1682,7 +1740,10 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "GK・セーブ",
       "definition": "PKを止めることが特性として表れる。",
       "indicators": "被PKとセーブ数。Penalty Saverの旧表記・近接概念を照合。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "GK"
+      ]
     },
     {
       "id": "trait-aerial-dominance",
@@ -1690,7 +1751,17 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "対人・守備",
       "definition": "空中戦での関与と勝率が目立つ。",
       "indicators": "空中戦試行／90分と勝率。",
-      "observed_in_reference_export": true
+      "observed_in_reference_export": true,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-ground-duel-specialist",
@@ -1698,7 +1769,17 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "対人・守備",
       "definition": "地上の対人戦での関与と勝率が目立つ。",
       "indicators": "対地デュエル試行／90分と勝率。",
-      "observed_in_reference_export": true
+      "observed_in_reference_export": true,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-ground-duel",
@@ -1706,7 +1787,17 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "対人・守備",
       "definition": "地上の対人戦への関与が目立つ。",
       "indicators": "対地デュエルの頻度・試行・勝敗。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-1v1-defender",
@@ -1714,7 +1805,17 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "対人・守備",
       "definition": "対面した相手の突破を止める。",
       "indicators": "守備側の1対1試行、止めた割合、抜かれた回数。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-tackling",
@@ -1722,7 +1823,17 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "対人・守備",
       "definition": "相手が持つボールに対しタックルで介入する。",
       "indicators": "保持率補正タックルと試行・成功。守備位置による役割は別に確認。",
-      "observed_in_reference_export": true
+      "observed_in_reference_export": true,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-aggressive",
@@ -1730,7 +1841,17 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "対人・守備",
       "definition": "受け手やボールに早めに出て、積極的に勝負する。",
       "indicators": "接近開始位置、対人介入、介入までの時間。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-anticipation",
@@ -1738,7 +1859,17 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "対人・守備",
       "definition": "ボールが届く前に動き、次のプレーを先回りする。",
       "indicators": "先回りした遮断・回収の位置とタイミング。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-ball-recovery",
@@ -1746,7 +1877,17 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "対人・守備",
       "definition": "こぼれ球や相手から離れたボールを回収する。",
       "indicators": "回収／90分、回収位置、発生機会。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-interception",
@@ -1754,7 +1895,17 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "対人・守備",
       "definition": "相手のパスを途中で読んで遮断する。",
       "indicators": "保持率補正インターセプト、頻度・試行規模。",
-      "observed_in_reference_export": true
+      "observed_in_reference_export": true,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-shot-blocking",
@@ -1762,7 +1913,14 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "対人・守備",
       "definition": "相手のシュートコースに入り、ブロックする。",
       "indicators": "シュートブロック、被シュート機会、位置。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "WB/SH"
+      ]
     },
     {
       "id": "trait-clearance",
@@ -1770,7 +1928,17 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "対人・守備",
       "definition": "自陣の危険なボールをクリアしてエリア外へ出す。",
       "indicators": "保持率補正クリア、試行と位置。",
-      "observed_in_reference_export": true
+      "observed_in_reference_export": true,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-recovery-pace",
@@ -1778,7 +1946,13 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "対人・守備",
       "definition": "背後を取られたあと、戻るスピードで距離を詰める。",
       "indicators": "帰陣・追走時の速度や距離。位置と速度の直接計測。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "WB/SH"
+      ]
     },
     {
       "id": "trait-defensive-discipline",
@@ -1786,7 +1960,17 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "対人・守備",
       "definition": "守備の配置と相手への対応を安定して保つ。",
       "indicators": "配置維持の観測、危険なファウル等。ファウル数のみでの判断は避ける。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-defensive-intensity",
@@ -1794,7 +1978,17 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "対人・守備",
       "definition": "守備局面で繰り返し介入し、相手に時間を与えない。",
       "indicators": "相手の保持機会あたりの複数の守備行動。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-pressing-intensity",
@@ -1802,7 +1996,17 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "対人・守備",
       "definition": "相手のビルドアップに繰り返し圧力をかける。",
       "indicators": "位置つきプレッシャー頻度、相手の受球機会。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-speed",
@@ -1810,7 +2014,17 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "対人・守備",
       "definition": "走行で高いスピードを発揮する。",
       "indicators": "トラッキングで計測された走行速度、比較の条件。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-defends-the-box",
@@ -1818,7 +2032,14 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "対人・守備",
       "definition": "自陣のボックス内で相手の侵入やシュートを処理する。",
       "indicators": "ボックス内クリア・ブロック・空中戦と侵入機会。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "WB/SH"
+      ]
     },
     {
       "id": "trait-ball-security",
@@ -1826,7 +2047,18 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "保持・運び",
       "definition": "ボールを失う頻度が低く、持ったボールを守る。",
       "indicators": "タッチあたりの被奪取、パスの成功、試行数。",
-      "observed_in_reference_export": true
+      "observed_in_reference_export": true,
+      "positions": [
+        "GK",
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-ball-retention",
@@ -1834,7 +2066,17 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "保持・運び",
       "definition": "受けたあともチームの保持を継続できる。",
       "indicators": "プレッシャー下の保持継続、失わずにつないだ割合。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-progressive-passing",
@@ -1842,7 +2084,17 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "配球・創出",
       "definition": "前方へ陣地を進めるパスを通す。",
       "indicators": "前進パス頻度・成功、前進の定義。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-progressive-passer",
@@ -1850,7 +2102,17 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "配球・創出",
       "definition": "前進パスの選択に特徴がある。",
       "indicators": "成功した前進パスの頻度・構成比。Progressive Passingと照合。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-long-pass-specialist",
@@ -1858,7 +2120,18 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "配球・創出",
       "definition": "長いパスを選び、遠い味方に届ける。",
       "indicators": "ロングパス頻度・選択率・成功率。",
-      "observed_in_reference_export": true
+      "observed_in_reference_export": true,
+      "positions": [
+        "GK",
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-press-resistance",
@@ -1866,7 +2139,18 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "保持・運び",
       "definition": "寄せられても保持を続け、味方へつなぐか自分で外す。",
       "indicators": "プレッシャー下の受球・保持継続・前進。相手の接近を確認。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "GK",
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-creative-passing",
@@ -1874,7 +2158,17 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "配球・創出",
       "definition": "相手守備を動かす発想やパスでチャンスを作る。",
       "indicators": "キーパス・xAとパスの始点・終点。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-line-breaker",
@@ -1882,7 +2176,17 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "配球・創出",
       "definition": "パスで相手の守備の列を越す。",
       "indicators": "ライン突破パス／90分。定義と前線への配球を照合。",
-      "observed_in_reference_export": true
+      "observed_in_reference_export": true,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-chance-creation",
@@ -1890,7 +2194,17 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "配球・創出",
       "definition": "味方のシュート機会を作る行動が目立つ。",
       "indicators": "チャンス創出、キーパス、xA。Chance Creatorと照合。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-chance-creator",
@@ -1898,7 +2212,17 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "配球・創出",
       "definition": "味方が打つシュートの直前に、チャンスになるパスを供給する。",
       "indicators": "キーパスの頻度・タッチあたりの割合。取得できる場合はxAも照合。",
-      "observed_in_reference_export": true
+      "observed_in_reference_export": true,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-crosser",
@@ -1906,7 +2230,17 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "配球・創出",
       "definition": "サイドからクロスを繰り返し供給する。",
       "indicators": "クロス試行／90分とパスに対する選択率。",
-      "observed_in_reference_export": true
+      "observed_in_reference_export": true,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-accurate-crosser",
@@ -1914,7 +2248,17 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "配球・創出",
       "definition": "クロスを味方に正確に合わせる。",
       "indicators": "クロス成功率・成功頻度・試行数。",
-      "observed_in_reference_export": true
+      "observed_in_reference_export": true,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-crossing-specialist",
@@ -1922,7 +2266,17 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "配球・創出",
       "definition": "クロスの頻度と届ける精度の両面で特徴がある。",
       "indicators": "クロス試行・成功頻度・成功率。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-early-crosser",
@@ -1930,7 +2284,17 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "配球・創出",
       "definition": "ゴールライン近くまで進む前にクロスを入れる。",
       "indicators": "クロスの始点、アーリークロスの本数と割合。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-cutback-delivery",
@@ -1938,7 +2302,17 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "配球・創出",
       "definition": "深い位置から中央の後方へ折り返す。",
       "indicators": "折り返しの起点・向き・到達地点。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-ball-carrying",
@@ -1946,7 +2320,17 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "保持・運び",
       "definition": "ボールを持って移動し、プレーできるエリアを広げる。",
       "indicators": "キャリーの頻度・距離・開始位置。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-progressive-carrying",
@@ -1954,7 +2338,17 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "保持・運び",
       "definition": "キャリーで相手ゴール方向へ陣地を進める。",
       "indicators": "前進キャリーの回数と距離。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-progressive-carrier",
@@ -1962,7 +2356,17 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "保持・運び",
       "definition": "受けたところから長く前進して運ぶ。",
       "indicators": "前進キャリーの頻度・距離・比率。Progressive Carryingと照合。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-dribbler",
@@ -1970,7 +2374,17 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "保持・運び",
       "definition": "相手を抜くためのドリブルを積極的に選ぶ。",
       "indicators": "ドリブル試行／90分・成功頻度。",
-      "observed_in_reference_export": true
+      "observed_in_reference_export": true,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-high-dribble-success",
@@ -1978,7 +2392,17 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "保持・運び",
       "definition": "試行したドリブルを高い割合で成功させる。",
       "indicators": "ドリブル成功数÷試行数。最低試行数を併記。",
-      "observed_in_reference_export": true
+      "observed_in_reference_export": true,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-box-to-box",
@@ -1986,7 +2410,13 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "保持・運び",
       "definition": "中盤から自陣・敵陣双方の深い位置へ関与する。",
       "indicators": "両ボックス周辺での行動位置と移動・受球記録。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH"
+      ]
     },
     {
       "id": "trait-goal-threat",
@@ -1994,7 +2424,17 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "得点関与",
       "definition": "シュートを打つ量や得点機の質が目立つ。",
       "indicators": "npxGとシュート頻度を優先。総xGを使う版ではPK込みを明記。",
-      "observed_in_reference_export": true
+      "observed_in_reference_export": true,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-box-threat",
@@ -2002,7 +2442,14 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "得点関与",
       "definition": "相手ボックス内で繰り返し受け、ゴールを脅かす。",
       "indicators": "ボックス内受球・タッチ・シュート。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-elite-finisher",
@@ -2010,7 +2457,14 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "得点関与",
       "definition": "得点機を実際のゴールに変える成果が目立つ。",
       "indicators": "得点−xGとシュート数・期間。短期の上振れを考慮。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-long-shot",
@@ -2018,7 +2472,17 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "得点関与",
       "definition": "ボックス外からのシュートを選ぶ。",
       "indicators": "ボックス外シュートの回数と比率。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-long-range-shooting",
@@ -2026,7 +2490,17 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "得点関与",
       "definition": "遠い位置から繰り返し、または有効なシュートを打つ。",
       "indicators": "シュート距離、ボックス外からの試行と枠内・得点。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-frequent-box-reception",
@@ -2034,7 +2508,14 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "得点関与",
       "definition": "相手ボックス内でパスを受けることが多い。",
       "indicators": "ボックス内受球数と全受球に占める割合。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     },
     {
       "id": "trait-set-piece-threat",
@@ -2042,7 +2523,17 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
       "category": "得点関与",
       "definition": "セットプレーからゴールを脅かす。",
       "indicators": "セットプレー由来のシュート・xG。PKを分けて確認。",
-      "observed_in_reference_export": false
+      "observed_in_reference_export": false,
+      "positions": [
+        "CB",
+        "SB",
+        "DM",
+        "CM",
+        "IH/AM",
+        "WB/SH",
+        "WG",
+        "CF"
+      ]
     }
   ],
   "method": {
@@ -2146,33 +2637,7 @@ footer{margin-top:1.8rem;padding-top:.7rem;border-top:1px solid var(--line);colo
         "カバーシャドー",
         "相手へ寄せるとき、身体の背後にあるパスコースを同時に隠すこと。"
       ]
-    ],
-    "threshold_examples": {
-      "balanced": {
-        "label": "Balanced",
-        "values": [
-          62,
-          58
-        ],
-        "summary": "2軸とも中位以上で、差は4点。2軸の参考基準の例。"
-      },
-      "versatility": {
-        "label": "Defensive Versatility",
-        "values": [
-          85,
-          83
-        ],
-        "summary": "人への対応と空間管理の両方が80以上。2軸の参考基準の例。"
-      },
-      "specialized": {
-        "label": "一方の機能が優位",
-        "values": [
-          87,
-          52
-        ],
-        "summary": "両軸の差は35点。水準と点差を確認し、該当ポジションの基準で判断する。"
-      }
-    }
+    ]
   },
   "coverage_source": "N5_BIG6_202627_WG_CF.json",
   "phases": {
@@ -2187,7 +2652,8 @@ const el=id=>document.getElementById(id);
 const roles=new Map(data.roles.map(r=>[r.id,r]));
 const traits=new Map(data.traits.map(r=>[r.id,r]));
 const positions=new Map(data.positions.map(p=>[p.group,p]));
-const state={group:'SB',pattern:1};
+const state={group:'SB',pattern:1,phase:'',traitGroup:'SB'};
+const PHASE_INFO={in_possession:['IN POSSESSION','味方がボールを持つとき'],out_of_possession:['OUT OF POSSESSION','相手がボールを持つとき']};
 const node=(tag,word,cls)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(word!==undefined)e.textContent=word;return e;};
 const anchor=(id,label)=>{const a=node('a',label);a.href='#'+id;return a;};
 const clean=x=>x.toLowerCase().normalize('NFKC').normalize('NFD').replace(/\p{Mn}/gu,'');
@@ -2198,8 +2664,8 @@ function button(label,active,action){
 function renderPosition(){
   const controls=el('position-controls');
   controls.replaceChildren(...data.positions.map(p=>button(p.group,p.group===state.group,()=>{
-    state.group=p.group;state.pattern=0;el('role-search').value='';el('phase-filter').value='';
-    renderPosition();renderRoles();[...controls.children].find(b=>b.textContent===p.group)?.focus();
+    state.group=p.group;state.pattern=0;state.phase='';state.traitGroup=p.group;el('role-search').value='';
+    renderPosition();renderPhaseFilter();renderRoles();renderTraits();[...controls.children].find(b=>b.textContent===p.group)?.focus();
   })));
   const p=positions.get(state.group);const pattern=p.patterns[state.pattern];const role=roles.get(pattern.role_id);
   const dest=el('field-copy');const title=node('h3',p.group+' · '+p.ja);title.id=p.id;title.className='anchor';
@@ -2209,6 +2675,15 @@ function renderPosition(){
   })));
   const note=node('p',undefined,'field-note');note.append(anchor(role.id,role.english),document.createTextNode('　'+pattern.description));
   dest.replaceChildren(title,node('p',p.where),picks,note);
+  el('role-summary').replaceChildren(...Object.entries(data.phases).map(([k,label])=>{
+    const row=node('div',undefined,'rs-row '+(k==='out_of_possession'?'out':'in'));
+    const tag=node('span',label+'Role','rs-label');tag.append(node('small',PHASE_INFO[k][0]));
+    const list=node('div',undefined,'rs-list');
+    list.append(...data.roles.filter(r=>r.position_group===p.group&&r.phase===k).map(r=>{
+      const a=anchor(r.id,r.english);a.append(node('small',r.japanese));return a;
+    }));
+    row.append(tag,list);return row;
+  }));
   const plot=el('plot');plot.replaceChildren();
   const pitch=el('pitch');pitch.style.setProperty('--highlight',role.phase==='in_possession'?'#e8fa58':'#f5b9fc');
   pitch.setAttribute('aria-label',p.group+'の模式図。'+pattern.description);
@@ -2230,24 +2705,42 @@ function term(r,isRole,contextLabel){
   t.append(h,node('span',sub,'jp'),node('p',r.definition),detail);
   return t;
 }
+function renderPhaseFilter(){
+  const opts=[['','保持・非保持'],...Object.entries(data.phases)];
+  el('phase-filter').replaceChildren(...opts.map(([k,label])=>{
+    const b=button(label,state.phase===k,()=>{state.phase=k;renderPhaseFilter();renderRoles();el('phase-filter').querySelector('[data-phase="'+k+'"]')?.focus();});
+    b.dataset.phase=k;return b;
+  }));
+}
 function renderRoles(){
-  const query=clean(el('role-search').value.trim());const filter=el('phase-filter').value;
+  const query=clean(el('role-search').value.trim());const filter=state.phase;
   const items=data.roles.filter(r=>(!filter||r.phase===filter)&&(query?searchMatched(query,[r.english,r.japanese,r.position_group,r.definition,r.indicators]):r.position_group===state.group));
   el('role-result').textContent=(query?'全ポジションの検索結果':state.group)+' · '+items.length+'件';
   const board=el('role-board');
   if(!items.length){board.replaceChildren(node('p','該当するRoleがありません。'));return;}
   board.replaceChildren(...Object.entries(data.phases).filter(([k])=>!filter||filter===k).map(([k,label])=>{
     const phase=node('div',undefined,'phase '+(k==='out_of_possession'?'out':'in'));
-    phase.append(node('h3',label),...items.filter(r=>r.phase===k).map(r=>term(r,true,Boolean(query))));
+    const list=items.filter(r=>r.phase===k);
+    const h=node('h3',label+'のRole');h.append(node('small',PHASE_INFO[k][0]),node('span',list.length+'件','num'),node('span',PHASE_INFO[k][1]+'の役割','when'));
+    phase.append(h,...(list.length?list.map(r=>term(r,true,Boolean(query))):[node('p','該当なし','result')]));
     return phase;
   }));
 }
 function renderTraits(){
+  const tabs=[['all','全項目'],...data.positions.map(p=>[p.group,p.group])];
+  el('trait-pos').replaceChildren(...tabs.map(([k,label])=>button(label,state.traitGroup===k,()=>{
+    state.traitGroup=k;renderTraits();[...el('trait-pos').children].find(b=>b.textContent===label)?.focus();
+  })));
+  const all=state.traitGroup==='all';
   const query=clean(el('trait-search').value.trim());const category=el('trait-category').value;const used=el('trait-used').value;
-  const items=data.traits.filter(r=>(!category||r.category===category)&&(!used||r.observed_in_reference_export)&&
+  const items=data.traits.filter(r=>(all||r.positions.includes(state.traitGroup))&&(!category||r.category===category)&&(!used||r.observed_in_reference_export)&&
     searchMatched(query,[r.english,r.category,r.definition,r.indicators]));
-  el('trait-result').textContent=items.length+'件';
-  el('trait-list').replaceChildren(...(items.length?items.map(r=>term(r,false,false)):[node('p','該当するTraitがありません。')]));
+  el('trait-result').textContent=(all?'全項目':state.traitGroup+'で使うTrait')+' · '+items.length+'件';
+  el('trait-list').replaceChildren(...(items.length?items.map(r=>{
+    const t=term(r,false,false);
+    if(all&&r.positions.length<data.positions.length)t.querySelector('.jp').append(node('span','対象 '+r.positions.join('・'),'pos-of'));
+    return t;
+  }):[node('p','該当するTraitがありません。')]));
 }
 function openHash(focus=false){
   const id=decodeURIComponent(location.hash.slice(1));
@@ -2256,28 +2749,13 @@ function openHash(focus=false){
     const role=roles.get(id);const p=role?positions.get(role.position_group):data.positions.find(x=>x.id===id);
     if(!p)return;
     state.group=p.group;const matched=p.patterns.findIndex(x=>x.role_id===id);state.pattern=matched<0?0:matched;
-    el('role-search').value='';el('phase-filter').value='';renderPosition();renderRoles();
+    state.phase='';state.traitGroup=p.group;el('role-search').value='';renderPosition();renderRoles();renderPhaseFilter();renderTraits();
   }else{
-    el('trait-used').value='';el('trait-search').value='';el('trait-category').value='';renderTraits();
+    state.traitGroup='all';el('trait-used').value='';el('trait-search').value='';el('trait-category').value='';renderTraits();
   }
   const target=el(id);
   requestAnimationFrame(()=>{if(!target)return;target.classList.add('linked');
     if(focus&&target.tabIndex===-1)target.focus({preventScroll:true});target.scrollIntoView({block:'start'});});
-}
-function renderPercent(){
-  const p=Number(el('pct').value);
-  el('pct-value').textContent='P'+p;el('pct-fill').style.width=p+'%';
-  el('pct-note').textContent='同条件の比較群で、下に約'+p+'％が位置する目安です。' + (p>=75?' P75はTraitの一般的な目安です。':'');
-}
-function renderComparison(){
-  const example=data.method.threshold_examples[el('compare').value];
-  el('compare-chart').replaceChildren(...example.values.map((v,i)=>{
-    const b=node('div',undefined,'axis-bar');const txt=node('div',undefined,'axis-text');
-    txt.append(node('span',i?'空間・コースを守る':'人・ボールへ出る'),node('span',v+'点'));
-    const tr=node('div',undefined,'track');const f=node('div',undefined,'fill'+(i?' space':''));f.style.width=v+'%';tr.append(f);
-    b.append(txt,tr);return b;
-  }));
-  el('compare-note').textContent=example.summary;
 }
 function explainer(label,paragraphs){
   const d=node('details');d.append(node('summary',label),...paragraphs.map(p=>node('p',p)));return d;
@@ -2286,7 +2764,7 @@ function renderMethod(){
   const blocks=data.method.shared.map(([label,text])=>explainer(label,[text]));
   const derived=explainer('Complete・Balanced・Defensive Versatility',[
     'CompleteはGKを除く保持で、全独立軸70以上を検討する。平均点だけでは各機能の水準は分からない。',
-    'Balancedは複数軸が中位以上で拮抗。Defensive Versatilityは相手への対応と空間管理が両方とも高い。図は2軸の例。WB／SHは3軸、CB・WG・CFには配置固有の機能を参照する。'
+    'Balancedは複数軸が中位以上で拮抗。Defensive Versatilityは相手への対応と空間管理が両方とも高い。WB／SHは3軸、CB・WG・CFには配置固有の機能を参照する。'
   ]);
   const allGroups=node('details');const wrap=node('div',undefined,'method-sections');
   wrap.append(...Object.entries(data.method.groups).map(([g,v])=>explainer(g,v)));allGroups.append(node('summary','ポジション別の配点・閾値を読む'),wrap);
@@ -2297,13 +2775,12 @@ function renderMethod(){
 el('role-count').textContent=data.positions.length+'ポジショングループ · '+data.roles.length+'のRole';
 el('trait-count').textContent=data.traits.length+'語収録';
 for(const category of [...new Set(data.traits.map(t=>t.category))])el('trait-category').add(new Option(category,category));
-el('phase-filter').addEventListener('change',renderRoles);el('role-search').addEventListener('input',renderRoles);
+el('role-search').addEventListener('input',renderRoles);
 ['trait-category','trait-used'].forEach(id=>el(id).addEventListener('change',renderTraits));
 el('trait-search').addEventListener('input',()=>{el('trait-used').value='';renderTraits();});
-el('pct').addEventListener('input',renderPercent);el('compare').addEventListener('change',renderComparison);
 window.addEventListener('hashchange',()=>openHash(true));
 window.addEventListener('resize',()=>renderPosition());
-renderPosition();renderRoles();renderTraits();renderMethod();renderPercent();renderComparison();openHash();
+renderPosition();renderPhaseFilter();renderRoles();renderTraits();renderMethod();openHash();
 </script>
 </body>
 </html>
