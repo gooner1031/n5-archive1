@@ -2,7 +2,9 @@
    league.js        window.N5_LEAGUE (FPL roster and this season's stats, updated daily by .github/workflows/pl-stats.yml)
    league-types.js  window.N5_LEAGUE_TYPES (role types from the table, scripts/import_league.py), keyed by FPL code
    league-history.json  past Premier League seasons, loaded when a player page opens
-   Addresses: #premier (list), #premier/<player id> (player page). Uses N5 (index.html) for the role dictionary. */
+   players.js       window.PLAYERS (players N5 introduced on X). Matched to the roster by `fpl` code or by name; the others
+                    (outside the Premier League) join the list as "ext" players with their ROLE & TRAITS but no stats.
+   Addresses: #premier (list), #premier/<player id> (player page; n5-<slug> for an ext player). Uses N5 (index.html) for the role dictionary. */
 (function () {
   var L = window.N5_LEAGUE, N5 = window.N5, T = (window.N5_LEAGUE_TYPES || {}).types || {};
   var view = document.getElementById('view-league');
@@ -68,10 +70,65 @@
       (pr.traits || []).concat(p.traitCand).join(' ')].join(' '));
     return p;
   });
+  /* ---------- players N5 introduced (players.js) ----------
+     A Premier League player is matched by `fpl` (FPL player code, optional in players.js) or by a name only one roster player has.
+     The introduced player's Japanese name and ROLE & TRAITS fill in what the type table lacks. Everyone else joins as an ext player. */
+  var GROUP_JA = { 'GK': 'GK', 'CB': 'センターバック', 'SB': 'サイドバック', 'DM': '守備的MF', 'CM': 'セントラルMF', 'IH/AM': '攻撃的MF', 'WB/SH': 'ウイングバック', 'WG': 'ウイング', 'CF': 'センターフォワード' };
+  var GROUP_POS = { 'GK': 'GK', 'CB': 'DF', 'SB': 'DF', 'DM': 'MF', 'CM': 'MF', 'IH/AM': 'MF', 'WB/SH': 'DF', 'WG': 'FW', 'CF': 'FW' };
+  var introRaw = Array.isArray(window.PLAYERS) ? window.PLAYERS : [];
+  var intro = introRaw.map(function (d) {
+    var p = d && typeof d === 'object' ? N5.normalize(String(d.id || ''), d) : null;
+    if (p) p.fpl = d.fpl == null ? '' : String(d.fpl);
+    return p;
+  }).filter(Boolean);
+  var introSlug = N5.assignSlugs ? N5.assignSlugs(intro).byId : {};
+  var byFpl = {}, byName = {};
+  function nkey(s) { return fold(s).replace(/[øØ]/g, 'o').replace(/[^a-z0-9]+/g, ' ').trim(); }
+  all.forEach(function (p) {
+    if (p.fpl) byFpl[p.fpl] = p;
+    [p.en, p.short].forEach(function (n) { var k = nkey(n); if (k && k.indexOf(' ') > 0) (byName[k] = byName[k] || []).push(p); });
+  });
+  function tag(n) { return { slug: introSlug[n.id] || n.id, postedAt: n.postedAt }; }
+  intro.forEach(function (n) {
+    var hit = n.fpl && byFpl[n.fpl], c = byName[nkey(n.en)];
+    if (!hit && c) c = c.filter(function (x, i) { return c.indexOf(x) === i; });
+    if (!hit && c && c.length === 1) hit = c[0];
+    if (hit) {
+      hit.intro = tag(n);
+      if (!hit.ja && n.ja) hit.ja = n.ja;
+      if (!hit.profile && n.profile) { hit.profile = n.profile; hit.group = n.profile.group; }
+      hit.hay += ' ' + fold(n.ja) + ' n5';
+      return;
+    }
+    var pr = n.profile || null, g = pr ? pr.group : N5.roleGroup(n.positions);
+    var x = {
+      id: 'n5-' + (introSlug[n.id] || n.id), ext: true, fpl: '', en: n.en, short: '', ja: n.ja, club: '', clubJa: n.club, league: n.league,
+      pos: GROUP_POS[g] || '', no: null, born: n.born, joined: '', roles: n.positions.slice(0, 4),
+      now: { ap: 0, st: 0, min: 0, g: 0, a: 0, xg: 0, xa: 0, cs: 0, tk: null, rec: null, cbi: null, gc: 0, sv: 0, yc: 0, rc: 0 },
+      profile: pr, conf: {}, traitCand: [], typeAsof: '', group: pr ? pr.group : '', color: N5.clubColor(n)
+    };
+    x.intro = tag(n);
+    x.hay = fold([x.en, x.ja, x.clubJa, x.league, x.roles.join(' '), 'n5',
+      pr && pr.inPos && [pr.inPos.role, pr.inPos.secondary, N5.roleJa(x.group, 'inPos', pr.inPos.role)].join(' '),
+      pr && pr.outPos && [pr.outPos.role, pr.outPos.secondary, N5.roleJa(x.group, 'outPos', pr.outPos.role)].join(' '),
+      pr && (pr.traits || []).join(' ')].join(' '));
+    all.push(x);
+  });
   var byId = {}; all.forEach(function (p) { byId[p.id] = p; });
+  var introCount = all.filter(function (p) { return p.intro; }).length;
+  function clubJa(p) { return p.ext ? p.clubJa : clubBy[p.club].ja; }
+  function colorOf(p) { return p.ext ? p.color : clubColor(p.club); }
+  function href(p) { return '#premier/' + encodeURIComponent(p.id); }
+  /* For index.html: the type page of a player N5 introduced (players.js id), or ''. */
+  window.N5_TYPE_LINK = function (id) {
+    var s = introSlug[id]; if (!s) return '';
+    for (var i = 0; i < all.length; i++) if (all[i].intro && all[i].intro.slug === s) return href(all[i]);
+    return '';
+  };
 
   var SORTS = {
     club: { label: 'クラブ順', v: null },
+    recent: { label: 'N5紹介が新しい順', v: null },
     g: { label: 'ゴール', v: function (p) { return p.now.g; } },
     a: { label: 'アシスト', v: function (p) { return p.now.a; } },
     ga: { label: 'G+A', v: function (p) { return p.now.g + p.now.a; } },
@@ -79,20 +136,24 @@
     xg: { label: 'xG', v: function (p) { return p.now.xg; } },
     xa: { label: 'xA', v: function (p) { return p.now.xa; } }
   };
-  var f = { q: '', club: '', pos: '', role: '', typed: false, sort: 'club' };
+  function fresh() { return { q: '', club: '', pos: '', group: '', role: '', typed: false, intro: false, sort: 'club' }; }
+  var f = fresh();
 
-  function roles(p) {
-    var pr = p.profile || {}, r = [];
-    ['inPos', 'outPos'].forEach(function (ph) { var x = pr[ph]; if (x && x.role) { r.push(x.role); if (x.secondary) r.push(x.secondary); } });
-    return r;
+  /* f.role is "inPos|Inside Forward": the role in that phase, as main or secondary. */
+  function hasRole(p, key) {
+    var i = key.indexOf('|'), x = (p.profile || {})[key.slice(0, i)], r = key.slice(i + 1);
+    return !!x && (x.role === r || x.secondary === r);
   }
   function filtered() {
     var q = fold(f.q).split(/\s+/).filter(Boolean);
     return all.filter(function (p) {
       if (f.club && p.club !== f.club) return false;
       if (f.pos && p.pos !== f.pos) return false;
-      if (f.role && roles(p).indexOf(f.role) < 0) return false;
+      if (f.group && p.group !== f.group) return false;
+      if (f.role && !hasRole(p, f.role)) return false;
       if (f.typed && !p.profile) return false;
+      if (f.intro && !p.intro) return false;
+      if (f.club && p.ext) return false;
       for (var i = 0; i < q.length; i++) if (p.hay.indexOf(q[i]) < 0) return false;
       return true;
     });
@@ -104,28 +165,87 @@
   function age(p) { return N5.age(p.born); }
 
   /* ---------- list ---------- */
+  function typeLine(p) {
+    var pr = p.profile; if (!pr) return null;
+    var parts = [], cand = false;
+    ['inPos', 'outPos'].forEach(function (ph) {
+      var x = pr[ph]; if (!x || !x.role) return;
+      parts.push(N5.roleJa(p.group, ph, x.role) || x.role);
+      if (x.status === 'proxy_candidate') cand = true;
+    });
+    if (!parts.length) return null;
+    return el('span', { class: 'lg-type' + (cand ? ' cand' : '') }, parts.join(' ／ '), cand ? el('i', { text: '候補' }) : null);
+  }
+  function n5pill() { return el('span', { class: 'lg-n5', title: 'N5がXで紹介した選手', text: 'N5紹介' }); }
   function row(p, rank) {
     var a = age(p), s = SORTS[f.sort], n = p.now;
-    var val = s.v ? el('span', { class: 'lg-val' }, el('b', { text: f.sort === 'xg' || f.sort === 'xa' ? dec(s.v(p)) : String(s.v(p)) }), el('small', { text: s.label }))
+    var val = p.ext ? null : s.v ? el('span', { class: 'lg-val' }, el('b', { text: f.sort === 'xg' || f.sort === 'xa' ? dec(s.v(p)) : String(s.v(p)) }), el('small', { text: s.label }))
       : el('span', { class: 'lg-val' }, el('b', { text: n.g + ' / ' + n.a }), el('small', { text: 'G / A' }));
-    var b = el('a', { class: 'lg-row', href: '#premier/' + encodeURIComponent(p.id) },
+    var meta = p.ext ? [sub(p), clubJa(p), p.league, a == null ? '' : a + '歳'] : [sub(p), clubJa(p), a == null ? '' : a + '歳', n.ap + '試合'];
+    var b = el('a', { class: 'lg-row', href: href(p) },
       rank ? el('span', { class: 'lg-rank', text: String(rank) }) : null,
       el('span', { class: 'lg-pos', text: p.pos || '—' }),
-      el('span', { class: 'lg-name' }, el('b', { text: name(p) }),
-        el('small', { text: [sub(p), clubBy[p.club].ja, a == null ? '' : a + '歳', n.ap + '試合'].filter(Boolean).join('・') })),
-      p.profile ? el('span', { class: 'lg-typed' + (hasCand(p) && !isFormal(p) ? ' cand' : ''), title: isFormal(p) ? 'タイプ分けあり' : 'タイプ分け候補あり', text: isFormal(p) ? 'TYPE' : '候補' }) : null,
+      el('span', { class: 'lg-name' }, el('b', null, el('span', { text: name(p) }), p.intro ? n5pill() : null),
+        el('small', { text: meta.filter(Boolean).join('・') }), typeLine(p)),
       val);
-    b.style.setProperty('--club', clubColor(p.club));
+    b.style.setProperty('--club', colorOf(p));
     return el('li', null, b);
   }
   function renderClubs() {
-    var n = {}; all.forEach(function (p) { n[p.club] = (n[p.club] || 0) + 1; });
+    var n = {}; all.forEach(function (p) { if (!p.ext) n[p.club] = (n[p.club] || 0) + 1; });
     $('lgClubs').replaceChildren.apply($('lgClubs'), clubs.map(function (c) {
       var b = el('button', { type: 'button', class: 'lg-club', 'aria-pressed': f.club === c.key ? 'true' : 'false', onclick: function () { f.club = f.club === c.key ? '' : c.key; $('lgClub').value = f.club; renderList(); } },
         el('span', { class: 'lg-club-n', text: c.ja }), el('b', { text: String(n[c.key] || 0) }));
       b.style.setProperty('--club', clubColor(c.key));
       return b;
     }));
+  }
+  /* "Find by type": pick a position group, then a role in possession or out of possession. Counts are players with that role. */
+  function renderTypes() {
+    var typed = all.filter(function (p) { return p.profile && p.group; }), gn = {};
+    typed.forEach(function (p) { gn[p.group] = (gn[p.group] || 0) + 1; });
+    var groups = N5.ROLE_GROUPS.filter(function (g) { return gn[g]; }).map(function (g) {
+      return el('button', { type: 'button', class: 'lg-grp', 'aria-pressed': f.group === g ? 'true' : 'false',
+        onclick: function () { f.group = f.group === g ? '' : g; f.role = ''; renderList(); } },
+        el('span', { text: GROUP_JA[g] || g }), el('b', { text: String(gn[g]) }));
+    });
+    var out = [el('div', { class: 'lg-grps' }, groups)];
+    if (!f.group) out.push(el('p', { class: 'lg-hint', text: 'ポジションを選ぶと、その中のタイプ（ロール）と人数が出ます。' }));
+    else {
+      var mine = typed.filter(function (p) { return p.group === f.group; });
+      [['inPos', 'ボールを持つとき（保持）'], ['outPos', '守るとき（非保持）']].forEach(function (ph) {
+        var chips = (N5.ROLES[f.group] ? N5.ROLES[f.group][ph[0]] : []).map(function (r) {
+          var key = ph[0] + '|' + r[0], c = mine.filter(function (p) { return hasRole(p, key); }).length;
+          if (!c) return null;
+          return el('button', { type: 'button', class: 'lg-rchip', title: r[0], 'aria-pressed': f.role === key ? 'true' : 'false',
+            onclick: function () { f.role = f.role === key ? '' : key; renderList(); if (f.role) $('lgCount').scrollIntoView({ behavior: 'smooth', block: 'start' }); } },
+            el('span', { text: r[1] }), el('b', { text: String(c) }));
+        }).filter(Boolean);
+        if (chips.length) out.push(el('div', { class: 'lg-rrow' }, el('div', { class: 'lg-rlabel', text: ph[1] }), el('div', { class: 'lg-rchips' }, chips)));
+      });
+      out.push(el('a', { class: 'lg-guide-link', href: 'glossary.html', text: 'それぞれのタイプの意味（用語集）→' }));
+    }
+    $('lgTypes').replaceChildren.apply($('lgTypes'), out);
+  }
+  /* The three things this page is for. The example for "similar players" is the latest introduced player with a type. */
+  function renderUses() {
+    var ex = all.filter(function (p) { return p.intro && p.profile; }).sort(function (a, b) { return a.intro.postedAt < b.intro.postedAt ? 1 : -1; })[0]
+      || all.filter(isFormal).sort(function (a, b) { return b.now.min - a.now.min; })[0];
+    function use(n, title, text, attrs) {
+      return el(attrs.href ? 'a' : 'button', Object.assign({ class: 'lg-use' }, attrs.href ? {} : { type: 'button' }, attrs),
+        el('span', { class: 'lg-use-n', text: n }), el('span', null, el('b', { text: title }), el('small', { text: text })));
+    }
+    $('lgUses').replaceChildren(
+      use('1', 'タイプから探す', 'ロールを選ぶと、同じ役割の選手が並びます', { onclick: function () { $('lgTypes').scrollIntoView({ behavior: 'smooth', block: 'start' }); } }),
+      ex ? use('2', '似た選手を見つける', '選手ページの下に近いタイプの選手。例：' + name(ex), { href: href(ex) }) : null,
+      introCount ? use('3', 'N5が紹介した選手', 'Xで紹介した' + introCount + '人に印。毎日増えます', { 'aria-pressed': f.intro ? 'true' : 'false', onclick: function () { setIntro(!f.intro); } }) : null);
+  }
+  function setIntro(on) {
+    f.intro = on;
+    if (on && f.sort === 'club') f.sort = 'recent';
+    if (!on && f.sort === 'recent') f.sort = 'club';
+    $('lgSort').value = f.sort;
+    renderList();
   }
   function fill(id, label, opts) {
     var s = $(id), cur = s.value;
@@ -136,31 +256,39 @@
     fill('lgClub', 'クラブ：すべて', clubs.map(function (c) { return [c.key, c.ja]; }));
     fill('lgPos', 'ポジション：すべて', POS.map(function (g) { return [g, POS_JA[g]]; }));
     fill('lgSort', '', Object.keys(SORTS).map(function (k) { return [k, '並び：' + SORTS[k].label]; }));
-    var seen = {}, opts = [];
-    N5.ROLE_GROUPS.forEach(function (g) {
-      ['inPos', 'outPos'].forEach(function (ph) { N5.ROLES[g][ph].forEach(function (r) { if (!seen[r[0]]) { seen[r[0]] = 1; opts.push([r[0], r[0] + '（' + r[1] + '）']); } }); });
-    });
-    fill('lgRole', 'ロール：すべて', opts);
   }
   function renderList() {
-    renderClubs();
-    ['lgClub', 'lgPos', 'lgRole'].forEach(function (id) { $(id).classList.toggle('on', !!$(id).value); });
+    renderUses(); renderTypes(); renderClubs();
+    ['lgClub', 'lgPos'].forEach(function (id) { $(id).classList.toggle('on', !!$(id).value); });
+    $('lgSort').value = f.sort;
     $('lgTyped').setAttribute('aria-pressed', f.typed ? 'true' : 'false');
-    var typed = all.filter(function (p) { return p.profile; }).length;
-    $('lgStat').textContent = all.length ? '登録 ' + all.length + '人・タイプ分け済み ' + typed + '人' + (L.asof ? '（' + L.asof + '時点）' : '') : '';
-    var list = filtered(), s = SORTS[f.sort], items = [], last = '';
+    $('lgIntro').setAttribute('aria-pressed', f.intro ? 'true' : 'false');
+    var pl = all.filter(function (p) { return !p.ext; }), typed = all.filter(function (p) { return p.profile; }).length;
+    $('lgStat').textContent = pl.length ? 'プレミア ' + pl.length + '人・タイプ分け済み ' + typed + '人・N5紹介 ' + introCount + '人' + (L.asof ? '（' + L.asof + '時点）' : '') : '';
+    var list = filtered(), s = SORTS[f.sort], items = [], last = null;
+    if (s.v) list = list.filter(function (p) { return !p.ext; });
+    function cidx(p) { return p.ext ? 999 : clubIdx[p.club]; }
+    function byClub(a, b) { return cidx(a) - cidx(b) || POS.indexOf(a.pos) - POS.indexOf(b.pos) || a.en.localeCompare(b.en); }
     if (s.v) list.sort(function (a, b) { return s.v(b) - s.v(a) || b.now.min - a.now.min || a.en.localeCompare(b.en); });
-    else list.sort(function (a, b) { return clubIdx[a.club] - clubIdx[b.club] || POS.indexOf(a.pos) - POS.indexOf(b.pos) || a.en.localeCompare(b.en); });
+    else if (f.sort === 'recent') list.sort(function (a, b) { var x = a.intro ? a.intro.postedAt : '', y = b.intro ? b.intro.postedAt : ''; return x === y ? byClub(a, b) : (x < y ? 1 : -1); });
+    else list.sort(byClub);
     var shown = list.slice(0, s.v ? 100 : 1000);
     shown.forEach(function (p, i) {
-      if (!s.v && p.club !== last) { last = p.club; items.push(el('li', { class: 'lg-sep', text: clubBy[p.club].ja + '　' + clubBy[p.club].en })); }
+      if (f.sort === 'club') {
+        var k = p.ext ? '~ext' : p.club;
+        if (k !== last) { last = k; items.push(el('li', { class: 'lg-sep', text: p.ext ? 'N5紹介選手（プレミア以外）' : clubBy[p.club].ja + '　' + clubBy[p.club].en })); }
+      }
       items.push(row(p, s.v ? i + 1 : 0));
     });
     $('lgList').replaceChildren.apply($('lgList'), items);
     var empty = $('lgEmpty');
     empty.hidden = !!list.length;
     empty.textContent = !all.length ? '選手データを準備中です。毎日の自動更新で、20クラブの全選手が入ります。' : '条件に合う選手がいません。';
-    $('lgCount').textContent = all.length ? list.length + '人' + (s.v && list.length > 100 ? '（上位100人を表示）' : '') : '';
+    var label = [];
+    if (f.role) { var i = f.role.indexOf('|'), ph = f.role.slice(0, i), r = f.role.slice(i + 1); label.push((N5.roleJa(f.group, ph, r) || r) + '（' + (ph === 'inPos' ? '保持' : '非保持') + '）'); }
+    else if (f.group) label.push(GROUP_JA[f.group] || f.group);
+    if (f.intro) label.push('N5紹介');
+    $('lgCount').textContent = all.length ? (label.length ? label.join('・') + '：' : '') + list.length + '人' + (s.v && list.length > 100 ? '（上位100人を表示）' : '') : '';
   }
 
   /* ---------- player page ---------- */
@@ -276,21 +404,69 @@
       el('p', { class: 'lg-fine', text: 'プレミアリーグの成績だけです（他リーグ・カップ戦は含みません）。xG・xAと先発数は2022/23以降のみ。クラブ名はFPL公式データにないため載せていません。' }));
     return box;
   }
+  /* Players of a similar type: same position group, sharing a role in possession or out of possession.
+     Score: same main role in possession 3, out of possession 2, a secondary role in common 1, each trait in common 1. */
+  function similar(p, max) {
+    var pr = p.profile; if (!pr || !p.group) return [];
+    function rs(x) { return x && x.role ? [x.role, x.secondary].filter(Boolean) : []; }
+    var tr = (pr.traits || []).concat(p.traitCand);
+    return all.filter(function (q) { return q !== p && q.profile && q.group === p.group; }).map(function (q) {
+      var qp = q.profile, sc = 0, why = [];
+      [['inPos', 3, '保持'], ['outPos', 2, '非保持']].forEach(function (ph) {
+        var a = pr[ph[0]], b = qp[ph[0]];
+        if (a && b && a.role && a.role === b.role) { sc += ph[1]; why.push(ph[2] + 'が同じ'); }
+        else if (rs(a).some(function (r) { return rs(b).indexOf(r) >= 0; })) { sc += 1; why.push(ph[2] + 'が近い'); }
+      });
+      var common = (qp.traits || []).concat(q.traitCand).filter(function (t, i, arr) { return tr.indexOf(t) >= 0 && arr.indexOf(t) === i; });
+      if (common.length) { sc += common.length; why.push('特性 ' + common.join('・')); }
+      return { q: q, sc: sc, why: why };
+    }).filter(function (x) { return x.sc >= 2 && x.why.some(function (w) { return /同じ|近い/.test(w); }); })
+      .sort(function (a, b) { return b.sc - a.sc || (b.q.intro ? 1 : 0) - (a.q.intro ? 1 : 0) || isFormal(b.q) - isFormal(a.q) || b.q.now.min - a.q.now.min; })
+      .slice(0, max || 8);
+  }
+  function similarBox(p) {
+    if (!p.profile) return null;
+    var list = similar(p, 8);
+    var head = el('div', { class: 'lg-box-h' }, el('span', { class: 'hl', text: 'SIMILAR' }), el('small', { text: '似たタイプの選手' }));
+    if (!list.length) return el('section', { class: 'lg-box' }, head, el('p', { class: 'lg-muted', text: '同じタイプの選手はまだ見つかっていません。' }));
+    return el('section', { class: 'lg-box' }, head,
+      el('ul', { class: 'lg-list lg-sim' }, list.map(function (x) {
+        var q = x.q, b = el('a', { class: 'lg-row', href: href(q) },
+          el('span', { class: 'lg-pos', text: q.pos || '—' }),
+          el('span', { class: 'lg-name' }, el('b', null, el('span', { text: name(q) }), q.intro ? n5pill() : null),
+            el('small', { text: [clubJa(q), q.ext ? q.league : ''].filter(Boolean).join('・') }), typeLine(q),
+            el('span', { class: 'lg-why', text: x.why.join('・') })));
+        b.style.setProperty('--club', colorOf(q));
+        return el('li', null, b);
+      })),
+      el('p', { class: 'lg-fine', text: '同じポジション区分で、保持・非保持のロールと特性が重なる選手です。' }));
+  }
+  function introBox(p) {
+    if (!p.intro) return null;
+    return el('a', { class: 'lg-intro', href: '#' + encodeURIComponent(p.intro.slug) },
+      el('span', { class: 'lg-n5', text: 'N5紹介' }),
+      el('span', null, el('b', { text: 'N5が紹介した選手' }), el('small', { text: (p.intro.postedAt ? fmtDate(p.intro.postedAt.slice(0, 10)) + '・' : '') + 'スカウトノートと市場価値を見る' })),
+      el('i', { 'aria-hidden': 'true', text: '›' }));
+  }
   function renderPlayer(p) {
-    var c = clubBy[p.club], a = age(p);
+    var a = age(p), c = p.ext ? null : clubBy[p.club];
     var facts = [
-      ['クラブ', c.ja], ['ポジション', p.pos + (p.roles.length ? '（' + p.roles.join('・') + '）' : '')],
+      ['クラブ', clubJa(p)], ['リーグ', p.ext ? p.league : ''], ['ポジション', p.pos + (p.roles.length ? '（' + p.roles.join('・') + '）' : '')],
       ['背番号', p.no == null ? '' : String(p.no)], ['年齢', a == null ? '' : a + '歳（' + fmtDate(p.born) + '）'], ['加入', fmtDate(p.joined)]
     ].filter(function (x) { return x[1]; });
+    var top = p.ext ? [p.league, p.group ? GROUP_JA[p.group] : ''] : [c.en, p.pos, p.no != null ? '#' + p.no : ''];
     var page = el('div', { class: 'lg-player' },
       el('a', { class: 'lg-back', href: '#premier' }, '← 一覧に戻る'),
       el('header', { class: 'lg-ph-head' },
-        el('div', { class: 'lg-ph-grp', text: (c.en + (p.pos ? ' · ' + p.pos : '') + (p.no != null ? ' · #' + p.no : '')).toUpperCase() }),
+        el('div', { class: 'lg-ph-grp', text: top.filter(Boolean).join(' · ').toUpperCase() }),
         el('h1', { text: name(p) }), sub(p) ? el('div', { class: 'lg-ph-en', text: p.en }) : null),
+      introBox(p),
       el('dl', { class: 'ftable' }, facts.map(function (x) { return el('div', null, el('dt', { text: x[0] }), el('dd', { text: x[1] })); })),
-      seasonBox(p), roleBox(p), historyBox(p),
-      el('p', { class: 'lg-fine', text: 'データ：Fantasy Premier League（プレミアリーグ公式）' + (L.asof ? '・' + L.asof + '時点' : '') }));
-    page.style.setProperty('--club', clubColor(p.club));
+      roleBox(p), similarBox(p),
+      p.ext ? null : seasonBox(p), p.ext ? null : historyBox(p),
+      p.ext ? el('p', { class: 'lg-fine', text: 'プレミアリーグ以外の選手なので、スタッツは載せていません。' })
+        : el('p', { class: 'lg-fine', text: 'データ：Fantasy Premier League（プレミアリーグ公式）' + (L.asof ? '・' + L.asof + '時点' : '') }));
+    page.style.setProperty('--club', colorOf(p));
     $('lgPage').replaceChildren(page);
   }
 
@@ -325,12 +501,12 @@
   $('lgQ').addEventListener('input', function () { f.q = this.value; renderList(); });
   $('lgClub').addEventListener('change', function () { f.club = this.value; renderList(); });
   $('lgPos').addEventListener('change', function () { f.pos = this.value; renderList(); });
-  $('lgRole').addEventListener('change', function () { f.role = this.value; renderList(); });
   $('lgSort').addEventListener('change', function () { f.sort = this.value; renderList(); });
   $('lgTyped').addEventListener('click', function () { f.typed = !f.typed; renderList(); });
+  $('lgIntro').addEventListener('click', function () { setIntro(!f.intro); });
   $('lgReset').addEventListener('click', function () {
-    f = { q: '', club: '', pos: '', role: '', typed: false, sort: 'club' };
-    $('lgQ').value = ''; ['lgClub', 'lgPos', 'lgRole'].forEach(function (id) { $(id).value = ''; }); $('lgSort').value = 'club';
+    f = fresh();
+    $('lgQ').value = ''; ['lgClub', 'lgPos'].forEach(function (id) { $(id).value = ''; }); $('lgSort').value = 'club';
     renderList();
   });
   var src = $('lgSrc');
