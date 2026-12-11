@@ -144,7 +144,10 @@
   var f = fresh();
 
   /* The role in that phase, as main or secondary. */
-  function hasRole(p, ph, r) { var x = (p.profile || {})[ph]; return !!x && (x.role === r || x.secondary === r); }
+  function hasRole(p, ph, key) {
+    var i = key.indexOf('|'), g = key.slice(0, i), r = key.slice(i + 1), x = (p.profile || {})[ph];
+    return p.group === g && !!x && (x.role === r || x.secondary === r);
+  }
   function filtered() {
     var q = fold(f.q).split(/\s+/).filter(Boolean);
     return all.filter(function (p) {
@@ -212,28 +215,26 @@
     return true;
   }
   function traitsOf(p) { return ((p.profile || {}).traits || []).concat(p.traitCand); }
-  function rolesOf(p, ph) { var x = (p.profile || {})[ph]; return x && x.role ? [x.role, x.secondary].filter(Boolean) : []; }
-  /* Japanese name of a role: the picked group's, else the one every group shares, else the English name. */
-  function roleLabel(ph, en) {
-    if (f.group) return N5.roleJa(f.group, ph, en) || en;
-    var ja = {};
-    N5.ROLE_GROUPS.forEach(function (g) { (N5.ROLES[g][ph] || []).forEach(function (r) { if (r[0] === en) ja[r[1]] = 1; }); });
-    var k = Object.keys(ja);
-    return k.length === 1 ? k[0] : en;
-  }
+  function rolesOf(p, ph) { var x = (p.profile || {})[ph]; return x && x.role && p.group ? [x.role, x.secondary].filter(Boolean).map(function (r) { return p.group + '|' + r; }) : []; }
+  /* A role key is "group|English role". */
+  function roleLabel(ph, key) { var i = key.indexOf('|'), g = key.slice(0, i), r = key.slice(i + 1); return (N5.roleJa(g, ph, r) || r); }
+  function roleGrp(key) { return GROUP_JA[key.slice(0, key.indexOf('|'))] || ''; }
   /* Each facet is a button that opens the wheel picker (window.N5Wheel, index.html). */
-  function facet(key, title, values, labelOf, picked, onPick) {
+  function facet(key, title, values, labelOf, picked, onPick, grpOf) {
     var typed = all.filter(function (p) { return p.profile && typeMatch(p, key); }), n = {};
     typed.forEach(function (p) { values(p).forEach(function (v, i, a) { if (a.indexOf(v) === i) n[v] = (n[v] || 0) + 1; }); });
     var keys = Object.keys(n);
     if (key === 'group') keys.sort(function (a, b) { return N5.ROLE_GROUPS.indexOf(a) - N5.ROLE_GROUPS.indexOf(b); });
     else if (key === 'traits') keys.sort(function (a, b) { return a.localeCompare(b); });
-    else keys.sort(function (a, b) { return (n[b] || 0) - (n[a] || 0) || labelOf(a).localeCompare(labelOf(b), 'ja'); });
+    else keys.sort(function (a, b) {
+      var ga = N5.ROLE_GROUPS.indexOf(a.slice(0, a.indexOf('|'))), gb = N5.ROLE_GROUPS.indexOf(b.slice(0, b.indexOf('|')));
+      return ga - gb || (n[b] || 0) - (n[a] || 0) || labelOf(a).localeCompare(labelOf(b), 'ja');
+    });
     var v = picked[0] || '';
     return el('button', { type: 'button', class: 'pk' + (v ? ' on' : '') + (key === 'traits' ? ' wide' : ''), onclick: function () {
       window.N5Wheel.pick({ title: title, total: typed.length, value: v, onPick: function (x) { onPick(x, !x); renderList(); },
-        items: keys.map(function (k) { return { value: k, label: labelOf(k), sub: labelOf(k) !== k ? k : '', n: n[k] }; }) });
-    } }, el('small', { text: title }), el('b', { text: v ? labelOf(v) : 'すべて' }));
+        items: keys.map(function (k) { return { value: k, label: labelOf(k), grp: grpOf ? grpOf(k) : '', sub: grpOf ? k.slice(k.indexOf('|') + 1) : (labelOf(k) !== k ? k : ''), n: n[k] }; }) });
+    } }, el('small', { text: title }), el('b', { text: v ? (grpOf ? grpOf(v) + '：' : '') + labelOf(v) : 'すべて' }));
   }
   function renderTypes() {
     var any = f.group || f.inPos || f.outPos || f.traits.length;
@@ -242,9 +243,9 @@
         facet('group', 'ポジション', function (p) { return p.group ? [p.group] : []; }, function (g) { return GROUP_JA[g] || g; }, f.group ? [f.group] : [],
           function (v) { f.group = v; }),
         facet('inPos', '保持ロール', function (p) { return rolesOf(p, 'inPos'); }, function (r) { return roleLabel('inPos', r); }, f.inPos ? [f.inPos] : [],
-          function (v) { f.inPos = v; }),
+          function (v) { f.inPos = v; }, roleGrp),
         facet('outPos', '非保持ロール', function (p) { return rolesOf(p, 'outPos'); }, function (r) { return roleLabel('outPos', r); }, f.outPos ? [f.outPos] : [],
-          function (v) { f.outPos = v; }),
+          function (v) { f.outPos = v; }, roleGrp),
         facet('traits', '特性', traitsOf, function (t) { return t; }, f.traits, function (v) { f.traits = v ? [v] : []; })),
       el('p', { class: 'lg-hint', text: 'どれか1つだけでも、組み合わせても絞り込めます。回して選ぶと、その人数が出ます。' }),
       any ? el('div', { class: 'lg-types-foot' },
@@ -259,8 +260,8 @@
   function typeLabel() {
     var l = [];
     if (f.group) l.push(GROUP_JA[f.group] || f.group);
-    if (f.inPos) l.push(roleLabel('inPos', f.inPos) + '（保持）');
-    if (f.outPos) l.push(roleLabel('outPos', f.outPos) + '（非保持）');
+    if (f.inPos) l.push(roleGrp(f.inPos) + ' ' + roleLabel('inPos', f.inPos) + '（保持）');
+    if (f.outPos) l.push(roleGrp(f.outPos) + ' ' + roleLabel('outPos', f.outPos) + '（非保持）');
     return l.concat(f.traits).join(' × ');
   }
   /* The three things this page is for. The example for "similar players" is the latest introduced player with a type. */
