@@ -1,0 +1,40 @@
+rules_version = '2';
+// N5 掲示板のルール。Firebase コンソール → Firestore Database → ルール に貼り付けて「公開」します。
+// ADMIN_UID を運営者のID（掲示板の「運営者ログイン」で表示）に置き換えてください。
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.uid in ['ADMIN_UID'];
+    }
+
+    // 投稿：誰でも読める。書くのはログインなし（匿名）でOK。消せるのは運営者だけ。編集はできない。
+    match /posts/{id} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['name', 'body', 'kind', 'uid', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 20
+        && request.resource.data.body is string
+        && request.resource.data.body.size() >= 1 && request.resource.data.body.size() <= 500
+        && request.resource.data.kind in ['talk', 'request']
+        && request.resource.data.createdAt == request.time
+        // 同じ書き込みで rate も更新していること（＝連投制限を通っていること）
+        && getAfter(/databases/$(db)/documents/rate/$(request.auth.uid)).data.last == request.time;
+      allow delete: if isAdmin();
+      allow update: if false;
+    }
+
+    // 連投制限：1人（端末）あたり30秒に1回まで。
+    match /rate/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['last'])
+        && request.resource.data.last == request.time;
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['last'])
+        && request.resource.data.last == request.time
+        && request.time > resource.data.last + duration.value(30, 's');
+    }
+  }
+}

@@ -3,7 +3,7 @@
 N5 Scouting（@N5Scouting）の若手選手データベース。GitHub Pages で公開している PWA です。
 
 ## 画面
-下タブ5つ：ホーム / 探す / 保存 / 掲示板（準備中） / その他
+下タブ5つ：ホーム / 探す / 保存 / 掲示板 / その他
 
 ## 選手データ（players.js）
 `window.PLAYERS` に1人1オブジェクトで入っています。主な項目：
@@ -61,3 +61,18 @@ N5のタイプ分けJSON（`n5-big6-types-v1`）もそのまま取り込めま�
 | ライム（ボタン・現在のタブ・蛍光ペン `.hl`） | `#c6f432` |
 
 文字は Noto Sans JP（本文）と Barlow Condensed（名前・数字）の2種類。クラブカラーはカード上端や左端の細い線だけに使います。
+
+## 掲示板（board.js・board-config.js・firestore.rules）
+ニックネームだけで誰でも書き込める掲示板です。種類は「語り合う」と「紹介リクエスト」。保存先は Firebase Firestore（無料の Spark プラン）。`board-config.js` の `firebase` が `null` のあいだは「準備中」の案内が出ます。
+
+- 書き込み：ログイン不要（裏で Firebase の匿名ログインを使い、連投制限に使う）。ニックネーム20文字・本文500文字まで、1端末30秒に1回まで。編集はできません。
+- 削除：運営者だけ。掲示板の一番下「運営者ログイン」（Google）でログインすると各投稿に削除ボタンが出ます。
+- 表示：新しい順に最新100件。掲示板タブを開いたときだけ Firebase を読み込みます。
+
+### はじめの設定（1回だけ）
+1. https://console.firebase.google.com でプロジェクトを作る（Google アナリティクスはオフで可）。
+2. 「Firestore Database」→ データベースを作成（本番環境モード、場所は `asia-northeast1`（東京））。
+3. 「Authentication」→ はじめる → ログイン方法で「匿名」と「Google」を有効にする。設定 → 承認済みドメインに `gooner1031.github.io` を追加。
+4. プロジェクトの設定 → 「マイアプリ」でウェブアプリ（`</>`）を追加し、表示された `firebaseConfig` の中身を `board-config.js` の `firebase` に入れる。
+5. Firestore Database → ルール に `firestore.rules` を貼って公開。
+6. アプリの掲示板で「運営者ログイン」すると ID が出るので、`board-config.js` の `adminUids` と `firestore.rules` の `ADMIN_UID` に入れ、ルールを公開し直す。
