@@ -1,10 +1,10 @@
 rules_version = '2';
 // N5 掲示板のルール。Firebase コンソール → Firestore Database → ルール に貼り付けて「公開」します。
-// ADMIN_UID を運営者のID（掲示板の「運営者ログイン」で表示）に置き換えてください。
+// 運営者のIDは掲示板の「運営者ログイン」で表示されるものです。
 service cloud.firestore {
   match /databases/{db}/documents {
     function isAdmin() {
-      return request.auth != null && request.auth.uid in ['ADMIN_UID'];
+      return request.auth != null && request.auth.uid in ['qG440Yk4W1SxGLd0uOVQNByBwsi1'];
     }
 
     // 投稿：誰でも読める。書くのはログインなし（匿名）でOK。消せるのは運営者だけ。編集はできない。

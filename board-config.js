@@ -12,5 +12,5 @@ window.N5_BOARD = {
     messagingSenderId: "172772946959",
     appId: "1:172772946959:web:570d1ebf2c578b7e21df7a"
   },
-  adminUids: []
+  adminUids: ['qG440Yk4W1SxGLd0uOVQNByBwsi1']
 };
