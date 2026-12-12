@@ -662,6 +662,7 @@ dialog::backdrop{background:rgba(21,23,26,.45)}
     <div class="panel">
       <h2>データについて</h2>
       <p>市場価値は Transfermarkt を参照して手で記録しています。ポテンシャルは N5 独自の8段階評価です。</p>
+      <p>アプリの改善のため、Google アナリティクスで開かれた画面の数を記録しています（名前やメールなど、個人が分かる情報は集めません）。</p>
     </div>
     <div class="panel hide-standalone">
       <h2>ホーム画面に追加する</h2>
@@ -2361,6 +2362,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = N5;
 <script src="league-view.js"></script>
 <script src="board-config.js"></script>
 <script src="board.js"></script>
+<script src="analytics.js"></script>
 <script>
 (()=>{const bar=document.getElementById('installBar'),btn=document.getElementById('installBtn'),txt=document.getElementById('installText');let dp=null;
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;

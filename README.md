@@ -80,3 +80,8 @@ N5のタイプ分けJSON（`n5-big6-types-v1`）もそのまま取り込めま�
 4. プロジェクトの設定 → 「マイアプリ」でウェブアプリ（`</>`）を追加し、表示された `firebaseConfig` の中身を `board-config.js` の `firebase` に入れる。
 5. Firestore Database → ルール に `firestore.rules` を貼って公開。
 6. アプリの掲示板で「運営者ログイン」すると ID が出るので、`board-config.js` の `adminUids` と `firestore.rules` の `ADMIN_UID` に入れ、ルールを公開し直す。
+
+## アクセス数（analytics.js）
+Google アナリティクスで、開かれた画面（ホーム・探す・保存・掲示板・その他・選手ページ・選手タイプ図鑑・用語集）を記録します。
+- `analytics.js` の `MEASUREMENT_ID` に、Firebase（n5-board）の Google アナリティクスの「測定 ID」（`G-` で始まる値）を入れると記録が始まります。`null` のままなら何もしません。
+- 結果は Firebase コンソールの「Analytics」、または analytics.google.com の「レポート」で見られます（画面ごとの数は「ページとスクリーン」→ ページタイトル）。
