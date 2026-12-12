@@ -1,12 +1,13 @@
 /* Premier League 2026/27: every player's stats and role type (view-league).
    league.js        window.N5_LEAGUE (FPL roster and this season's stats, updated daily by .github/workflows/pl-stats.yml)
+   league-names.js  window.N5_LEAGUE_NAMES (Japanese names, keyed by FPL code; edited by hand)
    league-types.js  window.N5_LEAGUE_TYPES (role types from the table, scripts/import_league.py), keyed by FPL code
    league-history.json  past Premier League seasons, loaded when a player page opens
    players.js       window.PLAYERS (players N5 introduced on X). Matched to the roster by `fpl` code or by name; the others
                     (outside the Premier League) join the list as "ext" players with their ROLE & TRAITS but no stats.
    Addresses: #premier (list), #premier/<player id> (player page; n5-<slug> for an ext player). Uses N5 (index.html) for the role dictionary. */
 (function () {
-  var L = window.N5_LEAGUE, N5 = window.N5, T = (window.N5_LEAGUE_TYPES || {}).types || {};
+  var L = window.N5_LEAGUE, N5 = window.N5, T = (window.N5_LEAGUE_TYPES || {}).types || {}, NM = (window.N5_LEAGUE_NAMES || {}).names || {};
   var view = document.getElementById('view-league');
   if (!L || !N5 || !view) return;
   function $(id) { return document.getElementById(id); }
@@ -51,7 +52,7 @@
     var t = T[String(d.fpl)] || {}, now = d.now || {};
     var shell = t.profile ? N5.normalize('x', { en: str(d.en), positions: Array.isArray(t.positions) ? t.positions : [], profile: t.profile }) : null;
     var p = {
-      id: str(d.id, 80), fpl: String(d.fpl || ''), en: str(d.en), short: str(d.short), ja: str(t.ja), club: d.club,
+      id: str(d.id, 80), fpl: String(d.fpl || ''), en: str(d.en), short: str(d.short), ja: str(NM[String(d.fpl)]) || str(t.ja), club: d.club,
       pos: POS.indexOf(d.pos) >= 0 ? d.pos : '', no: typeof d.no === 'number' ? d.no : null,
       born: /^\d{4}-\d{2}-\d{2}$/.test(d.born || '') ? d.born : '', joined: str(d.joined, 10),
       roles: Array.isArray(t.positions) ? t.positions.slice(0, 4) : [],
@@ -96,7 +97,7 @@
     if (hit) {
       hit.intro = tag(n);
       introProf[n.id] = hit;
-      if (!hit.ja && n.ja) hit.ja = n.ja;
+      if (n.ja) hit.ja = n.ja;
       if (!hit.profile && n.profile) { hit.profile = n.profile; hit.group = n.profile.group; }
       hit.hay += ' ' + fold(n.ja) + ' n5';
       return;

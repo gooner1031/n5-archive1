@@ -40,6 +40,7 @@ N5 Scouting（@N5Scouting）の若手選手データベース。GitHub Pages で
 | --- | --- | --- |
 | `league.js` | 20クラブ、全選手の名前・クラブ・ポジション・生年月日・背番号・今季スタッツ | `scripts/fetch_pl_stats.py`。`.github/workflows/pl-stats.yml` が毎日 5:00（日本時間）に Fantasy Premier League（公式）から取り直します。手で編集しない |
 | `league-history.json` | 過去のプレミアリーグ成績（シーズンごと）。選手ページを開いたときに読みます | 同上 |
+| `league-names.js` | 全選手のカナ表記（FPLの選手コードごと）。一覧・選手ページ・検索で英字名の代わりに出ます（英字は小さく添えます）。N5紹介済みの選手は players.js の名前が優先 | 手で編集。載っていない選手は英字名のまま |
 | `league-types.js` | タイプ分け（FPLの選手コードごと。`profile` は players.js と同じ形）とカナ表記 | `python3 scripts/import_league.py 表.csv`（.tsv / .xlsx も可。`--dry-run` で確認だけ、`--replace` で入れ直し） |
 
 N5のタイプ分けJSON（`n5-big6-types-v1`）もそのまま取り込めます：`python3 scripts/import_league.py N5_BIG6_202627_traits.json`。`in_role` / `out_role` / `traits` が確定、`in_possession_assigned` などの候補は「候補」（`proxy_candidate`、信頼度つき）として入ります。ポジションだけから出した候補（`position_prior`）は判定保留にします。今季の出場がなく昨季のプレーから出したロール（`role_basis_seasons` が昨季の局面）は「候補」に、`role_basis_annotation`（昨季実績ベース・ロール根拠不足など）は根拠の一行として選手ページのメモに入ります。
