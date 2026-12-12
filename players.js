@@ -51,7 +51,22 @@ window.PLAYERS = [
     "blurb": "得点を奪う感覚と 味方をゴールへ送り出す視野\nその2つを前線と中盤の間で使うアタッカー",
     "url": "https://x.com/N5Scouting/status/2122639386215125455?a=YQPSWc8Q6KW_c8rGpdY&s=19",
     "accent": "red",
-    "createdAt": "2026-11-17T12:36:25.618Z"
+    "createdAt": "2026-11-17T12:36:25.618Z",
+    "profile": {
+      "group": "IH/AM",
+      "inPos": {
+        "status": "confirmed",
+        "role": "Creator",
+        "secondary": ""
+      },
+      "outPos": {
+        "status": "confirmed",
+        "role": "Pressing Midfielder",
+        "secondary": ""
+      },
+      "traits": [],
+      "note": ""
+    }
   },
   {
     "id": "giorgi-kvernadze",
@@ -76,7 +91,22 @@ window.PLAYERS = [
     "blurb": "セリエAに戻ったジョージアの17番\n11試合で3得点4アシスト チャンス創出26回はリーグ2位\n左からかわし 自分で打ち 味方にもシュートを渡す",
     "url": "https://x.com/N5Scouting/status/2122274444525883632",
     "accent": "yellow",
-    "createdAt": "2026-11-16T12:23:00.000Z"
+    "createdAt": "2026-11-16T12:23:00.000Z",
+    "profile": {
+      "group": "WG",
+      "inPos": {
+        "status": "confirmed",
+        "role": "Ball-Carrying Winger",
+        "secondary": ""
+      },
+      "outPos": {
+        "status": "confirmed",
+        "role": "Tracking Winger",
+        "secondary": ""
+      },
+      "traits": [],
+      "note": ""
+    }
   },
   {
     "id": "dsnbhl58261s6uioxkm8",
@@ -101,7 +131,22 @@ window.PLAYERS = [
     "blurb": "MLSの10代シーズン最多得点記録に並んだ18歳\nゴール前へ入り続ける力に 自ら相手をかわす技術が重なる",
     "url": "https://x.com/N5Scouting/status/2121730616848949457?a=0jdnx6FGglCrWbPZo1o&s=19",
     "accent": "red",
-    "createdAt": "2026-11-16T12:35:13.113Z"
+    "createdAt": "2026-11-16T12:35:13.113Z",
+    "profile": {
+      "group": "CF",
+      "inPos": {
+        "status": "confirmed",
+        "role": "Finisher",
+        "secondary": ""
+      },
+      "outPos": {
+        "status": "confirmed",
+        "role": "Pressing Forward",
+        "secondary": ""
+      },
+      "traits": [],
+      "note": ""
+    }
   },
   {
     "id": "ap5211lhcad8jtg3v6tc",
@@ -128,7 +173,22 @@ window.PLAYERS = [
     "blurb": "右から中央へ入り 左足で攻撃を動かす\n自ら運び 味方のシュートを導き 最後はゴールも狙う\n\nデンマークを離れて迎えた最初の秋\nトゥールーズの8番は 開幕から10試合すべてに先発している",
     "url": "https://x.com/N5Scouting/status/2121202930887901332?a=Jde2ahxW2qQBiUstgq8&s=19",
     "accent": "purple",
-    "createdAt": "2026-11-16T12:38:17.196Z"
+    "createdAt": "2026-11-16T12:38:17.196Z",
+    "profile": {
+      "group": "WB/SH",
+      "inPos": {
+        "status": "confirmed",
+        "role": "Linking Wide Player",
+        "secondary": ""
+      },
+      "outPos": {
+        "status": "confirmed",
+        "role": "Tracking Wide Player",
+        "secondary": ""
+      },
+      "traits": [],
+      "note": ""
+    }
   },
   {
     "id": "ehl6305ml9k77p67es39",
@@ -154,7 +214,22 @@ window.PLAYERS = [
     "blurb": "左から始まり ゴールの中心へ姿を現す\n19歳の武器は 相手を抜き去った回数だけでは測れない\n\n今季リーグ戦539分で3得点\nアルヴァラーデで育った右足が 名門の攻撃に自らの居場所を刻み始めている",
     "url": "https://x.com/N5Scouting/status/2120815872285765701?a=btI7W6Vwk7OraNE3qKw&s=19",
     "accent": "green",
-    "createdAt": "2026-11-16T12:39:16.015Z"
+    "createdAt": "2026-11-16T12:39:16.015Z",
+    "profile": {
+      "group": "WG",
+      "inPos": {
+        "status": "confirmed",
+        "role": "Inside Forward",
+        "secondary": ""
+      },
+      "outPos": {
+        "status": "confirmed",
+        "role": "Pressing Winger",
+        "secondary": ""
+      },
+      "traits": [],
+      "note": ""
+    }
   },
   {
     "id": "antonio-nusa",
@@ -179,7 +254,22 @@ window.PLAYERS = [
     "blurb": "北欧で磨いた右足が ドイツの守備を切り開く\n\n相手を抜く\n味方へ託す\n自ら仕留める\n\n9試合で4得点7アシスト\n決定機の創出は リーグ最多タイ\n\n憧れた誰かの名ではなく\n自分の名で この舞台に足跡を残す",
     "url": "https://x.com/N5Scouting/status/2120500250053951758",
     "accent": "red",
-    "createdAt": "2026-11-16T12:23:00.000Z"
+    "createdAt": "2026-11-16T12:23:00.000Z",
+    "profile": {
+      "group": "WG",
+      "inPos": {
+        "status": "confirmed",
+        "role": "Ball-Carrying Winger",
+        "secondary": ""
+      },
+      "outPos": {
+        "status": "confirmed",
+        "role": "Outlet Winger",
+        "secondary": ""
+      },
+      "traits": [],
+      "note": ""
+    }
   },
   {
     "id": "500y2bsmn4c3vdqcox7u",
@@ -231,7 +321,22 @@ window.PLAYERS = [
     "blurb": "相手をかわす一歩が 味方を生かす一手にもなる\nベルリン育ちの創造性が レヴァークーゼンの攻撃に新しい道を作る",
     "url": "https://x.com/N5Scouting/status/2119778134468010106?a=Am3FtdeGxyPxZqWepTo&s=19",
     "accent": "red",
-    "createdAt": "2026-11-16T12:23:00.000Z"
+    "createdAt": "2026-11-16T12:23:00.000Z",
+    "profile": {
+      "group": "IH/AM",
+      "inPos": {
+        "status": "confirmed",
+        "role": "Box Crasher",
+        "secondary": ""
+      },
+      "outPos": {
+        "status": "confirmed",
+        "role": "Pressing Midfielder",
+        "secondary": ""
+      },
+      "traits": [],
+      "note": ""
+    }
   },
   {
     "id": "tfkn4ifj20l7nt4qz4ee",
@@ -310,7 +415,22 @@ window.PLAYERS = [
     "blurb": "こぼれたボールを拾う。味方へ渡す。そして自分もゴールへ向かう。守る仕事と攻める楽しさが、一人の中で途切れない。まだ完成形は見えない。それでも、次の一歩を見届けたくなる18歳だ。",
     "url": "https://x.com/N5Scouting/status/2114697990577488351?a=qhWfYwasbb2TCDldmpk&s=19",
     "accent": "red",
-    "createdAt": "2026-11-16T12:42:30.837Z"
+    "createdAt": "2026-11-16T12:42:30.837Z",
+    "profile": {
+      "group": "CM",
+      "inPos": {
+        "status": "confirmed",
+        "role": "Box Crasher",
+        "secondary": ""
+      },
+      "outPos": {
+        "status": "confirmed",
+        "role": "Ball Winner",
+        "secondary": ""
+      },
+      "traits": [],
+      "note": ""
+    }
   },
   {
     "id": "5ie1c49p7g9b4a62jty1",
@@ -387,7 +507,22 @@ window.PLAYERS = [
     "blurb": "得点を奪い、ラストパスも出せる。セルビアが育てる新世代の攻撃的MF",
     "url": "https://x.com/N5Scouting/status/2107766191561511363?a=zkOyCGO1GGaSx9L_Muc&s=19",
     "accent": "red",
-    "createdAt": "2026-11-16T12:45:22.131Z"
+    "createdAt": "2026-11-16T12:45:22.131Z",
+    "profile": {
+      "group": "IH/AM",
+      "inPos": {
+        "status": "confirmed",
+        "role": "Orchestrator",
+        "secondary": ""
+      },
+      "outPos": {
+        "status": "confirmed",
+        "role": "Screening Midfielder",
+        "secondary": ""
+      },
+      "traits": [],
+      "note": ""
+    }
   },
   {
     "id": "christos-tzolis",
