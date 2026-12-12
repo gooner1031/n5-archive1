@@ -370,6 +370,18 @@ dialog::backdrop{background:rgba(21,23,26,.45)}
 /* Premier League players (league-view.js) */
 #lgListWrap{display:flex;flex-direction:column;gap:12px}
 #lgListWrap[hidden],#lgPage[hidden]{display:none}
+.rchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.rchip{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;background:var(--surface-2,rgba(0,0,0,.06));font:700 11px/1.4 var(--sans);color:var(--text-2);white-space:nowrap}
+.rchip em{font-style:normal;font:800 9px/1 var(--num);letter-spacing:.06em;color:var(--text-3)}
+.row-roles{display:block;margin-top:2px;font:600 11px/1.5 var(--sans);color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tstrip-seg{display:flex;gap:6px;margin:0 0 8px}
+.tstrip-seg button{padding:6px 12px;border:0;border-radius:999px;background:var(--surface);box-shadow:var(--edge);font:700 12px/1 var(--sans);color:inherit}
+.tstrip-seg button[aria-pressed=true]{background:var(--ink);color:var(--bg,#fff);box-shadow:none}
+.tstrip{display:flex;gap:8px;overflow-x:auto;margin:0 -18px;padding:2px 18px 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.tstrip button{flex:none;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:112px;padding:12px;border:0;border-radius:var(--r-md);background:var(--surface);box-shadow:var(--edge);text-align:left;color:inherit}
+.tstrip b{font:700 14px/1.3 var(--sans)}
+.tstrip span{font-size:11px;color:var(--text-3)}
+.tstrip .tn{font:800 18px/1 var(--num);color:var(--text)}
 .lg-entry{display:flex;align-items:center;gap:12px;width:100%;padding:16px;border:0;border-radius:var(--r-md);background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--ink);text-align:left;color:inherit}
 .lg-entry b{display:block;font:800 16px/1.3 var(--sans)}
 .lg-entry span{display:block;font-size:12px;color:var(--text-2);margin-top:2px}
@@ -544,6 +556,11 @@ dialog::backdrop{background:rgba(21,23,26,.45)}
     <div class="sect" id="homeNewWrap">
       <div class="sec-head"><h2>新着<small>NEW</small></h2><button class="link-btn" type="button" id="homeAll">すべて見る</button></div>
       <div class="rows" id="homeNew"></div>
+    </div>
+    <div class="sect" id="homeTypeWrap" hidden>
+      <div class="sec-head"><h2>タイプで探す<small>TYPE</small></h2><button class="link-btn" type="button" id="homeTypeAll">図鑑へ</button></div>
+      <div class="tstrip-seg" id="tsSeg"><button type="button" data-ph="inPos" aria-pressed="true">保持</button><button type="button" data-ph="outPos" aria-pressed="false">非保持</button></div>
+      <div class="tstrip" id="homeTypes"></div>
     </div>
     <div class="sect">
       <div class="sec-head"><h2>条件から探す</h2></div>
@@ -1303,7 +1320,7 @@ var N5 = (function () {
     };
   }
 
-  return { POS_ORDER: POS_ORDER, clubColor: clubColor, ACCENTS: ACCENTS, ACCENT_NAMES: ACCENT_NAMES, SORTS: SORTS, slugify: slugify, assignSlugs: assignSlugs, primaryPos: primaryPos, postedFromUrl: postedFromUrl, flagToName: flagToName, firstFlag: firstFlag, parsePost: parsePost, splitPosts: splitPosts, parseProfile: parseProfile, profileFromForm: profileFromForm, roleGroup: roleGroup, roleJa: roleJa, phaseGroup: phaseGroup, GROUP_JA: GROUP_JA, findRole: findRole, findTrait: findTrait, ROLES: ROLES, ROLE_GROUPS: ROLE_GROUPS, TRAITS: TRAITS, parsePositions: parsePositions, parseValue: parseValue, age: age, normalize: normalize, splitName: splitName, nowM: nowM, gainPct: gainPct, fmtM: fmtM, gainText: gainText, sortPlayers: sortPlayers, filterPlayers: filterPlayers, options: options };
+  return { prof: prof, POS_ORDER: POS_ORDER, clubColor: clubColor, ACCENTS: ACCENTS, ACCENT_NAMES: ACCENT_NAMES, SORTS: SORTS, slugify: slugify, assignSlugs: assignSlugs, primaryPos: primaryPos, postedFromUrl: postedFromUrl, flagToName: flagToName, firstFlag: firstFlag, parsePost: parsePost, splitPosts: splitPosts, parseProfile: parseProfile, profileFromForm: profileFromForm, roleGroup: roleGroup, roleJa: roleJa, phaseGroup: phaseGroup, GROUP_JA: GROUP_JA, findRole: findRole, findTrait: findTrait, ROLES: ROLES, ROLE_GROUPS: ROLE_GROUPS, TRAITS: TRAITS, parsePositions: parsePositions, parseValue: parseValue, age: age, normalize: normalize, splitName: splitName, nowM: nowM, gainPct: gainPct, fmtM: fmtM, gainText: gainText, sortPlayers: sortPlayers, filterPlayers: filterPlayers, options: options };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = N5;
 </script>
@@ -1387,12 +1404,35 @@ if (typeof module !== 'undefined' && module.exports) module.exports = N5;
       el('span', null, el('small', { text: '紹介日' }), el('b', { text: shortDate(p.postedAt) || '—' })));
   }
   /* One line per player: club-colour dot, name, flag / position / age / club, value and introduction date. */
+  function roleLine(p) {
+    var pr = N5.prof(p), out = [];
+    ['inPos', 'outPos'].forEach(function (ph) { var x = pr[ph]; if (x && x.role) out.push({ ph: ph, t: roleName(ph, phaseKey(pr, ph) + '|' + x.role) }); });
+    return out;
+  }
+  function phaseKey(pr, ph) { return N5.phaseGroup(pr, ph); }
+  function roleChips(p) {
+    var l = roleLine(p); if (!l.length) return null;
+    return el('span', { class: 'rchips' }, l.map(function (r) { return el('span', { class: 'rchip' }, el('em', { text: r.ph === 'inPos' ? '保持' : '非保持' }), r.t); }));
+  }
+  var typePh = 'inPos';
+  function renderTypeStrip() {
+    var wrap = $('homeTypeWrap'), box = $('homeTypes'), cnt = {};
+    state.players.forEach(function (p) { var pr = N5.prof(p), x = pr[typePh]; if (x && x.role && phaseKey(pr, typePh)) { var k = phaseKey(pr, typePh) + '|' + x.role; cnt[k] = (cnt[k] || 0) + 1; } });
+    var keys = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; }).slice(0, 14);
+    wrap.hidden = !keys.length && !wrap.dataset.on; if (keys.length) wrap.dataset.on = '1';
+    document.querySelectorAll('#tsSeg [data-ph]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-ph') === typePh ? 'true' : 'false'); });
+    box.replaceChildren.apply(box, keys.map(function (k) {
+      var g = k.slice(0, k.indexOf('|'));
+      return el('button', { type: 'button', onclick: function () { clearFilters(); state.f[typePh] = k; setSort('posted', false); goTab('find'); } },
+        el('span', { text: N5.GROUP_JA[g] || g }), el('b', { text: roleName(typePh, k) }), el('span', { class: 'tn', text: cnt[k] + '人' }));
+    }));
+  }
   function rowBtn(p) {
     var a = N5.age(p.born);
     var sub = (p.flag ? p.flag + ' ' : '') + [N5.primaryPos(p), a == null ? '' : a + '歳', p.club].filter(Boolean).join('・');
     var b = el('button', { class: 'row', type: 'button', onclick: function () { openDetail(p.id); } },
       el('span', { class: 'dot', 'aria-hidden': 'true' }),
-      el('span', { class: 'row-main' }, el('span', { class: 'row-name', text: p.ja || p.en }), el('span', { class: 'row-sub', text: sub })),
+      el('span', { class: 'row-main' }, el('span', { class: 'row-name', text: p.ja || p.en }), el('span', { class: 'row-sub', text: sub }), (function () { var l = roleLine(p); return l.length ? el('span', { class: 'row-roles', text: l.map(function (r) { return (r.ph === 'inPos' ? '保持 ' : '非保持 ') + r.t; }).join(' / ') }) : null; })()),
       el('span', { class: 'row-val' }, mv(p), el('small', { text: shortDate(p.postedAt) })));
     b.style.setProperty('--club', N5.clubColor(p));
     return b;
@@ -1729,6 +1769,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = N5;
     var note = String(p.blurb || '').split('\n').filter(Boolean)[0] || '';
     var main = el('button', { class: 'pick-main', type: 'button', 'aria-label': (p.ja || p.en) + 'の詳細', onclick: function () { openDetail(p.id); } },
       el('span', { class: 'tags' }, tags),
+      roleChips(p),
       nm.first ? el('span', { class: 'p-first', text: nm.first }) : null,
       big,
       el('span', { class: 'p-ja', text: [nm.last ? p.ja : '', p.club].filter(Boolean).join('・') }),
@@ -1741,6 +1782,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = N5;
     art.style.setProperty('--club', N5.clubColor(p));
     host.replaceChildren(art);
     fitNames(host);
+    renderTypeStrip();
     var nb = $('homeNew');
     nb.replaceChildren.apply(nb, ps.slice(1, 6).map(function (x) { return rowBtn(x); }));
   }
@@ -2127,7 +2169,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = N5;
     dl.append(el('option', { value: '判定保留' }));
   })();
   $('q').addEventListener('input', function () { state.f.q = this.value; renderList(); });
-  window.addEventListener('n5-types', function () { renderFilters(); renderList(); });
+  window.addEventListener('n5-types', function () { renderFilters(); renderList(); renderHome(); });
   document.querySelectorAll('[data-pk]').forEach(function (b) { b.addEventListener('click', function () { openPick(b.getAttribute('data-pk')); }); });
   $('addBtn').addEventListener('click', function () { openEditor(null); });
   $('followOpen').addEventListener('click', function () { renderFollowState(); $('followDlg').showModal(); });
@@ -2178,6 +2220,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = N5;
     else setSort(k === 'young' ? 'born' : 'pot', false);
     goTab('find');
   });
+  $('tsSeg').addEventListener('click', function (e) { var b = e.target.closest('[data-ph]'); if (!b) return; typePh = b.getAttribute('data-ph'); renderTypeStrip(); });
+  $('homeTypeAll').addEventListener('click', function () { location.hash = 'premier'; });
   $('homeAll').addEventListener('click', function () {
     clearFilters(); setSort('posted', false); goTab('find');
   });
