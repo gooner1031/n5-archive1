@@ -989,6 +989,8 @@ var N5 = (function () {
 
   function rkey(s) { return String(s || '').normalize('NFKC').toLowerCase().replace(/[^a-z0-9぀-ヿ㐀-鿿]/g, ''); }
   /* The role group for a player's main position ("RW" -> "WG"). */
+  /* The position group a phase's role belongs to: its own "group" when it differs from the player's (a CM judged with DM roles), else the player's. */
+  function phaseGroup(pr, ph) { return (pr && pr[ph] && pr[ph].group) || (pr && pr.group) || ''; }
   function roleGroup(positions) {
     for (var i = 0; i < (positions || []).length; i++) if (POS_GROUP[positions[i]]) return POS_GROUP[positions[i]];
     return '';
@@ -1102,7 +1104,8 @@ var N5 = (function () {
       if (!x || typeof x !== 'object') return null;
       var st = ROLE_STATUSES.indexOf(x.status) >= 0 ? x.status : '', role = str(x.role, 60), sec = str(x.secondary, 60);
       if (!role && !st) return null;
-      return { status: st || 'confirmed', role: role, secondary: sec };
+      var g = ROLE_GROUPS.indexOf(x.group) >= 0 ? x.group : '';
+      return g ? { status: st || 'confirmed', role: role, secondary: sec, group: g } : { status: st || 'confirmed', role: role, secondary: sec };
     }
     var url = str(v.url, 500);
     var p = {
@@ -1248,7 +1251,7 @@ var N5 = (function () {
   /* A role filter is "group|English role" (e.g. "CB|Ball-Carrying Centre-Back"): the same role name exists in several position groups. */
   function hasRole(p, ph, key) {
     var i = key.indexOf('|'), g = key.slice(0, i), r = key.slice(i + 1), pr = prof(p), x = pr[ph];
-    return pr.group === g && !!x && (x.role === r || x.secondary === r);
+    return phaseGroup(pr, ph) === g && !!x && (x.role === r || x.secondary === r);
   }
   function filterPlayers(list, f) {
     var q = String(f.q || '').trim().toLowerCase();
@@ -1275,7 +1278,7 @@ var N5 = (function () {
   /* "group|role" keys that at least one player has, in position order then dictionary order. */
   function roleOpts(list, ph) {
     var have = {};
-    list.forEach(function (p) { var pr = prof(p), x = pr[ph]; if (x && pr.group) { if (x.role) have[pr.group + '|' + x.role] = 1; if (x.secondary) have[pr.group + '|' + x.secondary] = 1; } });
+    list.forEach(function (p) { var pr = prof(p), x = pr[ph], g = phaseGroup(pr, ph); if (x && g) { if (x.role) have[g + '|' + x.role] = 1; if (x.secondary) have[g + '|' + x.secondary] = 1; } });
     var out = [];
     ROLE_GROUPS.forEach(function (g) {
       var names = ROLES[g][ph].map(function (r) { return r[0]; });
@@ -1300,7 +1303,7 @@ var N5 = (function () {
     };
   }
 
-  return { POS_ORDER: POS_ORDER, clubColor: clubColor, ACCENTS: ACCENTS, ACCENT_NAMES: ACCENT_NAMES, SORTS: SORTS, slugify: slugify, assignSlugs: assignSlugs, primaryPos: primaryPos, postedFromUrl: postedFromUrl, flagToName: flagToName, firstFlag: firstFlag, parsePost: parsePost, splitPosts: splitPosts, parseProfile: parseProfile, profileFromForm: profileFromForm, roleGroup: roleGroup, roleJa: roleJa, GROUP_JA: GROUP_JA, findRole: findRole, findTrait: findTrait, ROLES: ROLES, ROLE_GROUPS: ROLE_GROUPS, TRAITS: TRAITS, parsePositions: parsePositions, parseValue: parseValue, age: age, normalize: normalize, splitName: splitName, nowM: nowM, gainPct: gainPct, fmtM: fmtM, gainText: gainText, sortPlayers: sortPlayers, filterPlayers: filterPlayers, options: options };
+  return { POS_ORDER: POS_ORDER, clubColor: clubColor, ACCENTS: ACCENTS, ACCENT_NAMES: ACCENT_NAMES, SORTS: SORTS, slugify: slugify, assignSlugs: assignSlugs, primaryPos: primaryPos, postedFromUrl: postedFromUrl, flagToName: flagToName, firstFlag: firstFlag, parsePost: parsePost, splitPosts: splitPosts, parseProfile: parseProfile, profileFromForm: profileFromForm, roleGroup: roleGroup, roleJa: roleJa, phaseGroup: phaseGroup, GROUP_JA: GROUP_JA, findRole: findRole, findTrait: findTrait, ROLES: ROLES, ROLE_GROUPS: ROLE_GROUPS, TRAITS: TRAITS, parsePositions: parsePositions, parseValue: parseValue, age: age, normalize: normalize, splitName: splitName, nowM: nowM, gainPct: gainPct, fmtM: fmtM, gainText: gainText, sortPlayers: sortPlayers, filterPlayers: filterPlayers, options: options };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = N5;
 </script>
@@ -1880,9 +1883,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = N5;
     function phase(label, x, ph) {
       if (!x) return null;
       if (!x.role) return el('div', { class: 'rt-sec' }, el('div', { class: 'rt-label', text: label }), el('div', { class: 'rt-held', text: x.status === 'not_applicable' ? '対象外' : '判定保留' }));
-      var sub = x.secondary ? el('div', { class: 'rt-sub' }, '＋ ' + x.secondary, N5.roleJa(pr.group, ph, x.secondary) ? el('span', { class: 'rt-ja', text: '（' + N5.roleJa(pr.group, ph, x.secondary) + '）' }) : null) : null;
+      var sub = x.secondary ? el('div', { class: 'rt-sub' }, '＋ ' + x.secondary, N5.roleJa(N5.phaseGroup(pr, ph), ph, x.secondary) ? el('span', { class: 'rt-ja', text: '（' + N5.roleJa(N5.phaseGroup(pr, ph), ph, x.secondary) + '）' }) : null) : null;
       return el('div', { class: 'rt-sec' }, el('div', { class: 'rt-label', text: label }), el('div', { class: 'rt-role', text: x.role }),
-        N5.roleJa(pr.group, ph, x.role) ? el('div', { class: 'rt-ja', text: N5.roleJa(pr.group, ph, x.role) }) : null, sub);
+        N5.roleJa(N5.phaseGroup(pr, ph), ph, x.role) ? el('div', { class: 'rt-ja', text: N5.roleJa(N5.phaseGroup(pr, ph), ph, x.role) }) : null, sub);
     }
     var traits = pr.traits.length ? el('div', { class: 'rt-sec' }, el('div', { class: 'rt-label', text: 'TRAITS' }),
       el('div', { class: 'tags' }, pr.traits.map(function (t) { return el('span', { class: 'tag' + (N5.findTrait(t) ? '' : ' unk'), text: t }); }))) : null;
@@ -2309,6 +2312,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = N5;
 })();
 </script>
 <script src="league.js"></script>
+<script src="league-names.js"></script>
 <script src="league-types.js"></script>
 <script src="league-view.js"></script>
 <script src="board-config.js"></script>

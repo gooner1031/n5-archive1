@@ -1,12 +1,13 @@
 /* Premier League 2026/27: every player's stats and role type (view-league).
    league.js        window.N5_LEAGUE (FPL roster and this season's stats, updated daily by .github/workflows/pl-stats.yml)
+   league-names.js  window.N5_LEAGUE_NAMES (Japanese names, keyed by FPL code; edited by hand)
    league-types.js  window.N5_LEAGUE_TYPES (role types from the table, scripts/import_league.py), keyed by FPL code
    league-history.json  past Premier League seasons, loaded when a player page opens
    players.js       window.PLAYERS (players N5 introduced on X). Matched to the roster by `fpl` code or by name; the others
                     (outside the Premier League) join the list as "ext" players with their ROLE & TRAITS but no stats.
    Addresses: #premier (list), #premier/<player id> (player page; n5-<slug> for an ext player). Uses N5 (index.html) for the role dictionary. */
 (function () {
-  var L = window.N5_LEAGUE, N5 = window.N5, T = (window.N5_LEAGUE_TYPES || {}).types || {};
+  var L = window.N5_LEAGUE, N5 = window.N5, T = (window.N5_LEAGUE_TYPES || {}).types || {}, NM = (window.N5_LEAGUE_NAMES || {}).names || {};
   var view = document.getElementById('view-league');
   if (!L || !N5 || !view) return;
   function $(id) { return document.getElementById(id); }
@@ -51,7 +52,7 @@
     var t = T[String(d.fpl)] || {}, now = d.now || {};
     var shell = t.profile ? N5.normalize('x', { en: str(d.en), positions: Array.isArray(t.positions) ? t.positions : [], profile: t.profile }) : null;
     var p = {
-      id: str(d.id, 80), fpl: String(d.fpl || ''), en: str(d.en), short: str(d.short), ja: str(t.ja), club: d.club,
+      id: str(d.id, 80), fpl: String(d.fpl || ''), en: str(d.en), short: str(d.short), ja: str(NM[String(d.fpl)]) || str(t.ja), club: d.club,
       pos: POS.indexOf(d.pos) >= 0 ? d.pos : '', no: typeof d.no === 'number' ? d.no : null,
       born: /^\d{4}-\d{2}-\d{2}$/.test(d.born || '') ? d.born : '', joined: str(d.joined, 10),
       roles: Array.isArray(t.positions) ? t.positions.slice(0, 4) : [],
@@ -65,8 +66,8 @@
     p.group = p.profile ? p.profile.group : '';
     var pr = p.profile || {};
     p.hay = fold([p.en, p.short, p.ja, clubBy[p.club].en, clubBy[p.club].ja, clubBy[p.club].short, p.pos, p.roles.join(' '),
-      pr.inPos && [pr.inPos.role, pr.inPos.secondary, N5.roleJa(p.group, 'inPos', pr.inPos.role)].join(' '),
-      pr.outPos && [pr.outPos.role, pr.outPos.secondary, N5.roleJa(p.group, 'outPos', pr.outPos.role)].join(' '),
+      pr.inPos && [pr.inPos.role, pr.inPos.secondary, N5.roleJa(N5.phaseGroup(pr, 'inPos'), 'inPos', pr.inPos.role)].join(' '),
+      pr.outPos && [pr.outPos.role, pr.outPos.secondary, N5.roleJa(N5.phaseGroup(pr, 'outPos'), 'outPos', pr.outPos.role)].join(' '),
       (pr.traits || []).concat(p.traitCand).join(' ')].join(' '));
     return p;
   });
@@ -96,7 +97,7 @@
     if (hit) {
       hit.intro = tag(n);
       introProf[n.id] = hit;
-      if (!hit.ja && n.ja) hit.ja = n.ja;
+      if (n.ja) hit.ja = n.ja;
       if (!hit.profile && n.profile) { hit.profile = n.profile; hit.group = n.profile.group; }
       hit.hay += ' ' + fold(n.ja) + ' n5';
       return;
@@ -111,8 +112,8 @@
     x.intro = tag(n);
     introProf[n.id] = x;
     x.hay = fold([x.en, x.ja, x.clubJa, x.league, x.roles.join(' '), 'n5',
-      pr && pr.inPos && [pr.inPos.role, pr.inPos.secondary, N5.roleJa(x.group, 'inPos', pr.inPos.role)].join(' '),
-      pr && pr.outPos && [pr.outPos.role, pr.outPos.secondary, N5.roleJa(x.group, 'outPos', pr.outPos.role)].join(' '),
+      pr && pr.inPos && [pr.inPos.role, pr.inPos.secondary, N5.roleJa(N5.phaseGroup(pr, 'inPos'), 'inPos', pr.inPos.role)].join(' '),
+      pr && pr.outPos && [pr.outPos.role, pr.outPos.secondary, N5.roleJa(N5.phaseGroup(pr, 'outPos'), 'outPos', pr.outPos.role)].join(' '),
       pr && (pr.traits || []).join(' ')].join(' '));
     all.push(x);
   });
@@ -146,7 +147,7 @@
   /* The role in that phase, as main or secondary. */
   function hasRole(p, ph, key) {
     var i = key.indexOf('|'), g = key.slice(0, i), r = key.slice(i + 1), x = (p.profile || {})[ph];
-    return p.group === g && !!x && (x.role === r || x.secondary === r);
+    return N5.phaseGroup(p.profile, ph) === g && !!x && (x.role === r || x.secondary === r);
   }
   function filtered() {
     var q = fold(f.q).split(/\s+/).filter(Boolean);
@@ -173,7 +174,8 @@
     var parts = [], cand = false;
     ['inPos', 'outPos'].forEach(function (ph) {
       var x = pr[ph]; if (!x || !x.role) return;
-      parts.push(N5.roleJa(p.group, ph, x.role) || x.role);
+      var jr = N5.roleJa(N5.phaseGroup(pr, ph), ph, x.role) || x.role, fg = N5.phaseGroup(pr, ph);
+      parts.push(fg && fg !== p.group ? (GROUP_JA[fg] || fg) + 'の' + jr : jr);
       if (x.status === 'proxy_candidate') cand = true;
     });
     if (!parts.length) return null;
@@ -215,7 +217,7 @@
     return true;
   }
   function traitsOf(p) { return ((p.profile || {}).traits || []).concat(p.traitCand); }
-  function rolesOf(p, ph) { var x = (p.profile || {})[ph]; return x && x.role && p.group ? [x.role, x.secondary].filter(Boolean).map(function (r) { return p.group + '|' + r; }) : []; }
+  function rolesOf(p, ph) { var x = (p.profile || {})[ph], g = N5.phaseGroup(p.profile, ph); return x && x.role && g ? [x.role, x.secondary].filter(Boolean).map(function (r) { return g + '|' + r; }) : []; }
   /* A role key is "group|English role". */
   function roleLabel(ph, key) { var i = key.indexOf('|'), g = key.slice(0, i), r = key.slice(i + 1); return (N5.roleJa(g, ph, r) || r); }
   function roleGrp(key) { return GROUP_JA[key.slice(0, key.indexOf('|'))] || ''; }
@@ -365,13 +367,13 @@
     function phase(label, x, ph) {
       if (!x) return el('div', { class: 'rt-sec' }, el('div', { class: 'rt-label', text: label }), el('div', { class: 'rt-held', text: '未登録' }));
       if (!x.role) return el('div', { class: 'rt-sec' }, el('div', { class: 'rt-label', text: label }), el('div', { class: 'rt-held', text: x.status === 'not_applicable' ? '対象外' : '判定保留' }));
-      var ja = N5.roleJa(pr.group, ph, x.role), ja2 = x.secondary ? N5.roleJa(pr.group, ph, x.secondary) : '';
+      var pg = N5.phaseGroup(pr, ph), ja = N5.roleJa(pg, ph, x.role), ja2 = x.secondary ? N5.roleJa(pg, ph, x.secondary) : '';
       var cand = x.status === 'proxy_candidate';
       return el('div', { class: 'rt-sec' }, el('div', { class: 'rt-label' }, label,
           cand ? el('span', { class: 'lg-cand', text: '候補' + (p.conf[ph] ? '・信頼度 ' + p.conf[ph] : '') }) : null),
-        el('div', { class: 'rt-role' + (cand ? ' cand' : '') }, el('a', { class: 'lg-gl', href: glRole(pr.group, ph, x.role), text: x.role })),
+        el('div', { class: 'rt-role' + (cand ? ' cand' : '') }, el('a', { class: 'lg-gl', href: glRole(pg, ph, x.role), text: x.role })),
         ja ? el('div', { class: 'rt-ja', text: ja }) : null,
-        x.secondary ? el('div', { class: 'rt-sub' }, '＋ ', el('a', { class: 'lg-gl', href: glRole(pr.group, ph, x.secondary), text: x.secondary }), ja2 ? el('span', { class: 'rt-ja', text: '（' + ja2 + '）' }) : null) : null);
+        x.secondary ? el('div', { class: 'rt-sub' }, '＋ ', el('a', { class: 'lg-gl', href: glRole(pg, ph, x.secondary), text: x.secondary }), ja2 ? el('span', { class: 'rt-ja', text: '（' + ja2 + '）' }) : null) : null);
     }
     return el('section', { class: 'lg-box' }, head,
       el('div', { class: 'rt' }, phase('IN POSSESSION', pr.inPos, 'inPos'), phase('OUT OF POSSESSION', pr.outPos, 'outPos'),
@@ -440,18 +442,17 @@
       el('p', { class: 'lg-fine', text: 'プレミアリーグの成績だけです（他リーグ・カップ戦は含みません）。xG・xAと先発数は2022/23以降のみ。クラブ名はFPL公式データにないため載せていません。' }));
     return box;
   }
-  /* Players of a similar type: same position group, sharing a role in possession or out of possession.
+  /* Players of a similar type, sharing a role in possession or out of possession.
      Score: same main role in possession 3, out of possession 2, a secondary role in common 1, each trait in common 1. */
   function similar(p, max) {
-    var pr = p.profile; if (!pr || !p.group) return [];
-    function rs(x) { return x && x.role ? [x.role, x.secondary].filter(Boolean) : []; }
+    var pr = p.profile; if (!pr) return [];
     var tr = (pr.traits || []).concat(p.traitCand);
-    return all.filter(function (q) { return q !== p && q.profile && q.group === p.group; }).map(function (q) {
+    return all.filter(function (q) { return q !== p && q.profile; }).map(function (q) {
       var qp = q.profile, sc = 0, why = [];
       [['inPos', 3, '保持'], ['outPos', 2, '非保持']].forEach(function (ph) {
-        var a = pr[ph[0]], b = qp[ph[0]];
-        if (a && b && a.role && a.role === b.role) { sc += ph[1]; why.push(ph[2] + 'が同じ'); }
-        else if (rs(a).some(function (r) { return rs(b).indexOf(r) >= 0; })) { sc += 1; why.push(ph[2] + 'が近い'); }
+        var a = rolesOf(p, ph[0]), b = rolesOf(q, ph[0]);
+        if (a.length && b.length && a[0] === b[0]) { sc += ph[1]; why.push(ph[2] + 'が同じ'); }
+        else if (a.some(function (r) { return b.indexOf(r) >= 0; })) { sc += 1; why.push(ph[2] + 'が近い'); }
       });
       var common = (qp.traits || []).concat(q.traitCand).filter(function (t, i, arr) { return tr.indexOf(t) >= 0 && arr.indexOf(t) === i; });
       if (common.length) { sc += common.length; why.push('特性 ' + common.join('・')); }
@@ -475,7 +476,7 @@
         b.style.setProperty('--club', colorOf(q));
         return el('li', null, b);
       })),
-      el('p', { class: 'lg-fine', text: '同じポジション区分で、保持・非保持のロールと特性が重なる選手です。' }));
+      el('p', { class: 'lg-fine', text: '同じ区分のロール（ポジション別）と特性が重なる選手です。' }));
   }
   function introBox(p) {
     if (!p.intro) return null;
