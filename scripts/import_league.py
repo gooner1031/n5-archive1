@@ -12,9 +12,8 @@ Nothing is guessed: a name that is not in the dictionary is kept as typed and li
 a row whose club is not one of the 20 clubs is skipped and listed, and "判定保留" stays as held.
 
 A .csv of the N5 revision format ("改訂版": columns 選手, クラブ, 正規ポジション, 保持Role, 非保持Role, 保持採用方法 ...) is read too.
-It revises players that are already typed: position, group and the two roles are replaced (a role taken from another
-position group than the player's own, e.g. a CM judged with DM roles, carries that group in its "group" field), while each player's traits,
-trait candidates, Japanese name and minutes stay. A role whose 採用方法 rests on last season ("昨季…") is stored as a
+It revises players that are already typed: position, group, the two roles and (when the 特性 column is there) the traits are replaced (a role taken from another
+position group than the player's own, e.g. a CM judged with DM roles, carries that group in its "group" field), while the Japanese name and minutes stay (with no 特性 column the traits stay too). A role whose 採用方法 rests on last season ("昨季…") is stored as a
 candidate (proxy_candidate); one that rests on this season's play is stored as confirmed.
 
 A .json in the N5 type format (n5-big6-types-v1) is read too. --only=SB takes only that position group from it
@@ -334,8 +333,8 @@ def import_json(path, clubs, find, elsewhere, club_ja, types, skipped, warnings,
 
 
 # 表示ポジション / ロール判定グループ are in the later versions of the file: they win over 正規ポジション when present.
-OPTIONAL_REV = {"disp", "judge"}
-REV_COLUMNS = {"disp": "表示ポジション", "judge": "ロール判定グループ", "en": "選手", "club": "クラブ", "pos": "正規ポジション", "old": "旧主ポジション", "most": "先発最多位置",
+OPTIONAL_REV = {"disp", "judge", "traits", "trait_season"}
+REV_COLUMNS = {"traits": "特性", "trait_season": "特性参照シーズン", "disp": "表示ポジション", "judge": "ロール判定グループ", "en": "選手", "club": "クラブ", "pos": "正規ポジション", "old": "旧主ポジション", "most": "先発最多位置",
                "in": "保持Role", "in_group": "保持根拠ポジション群", "in_how": "保持採用方法", "in_season": "保持参照シーズン", "in_club": "保持根拠クラブ", "in_comp": "保持根拠大会",
                "out": "非保持Role", "out_group": "非保持根拠ポジション群", "out_how": "非保持採用方法", "out_season": "非保持参照シーズン", "out_club": "非保持根拠クラブ", "out_comp": "非保持根拠大会"}
 
@@ -398,11 +397,30 @@ def import_revision(header, rows, clubs, find, elsewhere, club_ja, types, skippe
             notes.insert(0, "ポジション %s → %s" % (c("old"), shown))
         old = types.get(str(player["fpl"])) or {}
         op = old.get("profile") or {}
+        traits, cands = op.get("traits", []), old.get("traitCand")
+        if "traits" in idx:
+            # Traits in the table replace the old ones. "—" = not enough basis (none). Traits read from last season's play are candidates.
+            names = []
+            for t in re.split(r"\s*[/／]\s*", c("traits")):
+                t = t.strip()
+                if t and t not in ("—", "-", "－"):
+                    f = find_trait(t)
+                    if not f:
+                        warnings.append("%s：辞書にない特性「%s」（そのまま入れました）" % (who, t))
+                    names.append(f or t)
+            names = names[:3]
+            season = c("trait_season")
+            if names and season and season != "2026/27":
+                traits, cands = [], names
+                notes.append("特性は昨季（%s）の記録から" % season)
+            else:
+                traits, cands = (names if season == "2026/27" else []), None
         entry = {"en": player["en"], "club": club, "ja": old.get("ja", ""), "positions": positions,
-                 "profile": {"group": group, "inPos": in_pos, "outPos": out_pos, "traits": op.get("traits", []), "note": "。".join(notes)}}
-        for k in ("traitCand", "min"):
-            if old.get(k) is not None:
-                entry[k] = old[k]
+                 "profile": {"group": group, "inPos": in_pos, "outPos": out_pos, "traits": traits, "note": "。".join(notes)}}
+        if cands:
+            entry["traitCand"] = cands
+        if old.get("min") is not None:
+            entry["min"] = old["min"]
         entry["asof"] = datetime.now(timezone.utc).strftime("%Y-%m-%d")
         types[str(player["fpl"])] = entry
         done += 1
