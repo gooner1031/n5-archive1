@@ -84,7 +84,7 @@ window.PLAYERS = [
         "Dribbler",
         "Tackling"
       ],
-      "note": "非保持ロールは暫定（FotMob 376分時点）"
+      "note": ""
     }
   },
   {
