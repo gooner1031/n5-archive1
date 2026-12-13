@@ -3,6 +3,48 @@
 // value / valueM: market value on the day N5 introduced the player. valueNow / valueNowM: latest value, typed by hand (optional).
 window.PLAYERS = [
   {
+    "id": "abde-ezzalzouli",
+    "ja": "アブデ・エザルズリ",
+    "en": "Abde Ezzalzouli",
+    "flag": "🇲🇦",
+    "natName": "モロッコ",
+    "heightCm": 177,
+    "foot": "R",
+    "born": "2001-12-17",
+    "club": "レアル・ベティス",
+    "clubFlag": "🇪🇸",
+    "league": "ラ・リーガ",
+    "postedAt": "2026-12-13T11:51:00.000Z",
+    "positions": [
+      "LW"
+    ],
+    "value": "",
+    "valueM": null,
+    "potential": 6,
+    "potentialMax": 8,
+    "blurb": "ネイマールのドリブルに憧れた少年が、いつしかサディオ・マネを思わせるゴール前への嗅覚を身につけていた。",
+    "url": "https://x.com/N5Scouting/status/2132081084938756490",
+    "accent": "green",
+    "createdAt": "2026-12-13T12:10:00.000Z",
+    "profile": {
+      "group": "WG",
+      "inPos": {
+        "status": "confirmed",
+        "role": "Ball-Carrying Winger",
+        "secondary": "Wide Playmaker"
+      },
+      "outPos": {
+        "status": "confirmed",
+        "role": "Outlet Winger",
+        "secondary": ""
+      },
+      "traits": [
+        "Aerial Dominance"
+      ],
+      "note": ""
+    }
+  },
+  {
     "id": "5721vu0isto93pq5vvrt",
     "ja": "スズキ・ザイオン",
     "en": "Zion Suzuki",
