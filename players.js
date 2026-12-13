@@ -3,6 +3,91 @@
 // value / valueM: market value on the day N5 introduced the player. valueNow / valueNowM: latest value, typed by hand (optional).
 window.PLAYERS = [
   {
+    "id": "abde-ezzalzouli",
+    "ja": "アブデ・エザルズリ",
+    "en": "Abde Ezzalzouli",
+    "flag": "🇲🇦",
+    "natName": "モロッコ",
+    "heightCm": 177,
+    "foot": "R",
+    "born": "2001-12-17",
+    "club": "レアル・ベティス",
+    "clubFlag": "🇪🇸",
+    "league": "ラ・リーガ",
+    "postedAt": "2026-12-13T11:51:00.000Z",
+    "positions": [
+      "LW"
+    ],
+    "value": "",
+    "valueM": null,
+    "potential": 6,
+    "potentialMax": 8,
+    "blurb": "ネイマールのドリブルに憧れた少年が、いつしかサディオ・マネを思わせるゴール前への嗅覚を身につけていた。",
+    "url": "https://x.com/N5Scouting/status/2132081084938756490",
+    "accent": "green",
+    "createdAt": "2026-12-13T12:10:00.000Z",
+    "profile": {
+      "group": "WG",
+      "inPos": {
+        "status": "confirmed",
+        "role": "Ball-Carrying Winger",
+        "secondary": "Wide Playmaker"
+      },
+      "outPos": {
+        "status": "confirmed",
+        "role": "Outlet Winger",
+        "secondary": ""
+      },
+      "traits": [
+        "Aerial Dominance"
+      ],
+      "note": ""
+    }
+  },
+  {
+    "id": "owen-emeka",
+    "ja": "オーウェン・エメカ",
+    "en": "Owen Emeka",
+    "flag": "🇪🇸",
+    "natName": "スペイン",
+    "heightCm": 191,
+    "foot": "R",
+    "born": "2009-04-18",
+    "club": "グラナダ",
+    "clubFlag": "🇪🇸",
+    "league": "ラ・リーガ2",
+    "postedAt": "2026-12-12T12:17:00.000Z",
+    "positions": [
+      "RW"
+    ],
+    "value": "",
+    "valueM": null,
+    "potential": 4,
+    "potentialMax": 8,
+    "blurb": "右でSBに仕掛け、中央では最終ラインの背後を取る。スペイン2部で放ったシュート8本はすべてボックス内。17歳にして左右の足で1点ずつ決めている。",
+    "url": "https://x.com/N5Scouting/status/2131725033655689310",
+    "accent": "red",
+    "createdAt": "2026-12-13T12:15:00.000Z",
+    "profile": {
+      "group": "WG",
+      "inPos": {
+        "status": "confirmed",
+        "role": "Ball-Carrying Winger",
+        "secondary": ""
+      },
+      "outPos": {
+        "status": "confirmed",
+        "role": "Tracking Winger",
+        "secondary": ""
+      },
+      "traits": [
+        "Dribbler",
+        "Tackling"
+      ],
+      "note": ""
+    }
+  },
+  {
     "id": "5721vu0isto93pq5vvrt",
     "ja": "スズキ・ザイオン",
     "en": "Zion Suzuki",
