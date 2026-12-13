@@ -29,6 +29,7 @@ window.N5_CLUBS = [
   [["athleticclub","athleticbilbao","アスレティック"],"#e5302b"],
   [["villarreal","ビジャレアル"],"#f5d90a"],
   [["realbetis","betis","ベティス"],"#2fb45a"],
+  [["granada","グラナダ"],"#e5302b"],
   [["valencia","バレンシア"],"#f08a1c"],
   [["bayernmunich","bayern","バイエルン"],"#e0243a"],
   [["dortmund","ドルトムント"],"#fde100"],

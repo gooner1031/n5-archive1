@@ -45,6 +45,49 @@ window.PLAYERS = [
     }
   },
   {
+    "id": "owen-emeka",
+    "ja": "オーウェン・エメカ",
+    "en": "Owen Emeka",
+    "flag": "🇪🇸",
+    "natName": "スペイン",
+    "heightCm": 191,
+    "foot": "R",
+    "born": "2009-04-18",
+    "club": "グラナダ",
+    "clubFlag": "🇪🇸",
+    "league": "ラ・リーガ2",
+    "postedAt": "2026-12-12T12:17:00.000Z",
+    "positions": [
+      "RW"
+    ],
+    "value": "",
+    "valueM": null,
+    "potential": 4,
+    "potentialMax": 8,
+    "blurb": "右でSBに仕掛け、中央では最終ラインの背後を取る。スペイン2部で放ったシュート8本はすべてボックス内。17歳にして左右の足で1点ずつ決めている。",
+    "url": "https://x.com/N5Scouting/status/2131725033655689310",
+    "accent": "red",
+    "createdAt": "2026-12-13T12:15:00.000Z",
+    "profile": {
+      "group": "WG",
+      "inPos": {
+        "status": "confirmed",
+        "role": "Ball-Carrying Winger",
+        "secondary": ""
+      },
+      "outPos": {
+        "status": "confirmed",
+        "role": "Tracking Winger",
+        "secondary": ""
+      },
+      "traits": [
+        "Dribbler",
+        "Tackling"
+      ],
+      "note": "非保持ロールは暫定（FotMob 376分時点）"
+    }
+  },
+  {
     "id": "5721vu0isto93pq5vvrt",
     "ja": "スズキ・ザイオン",
     "en": "Zion Suzuki",
