@@ -56,6 +56,7 @@ window.N5_CLUBS = [
   [["ajax","アヤックス"],"#e5262b"],
   [["psv","アイントホーフェン"],"#e5262b"],
   [["feyenoord","フェイエノールト"],"#e5262b"],
+  [["twente","fctwente","トゥウェンテ"],"#e5262b"],
   [["clubbrugge","クラブブルッヘ","ブルージュ","brugge"],"#3a86f0"],
   [["anderlecht","アンデルレヒト"],"#9b5de5"],
   [["celtic","セルティック"],"#1fb06a"],
