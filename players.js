@@ -3,6 +3,48 @@
 // value / valueM: market value on the day N5 introduced the player. valueNow / valueNowM: latest value, typed by hand (optional).
 window.PLAYERS = [
   {
+    "id": "ruud-nijstad",
+    "ja": "ルート・ナイスタット",
+    "en": "Ruud Nijstad",
+    "flag": "🇳🇱",
+    "natName": "オランダ",
+    "heightCm": 195,
+    "foot": "L",
+    "born": "2008-01-17",
+    "club": "FCトゥウェンテ",
+    "clubFlag": "🇳🇱",
+    "league": "エールディビジ",
+    "postedAt": "2026-12-15T12:24:00.000Z",
+    "positions": [
+      "CB"
+    ],
+    "value": "€18M",
+    "valueM": 18,
+    "potential": 6,
+    "potentialMax": 8,
+    "blurb": "10月と11月のリーグ戦585分、被ドリブル突破ゼロ。今度は誰が、この左足を止めに出るのか。",
+    "url": "https://x.com/N5Scouting/status/2132813940531089886",
+    "accent": "red",
+    "createdAt": "2026-12-15T12:45:00.000Z",
+    "profile": {
+      "group": "CB",
+      "inPos": {
+        "status": "confirmed",
+        "role": "Ball-Carrying Centre-Back",
+        "secondary": ""
+      },
+      "outPos": {
+        "status": "confirmed",
+        "role": "Stopper",
+        "secondary": ""
+      },
+      "traits": [
+        "Distribution Accuracy"
+      ],
+      "note": "左CBから相手の一列目を越え、空いた味方へ左足で届ける。守備では11月の地上戦11回で8勝。"
+    }
+  },
+  {
     "id": "abde-ezzalzouli",
     "ja": "アブデ・エザルズリ",
     "en": "Abde Ezzalzouli",
