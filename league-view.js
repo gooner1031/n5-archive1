@@ -98,7 +98,14 @@
       hit.intro = tag(n);
       introProf[n.id] = hit;
       if (n.ja) hit.ja = n.ja;
-      if (!hit.profile && n.profile) { hit.profile = n.profile; hit.group = n.profile.group; }
+      /* N5's own ROLE & TRAITS post wins over the type table (which may hold only last season's proxy). */
+      if (n.profile) {
+        var np = n.profile;
+        hit.profile = np; hit.group = np.group; hit.traitCand = [];
+        hit.hay += ' ' + fold([np.inPos && [np.inPos.role, np.inPos.secondary, N5.roleJa(N5.phaseGroup(np, 'inPos'), 'inPos', np.inPos.role)].join(' '),
+          np.outPos && [np.outPos.role, np.outPos.secondary, N5.roleJa(N5.phaseGroup(np, 'outPos'), 'outPos', np.outPos.role)].join(' '),
+          (np.traits || []).join(' ')].join(' '));
+      }
       hit.hay += ' ' + fold(n.ja) + ' n5';
       return;
     }
