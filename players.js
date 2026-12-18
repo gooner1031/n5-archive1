@@ -3,6 +3,50 @@
 // value / valueM: market value on the day N5 introduced the player. valueNow / valueNowM: latest value, typed by hand (optional).
 window.PLAYERS = [
   {
+    "id": "declan-rice",
+    "ja": "デクラン・ライス",
+    "en": "Declan Rice",
+    "flag": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+    "natName": "イングランド",
+    "heightCm": 188,
+    "foot": "R",
+    "born": "1999-01-14",
+    "club": "アーセナル",
+    "clubFlag": "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
+    "league": "プレミアリーグ",
+    "postedAt": "2026-12-17T22:52:12.000Z",
+    "positions": [
+      "CM"
+    ],
+    "value": "€106M",
+    "valueM": 106,
+    "potential": 8,
+    "potentialMax": 8,
+    "blurb": "相手の縦パスを断ち、そのまま大股で中盤を駆け上がる。中盤の底から長短のパスで試合を操り、ひとたびボールが止まれば右足一本で勝負を決める。",
+    "url": "https://x.com/N5Scouting/status/2133696792000676260",
+    "accent": "red",
+    "createdAt": "2026-12-17T23:20:00.000Z",
+    "profile": {
+      "group": "CM",
+      "inPos": {
+        "status": "confirmed",
+        "role": "Controller",
+        "secondary": ""
+      },
+      "outPos": {
+        "status": "confirmed",
+        "role": "Screening Midfielder",
+        "secondary": ""
+      },
+      "traits": [
+        "Chance Creator",
+        "Line Breaker",
+        "Ball Security"
+      ],
+      "note": "中盤の底で味方からボールを引き取り、攻撃の速度と方向を決めるコントローラーだ。ボールを失いにくく、相手の守備ラインを越えるパスを90分あたり20.3本供給する。前線の選手を次の局面へ送り出すだけでなく、自らラストパスでシュートの機会まで作り出す。"
+    }
+  },
+  {
     "id": "ruud-nijstad",
     "ja": "ルート・ナイスタット",
     "en": "Ruud Nijstad",
