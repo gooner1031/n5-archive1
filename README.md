@@ -67,14 +67,18 @@ N5のタイプ分けJSON（`n5-big6-types-v1`）もそのまま取り込めま�
 文字は Noto Sans JP（本文）と Barlow Condensed（名前・数字）の2種類。クラブカラーはカード上端や左端の細い線だけに使います。
 
 ### ロールと特性の判定し直し
-ScoutingStats の数値（`n5-big6-types-v1` の `raw`）から `scripts/N5_RULES.md` の基準で判定します。
+ScoutingStats の数値から `scripts/N5_RULES.md` の基準で判定します（約10分。ネットワーク設定で scoutingstats.ai の許可が必要）。
 
 ```
-python3 scripts/judge.py ScoutingStatsのデータ.json -o 判定.json
+python3 scripts/fetch_scoutingstats.py data.json    # robots.txt で許可されたデータだけを、間隔を空けて取得
+python3 scripts/judge.py data.json -o 判定.json       # players.js の紹介選手も書き換える
 python3 scripts/import_league.py 判定.json --replace
 ```
 
-検索一覧にない数値（Challenges won、Ball recoveries、Offsides provoked、Last-man tackles、High claims、Saves inside the box）を使う特性は付きません。
+- プレミアの選手：ロールは同じポジション900分以上の中で順位化し、特性は選手ページのパーセンタイル（300分以上）を使います。
+- 今季900分未満：前季（900分以上）の一覧の数値で判定し、メモに書きます。一覧にない数値（パス関与率、ファイナルサードへのパス、ロングボール成功率など）が要る保持ロールは保留です。
+- プレミア以外の紹介選手：リーグ全体の数値が取れないため、選手ページのパーセンタイルから出した「候補」になります。
+- 回数が0の項目は、ページのパーセンタイルが高くても特性にしません。
 
 ## 掲示板（board.js・board-config.js・firestore.rules）
 ニックネームだけで誰でも書き込める掲示板です。種類は「語り合う」と「紹介リクエスト」。保存先は Firebase Firestore（無料の Spark プラン）。`board-config.js` の `firebase` が `null` のあいだは「準備中」の案内が出ます。
