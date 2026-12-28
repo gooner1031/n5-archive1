@@ -37,7 +37,7 @@
 :root{
   --bg:#f4f1ea; --surface:#fffdf8; --surface-2:#ece8dd; --surface-3:#dcd7ca;
   --line:rgba(21,23,26,.09); --line-2:rgba(21,23,26,.2); --ink:#15171a;
-  --text:#15171a; --text-2:#545b63; --text-3:#8b9096; --red:#d93a2b;
+  --text:#15171a; --text-2:#545b63; --text-3:#8b9096; --red:#d93a2b; --prov:#a85a00;
   --lime:#c6f432; --lime-ink:#15171a; --lime-soft:rgba(198,244,50,.32);
   --sans:'Noto Sans JP',system-ui,-apple-system,'Hiragino Sans',sans-serif;
   --num:'Barlow Condensed','Noto Sans JP',sans-serif;
@@ -420,8 +420,8 @@ dialog::backdrop{background:rgba(21,23,26,.45)}
 .lg-name b{display:flex;align-items:center;min-width:0}
 .lg-name b>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lg-type{display:block;margin-top:3px;font:700 12px/1.3 var(--sans);color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lg-type.cand{color:var(--text-2)}
-.lg-type i{font-style:normal;margin-left:6px;padding:1px 4px;border-radius:4px;border:1px solid var(--line-2);font-size:10px;color:var(--text-2)}
+.lg-type .prov{color:var(--prov)}
+.lg-type i{font-style:normal;margin-left:6px;padding:1px 4px;border-radius:4px;border:1px solid var(--prov);font-size:10px;color:var(--prov)}
 .lg-why{display:block;margin-top:2px;font-size:11px;color:var(--text-3)}
 .lg-sim{box-shadow:none;border:1px solid var(--line)}
 .lg-intro{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:var(--r-md);background:var(--lime-soft);box-shadow:inset 0 0 0 1.5px var(--ink);color:inherit;text-decoration:none}
@@ -487,7 +487,8 @@ dialog::backdrop{background:rgba(21,23,26,.45)}
 .lg-table tbody tr+tr td,.lg-table tbody tr+tr th{border-top:1px solid var(--line)}
 .lg-table tfoot td,.lg-table tfoot th{border-top:1.5px solid var(--ink);background:var(--lime-soft)}
 .lg-cand{display:inline-block;margin-left:8px;padding:2px 6px;border-radius:5px;box-shadow:inset 0 0 0 1px var(--line-2);font:700 10px/1.3 var(--sans);letter-spacing:0;color:var(--text-2);vertical-align:1px}
-.rt-role.cand{color:var(--text-2)}
+.rt-role.cand,.rt-role.cand + .rt-ja{color:var(--prov)}
+.rt-label .lg-cand{box-shadow:inset 0 0 0 1px var(--prov);color:var(--prov)}
 .tag.lg-tag-cand{background:transparent;box-shadow:inset 0 0 0 1px var(--line-2);border:1px dashed transparent}
 .lg-typed.cand{background:transparent;box-shadow:inset 0 0 0 1px var(--line-2);color:var(--text-2)}
 @media (max-width:600px){#wheelDlg{height:fit-content;margin:auto 0 0;border-radius:20px 20px 0 0}}
@@ -814,10 +815,10 @@ dialog::backdrop{background:rgba(21,23,26,.45)}
         <div class="field"><label for="f_rin2">サブ（任意）</label><input id="f_rin2" list="roleList" autocomplete="off"></div>
       </div>
       <div class="grid2">
-        <div class="field"><label for="f_rout">OUT OF POSSESSION</label><input id="f_rout" list="roleList" autocomplete="off" placeholder="例：Pressing Winger"></div>
+        <div class="field"><label for="f_rout">OUT OF POSSESSION</label><input id="f_rout" list="roleList" autocomplete="off" placeholder="例：Pressing"></div>
         <div class="field"><label for="f_rout2">サブ（任意）</label><input id="f_rout2" list="roleList" autocomplete="off"></div>
       </div>
-      <div class="field"><label for="f_traits">TRAITS（英字・最大3つ）</label><input id="f_traits" autocomplete="off" placeholder="例：Goal Threat / Dribbler / Box Threat"></div>
+      <div class="field"><label for="f_traits">TRAITS（英字・最大3つ＋Durability）</label><input id="f_traits" autocomplete="off" placeholder="例：Goal Threat / Dribbler / Durability"></div>
       <div class="field"><label for="f_pnote">判定の根拠（任意）</label><textarea id="f_pnote"></textarea></div>
       <div class="field"><label for="f_purl">第2ポストのURL（任意）</label><input id="f_purl" type="url" inputmode="url" autocomplete="off" placeholder="https://x.com/N5Scouting/status/…"></div>
       <div class="note">判定できないときは「判定保留」と入力します。ロールが分からない選手は空欄のままにします。</div>
@@ -973,30 +974,37 @@ var N5 = (function () {
   }
 
   /* ---------- ROLE & TRAITS (the second post of a thread) ----------
-     Dictionary: role_dictionary.json (2026-12-09). The English name is the official one; the Japanese name is a small helper shown under it.
-     Traits are English only, at most 3. Nothing here guesses a role for a player: a missing role stays missing. */
+     Dictionary: scripts/N5_RULES.md (the N5 judging rules). The English name is the official one; the Japanese name is a small helper shown under it.
+     Traits are English only, at most 3 plus Durability. Nothing here guesses a role for a player: a missing role stays missing. */
   var ROLES = {
-    'GK': { inPos: [["Ball-Playing Goalkeeper", "ビルドアップGK"], ["Direct Goalkeeper", "ダイレクトGK"], ["Balanced Goalkeeper", "バランス型GK", 1]],
-      outPos: [["Traditional Goalkeeper", "クラシカルGK"], ["Sweeper Keeper", "スイーパーキーパー"]] },
-    'CB': { inPos: [["Ball-Playing Centre-Back", "ボールプレイングCB"], ["Ball-Carrying Centre-Back", "ボールキャリーCB"], ["Circulating Centre-Back", "サーキュレーションCB"], ["Complete Centre-Back", "コンプリートCB", 1]],
-      outPos: [["Stopper", "ストッパー"], ["Covering Centre-Back", "カバーリングCB"], ["Box Defender", "ボックスディフェンダー"]] },
-    'SB': { inPos: [["Overlapping Full-Back", "オーバーラップSB"], ["Penetrating Full-Back", "アタッキングSB"], ["Inverted Full-Back", "インバーテッドSB"], ["Holding Full-Back", "ホールディングSB"], ["Complete Full-Back", "コンプリートSB", 1]],
-      outPos: [["Pressing Full-Back", "プレッシングSB"], ["Covering Full-Back", "カバーリングSB"], ["Balanced Full-Back", "バランス型SB", 1], ["Defensive Versatility", "ディフェンシブオールラウンダー", 1]] },
-    'DM': { inPos: [["Deep-Lying Playmaker", "ディーププレイメーカー"], ["Ball Carrier", "ボールキャリアー"], ["Recycler", "リサイクラー"], ["Complete Defensive Midfielder", "コンプリートDM", 1]],
-      outPos: [["Anchor", "アンカー"], ["Ball Winner", "ボールウィナー"], ["Balanced Midfielder", "バランス型DM", 1], ["Defensive Versatility", "ディフェンシブオールラウンダー", 1]] },
-    'CM': { inPos: [["Controller", "コントローラー"], ["Ball Carrier", "ボールキャリアー"], ["Creator", "チャンスメイカー"], ["Box Crasher", "ボックスクラッシャー"], ["Complete Midfielder", "コンプリートCM", 1]],
-      outPos: [["Screening Midfielder", "スクリーナー"], ["Ball Winner", "ボールウィナー"], ["Balanced Midfielder", "バランス型CM", 1], ["Defensive Versatility", "ディフェンシブオールラウンダー", 1]] },
-    'IH/AM': { inPos: [["Creator", "チャンスメイカー"], ["Orchestrator", "オーケストレーター"], ["Box Crasher", "ボックスクラッシャー"], ["Ball Carrier", "ボールキャリアー"], ["Complete Attacking Midfielder", "コンプリートAM", 1]],
-      outPos: [["Pressing Midfielder", "プレッサー"], ["Screening Midfielder", "スクリーナー"], ["Balanced Midfielder", "バランス型AM", 1], ["Defensive Versatility", "ディフェンシブオールラウンダー", 1]] },
-    'WB/SH': { inPos: [["Crossing Wide Player", "クロッサー"], ["Ball-Carrying Wide Player", "ワイドキャリアー"], ["Linking Wide Player", "リンクマン"], ["Box-Running Wide Player", "ボックスランナー"], ["Complete Wide Player", "コンプリートワイド", 1]],
-      outPos: [["Pressing Wide Player", "ワイドプレッサー"], ["Tracking Wide Player", "トラッカー"], ["Screening Wide Player", "スクリーナー"], ["Balanced Wide Player", "バランス型ワイド", 1], ["Defensive Versatility", "ディフェンシブオールラウンダー", 1]] },
-    'WG': { inPos: [["Traditional Winger", "クラシカルウインガー"], ["Inside Forward", "インサイドフォワード"], ["Wide Playmaker", "ワイドプレイメーカー"], ["Ball-Carrying Winger", "キャリーウインガー"], ["Complete Winger", "コンプリートウインガー", 1]],
-      outPos: [["Pressing Winger", "プレッシングウインガー"], ["Tracking Winger", "トラッキングウインガー"], ["Balanced Winger", "バランス型WG", 1], ["Outlet Winger", "アウトレットウインガー"], ["Defensive Versatility", "ディフェンシブオールラウンダー", 1]] },
-    'CF': { inPos: [["Finisher", "フィニッシャー"], ["Target Forward", "ターゲットマン"], ["Linking Forward", "リンクフォワード"], ["Complete Forward", "コンプリートFW", 1]],
-      outPos: [["Pressing Forward", "プレッシングFW"], ["Screening Forward", "スクリーニングFW"], ["Balanced Forward", "バランス型FW", 1], ["Outlet Forward", "アウトレットFW"], ["Defensive Versatility", "ディフェンシブオールラウンダー", 1]] }
+    'GK': { inPos: [["Ball-Playing", "ビルドアップGK"], ["Balanced", "バランス型GK"], ["Direct", "ダイレクトGK"]],
+      outPos: [] },
+    'CB': { inPos: [["Ball-Playing", "ボールプレイング"], ["Circulating", "サーキュレーション"], ["Ball-Carrying", "ボールキャリー"], ["Complete", "コンプリート"]],
+      outPos: [["Stopper", "ストッパー"], ["Covering", "カバーリング"], ["Box Defender", "ボックスディフェンダー"]] },
+    'SB': { inPos: [["Overlapping", "オーバーラップ"], ["Penetrating", "アタッキング"], ["Inverted", "インバーテッド"], ["Holding", "ホールディング"], ["Complete", "コンプリート"]],
+      outPos: [["Pressing", "プレッシング"], ["Covering", "カバーリング"]] },
+    'DM': { inPos: [["Deep-Lying Playmaker", "ディーププレイメーカー"], ["Ball Carrier", "ボールキャリアー"], ["Recycler", "リサイクラー"], ["Complete", "コンプリート"]],
+      outPos: [["Anchor", "アンカー"], ["Ball Winner", "ボールウィナー"]] },
+    'CM': { inPos: [["Controller", "コントローラー"], ["Ball Carrier", "ボールキャリアー"], ["Creator", "チャンスメイカー"], ["Box Crasher", "ボックスクラッシャー"], ["Complete", "コンプリート"]],
+      outPos: [["Screening", "スクリーニング"], ["Ball Winner", "ボールウィナー"]] },
+    'IH/AM': { inPos: [["Creator", "チャンスメイカー"], ["Orchestrator", "オーケストレーター"], ["Box Crasher", "ボックスクラッシャー"], ["Ball Carrier", "ボールキャリアー"], ["Complete", "コンプリート"]],
+      outPos: [["Pressing", "プレッシング"], ["Screening", "スクリーニング"]] },
+    'WB/SH': { inPos: [["Crossing Wide Player", "クロッサー"], ["Ball-Carrying", "ワイドキャリアー"], ["Linking", "リンクマン"], ["Box-Running", "ボックスランナー"], ["Complete", "コンプリート"]],
+      outPos: [["Pressing", "プレッシング"], ["Screening", "スクリーニング"]] },
+    'WG': { inPos: [["Traditional Winger", "クラシカルウインガー"], ["Inside Forward", "インサイドフォワード"], ["Wide Playmaker", "ワイドプレイメーカー"], ["Ball-Carrying Winger", "キャリーウインガー"], ["Complete", "コンプリート"]],
+      outPos: [["Pressing", "プレッシング"], ["Screening", "スクリーニング"]] },
+    'CF': { inPos: [["Target Forward", "ターゲットマン"], ["Linking Forward", "リンクフォワード"], ["Finisher", "フィニッシャー"], ["Complete", "コンプリート"]],
+      outPos: [["Pressing", "プレッシング"], ["Screening", "スクリーニング"]] }
   };
-  var TRAITS = ["Shot Stopper", "Goal Preventer", "Close-range Saver", "Penalty Saver", "Cross Commander", "Aerial Command", "Sweeping", "Distribution Accuracy", "Long Distribution", "Chance Initiator", "1v1 Specialist", "High Save Rate", "Short Distribution", "Direct Distribution", "Accurate Long Passing", "Penalty Stopper", "Aerial Dominance", "Ground Duel Specialist", "Ground Duel", "1v1 Defender", "Tackling", "Aggressive", "Anticipation", "Ball Recovery", "Interception", "Shot Blocking", "Clearance", "Recovery Pace", "Defensive Discipline", "Defensive Intensity", "Pressing Intensity", "Speed", "Defends the Box", "Ball Security", "Ball Retention", "Progressive Passing", "Progressive Passer", "Long Pass Specialist", "Press Resistance", "Creative Passing", "Line Breaker", "Chance Creation", "Chance Creator", "Crosser", "Accurate Crosser", "Crossing Specialist", "Early Crosser", "Cutback Delivery", "Ball Carrying", "Progressive Carrying", "Progressive Carrier", "Dribbler", "High Dribble Success", "Box-to-Box", "Goal Threat", "Box Threat", "Elite Finisher", "Long Shot", "Long-Range Shooting", "Frequent Box Reception", "Set-Piece Threat"];
+  var TRAITS = ["Defensive Wall", "Ball Hunter", "Dominant Force", "Master Passer", "Chief Creator", "Deadly Finisher", "1v1 Defender", "Tackling", "Interceptions", "Ball Recovery", "Hard to Beat", "Last-Line Defender", "Clearances", "Offside Trap", "Disciplined Defender", "Defensive Work Rate", "Ground Duel Winner", "Aerial Dominance", "Long Passing", "Final-Third Passer", "Ball Retention", "High Involvement", "Chance Creator", "Assist Provider", "Accurate Crosser", "Dribbler", "Elite Dribbler", "Draws Fouls", "Goal Threat", "Finisher", "Elite Finisher", "Shot Placement", "Durability", "Shot Stopper", "Close-Range Saves", "High Claims", "Accurate Passer"];
   var ROLE_GROUPS = Object.keys(ROLES);
+  /* Names used before the current rules that mean the same role, so older ROLE & TRAITS posts still read. */
+  var ROLE_ALIASES = { 'Ball-Playing Goalkeeper': 'Ball-Playing', 'Direct Goalkeeper': 'Direct', 'Balanced Goalkeeper': 'Balanced',
+    'Ball-Playing Centre-Back': 'Ball-Playing', 'Circulating Centre-Back': 'Circulating', 'Ball-Carrying Centre-Back': 'Ball-Carrying', 'Covering Centre-Back': 'Covering',
+    'Overlapping Full-Back': 'Overlapping', 'Penetrating Full-Back': 'Penetrating', 'Inverted Full-Back': 'Inverted', 'Holding Full-Back': 'Holding',
+    'Pressing Full-Back': 'Pressing', 'Covering Full-Back': 'Covering', 'Screening Midfielder': 'Screening', 'Pressing Midfielder': 'Pressing',
+    'Ball-Carrying Wide Player': 'Ball-Carrying', 'Linking Wide Player': 'Linking', 'Box-Running Wide Player': 'Box-Running',
+    'Pressing Winger': 'Pressing', 'Pressing Forward': 'Pressing', 'Screening Forward': 'Screening', 'Pressing Wide Player': 'Pressing', 'Screening Wide Player': 'Screening' };
   var GROUP_JA = { 'GK': 'GK', 'CB': 'センターバック', 'SB': 'サイドバック', 'DM': '守備的MF', 'CM': 'セントラルMF', 'IH/AM': '攻撃的MF', 'WB/SH': 'ウイングバック', 'WG': 'ウイング', 'CF': 'センターフォワード' };
   var ROLE_STATUSES = ['confirmed', 'proxy_candidate', 'insufficient_data', 'not_applicable'];
   var POS_GROUP = { GK:'GK', CB:'CB', LCB:'CB', RCB:'CB', SB:'SB', LSB:'SB', LB:'SB', RSB:'SB', RB:'SB', DM:'DM', CM:'CM', AM:'IH/AM', IH:'IH/AM',
@@ -1016,10 +1024,11 @@ var N5 = (function () {
   function findRole(group, phase, name) {
     var k = rkey(name);
     if (!k) return null;
+    Object.keys(ROLE_ALIASES).some(function (old) { if (rkey(old) !== k) return false; k = rkey(ROLE_ALIASES[old]); return true; });
     var order = group && ROLES[group] ? [group].concat(ROLE_GROUPS.filter(function (g) { return g !== group; })) : ROLE_GROUPS;
     for (var i = 0; i < order.length; i++) {
       var list = ROLES[order[i]][phase] || [];
-      for (var j = 0; j < list.length; j++) if (rkey(list[j][0]) === k || rkey(list[j][1]) === k) return { english: list[j][0], japanese: list[j][1], group: order[i], derived: !!list[j][2] };
+      for (var j = 0; j < list.length; j++) if (rkey(list[j][0]) === k || rkey(list[j][1]) === k) return { english: list[j][0], japanese: list[j][1], group: order[i], derived: list[j][0] === 'Complete' };
     }
     return null;
   }
@@ -1027,6 +1036,11 @@ var N5 = (function () {
     var k = rkey(name);
     for (var i = 0; i < TRAITS.length; i++) if (rkey(TRAITS[i]) === k) return TRAITS[i];
     return null;
+  }
+  /* At most 3 traits; Durability is shown on top of them. */
+  function capTraits(list) {
+    var main = list.filter(function (t) { return t !== 'Durability'; }).slice(0, 3);
+    return list.indexOf('Durability') >= 0 ? main.concat('Durability') : main;
   }
   /* Japanese helper name for a stored role, read from the dictionary for the player's group ("" when the role is not in it). */
   function roleJa(group, phase, english) { var r = findRole(group, phase, english); return r ? r.japanese : ''; }
@@ -1092,8 +1106,9 @@ var N5 = (function () {
       });
       out[ph] = { status: 'confirmed', role: got[0], secondary: got[1] || '' };
     });
-    if (traitNames.length > 3) warn.push('Traitsは最大3つです。最初の3つだけ入れました');
-    out.traits = traitNames.slice(0, 3).map(function (t) { var c = findTrait(t); if (!c) warn.push('辞書にないTrait：' + t); return c || t; });
+    var found = traitNames.map(function (t) { var c = findTrait(t); if (!c) warn.push('辞書にないTrait：' + t); return c || t; });
+    out.traits = capTraits(found);
+    if (out.traits.length < found.length) warn.push('Traitsは最大3つ（Durabilityは別）です。最初の3つだけ入れました');
     out.note = note.join('\n').trim();
     return { profile: out, warnings: warn };
   }
@@ -1108,7 +1123,8 @@ var N5 = (function () {
       var r = findRole(group, phase, name), s = sub ? findRole(group, phase, sub) : null;
       return { status: 'confirmed', role: r ? r.english : name, secondary: sub ? (s ? s.english : sub) : '' };
     }
-    var traits = String(f.traits || '').split(/\s*[\/／,、・\n]\s*/).map(function (t) { t = t.trim(); return findTrait(t) || t; }).filter(Boolean).slice(0, 3);
+    var traits = String(f.traits || '').split(/\s*[\/／,、・\n]\s*/).map(function (t) { t = t.trim(); return findTrait(t) || t; }).filter(Boolean);
+    traits = capTraits(traits);
     var url = str(f.url, 500);
     var p = { group: group, inPos: ph(f.rin, f.rin2, 'inPos'), outPos: ph(f.rout, f.rout2, 'outPos'), traits: traits, note: str(f.note, 1500), url: /^https?:\/\//i.test(url) ? url : '' };
     return p.inPos || p.outPos || p.traits.length ? p : null;
@@ -1128,7 +1144,7 @@ var N5 = (function () {
     var p = {
       group: ROLE_GROUPS.indexOf(v.group) >= 0 ? v.group : roleGroup(positions),
       inPos: ph(v.inPos), outPos: ph(v.outPos),
-      traits: Array.isArray(v.traits) ? v.traits.map(function (t) { return str(t, 40); }).filter(Boolean).slice(0, 3) : [],
+      traits: Array.isArray(v.traits) ? capTraits(v.traits.map(function (t) { return str(t, 40); }).filter(Boolean)) : [],
       note: str(v.note, 1500), url: /^https?:\/\//i.test(url) ? url : ''
     };
     return p.inPos || p.outPos || p.traits.length ? p : null;
@@ -1926,7 +1942,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = N5;
       if (!x) return null;
       if (!x.role) return el('div', { class: 'rt-sec' }, el('div', { class: 'rt-label', text: label }), el('div', { class: 'rt-held', text: x.status === 'not_applicable' ? '対象外' : '判定保留' }));
       var sub = x.secondary ? el('div', { class: 'rt-sub' }, '＋ ' + x.secondary, N5.roleJa(N5.phaseGroup(pr, ph), ph, x.secondary) ? el('span', { class: 'rt-ja', text: '（' + N5.roleJa(N5.phaseGroup(pr, ph), ph, x.secondary) + '）' }) : null) : null;
-      return el('div', { class: 'rt-sec' }, el('div', { class: 'rt-label', text: label }), el('div', { class: 'rt-role', text: x.role }),
+      var cand = x.status === 'proxy_candidate';
+      return el('div', { class: 'rt-sec' }, el('div', { class: 'rt-label' }, label, cand ? el('span', { class: 'lg-cand', text: '暫定' }) : null),
+        el('div', { class: 'rt-role' + (cand ? ' cand' : ''), text: x.role }),
         N5.roleJa(N5.phaseGroup(pr, ph), ph, x.role) ? el('div', { class: 'rt-ja', text: N5.roleJa(N5.phaseGroup(pr, ph), ph, x.role) }) : null, sub);
     }
     var traits = pr.traits.length ? el('div', { class: 'rt-sec' }, el('div', { class: 'rt-label', text: 'TRAITS' }),

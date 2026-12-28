@@ -35,13 +35,14 @@ window.PLAYERS = [
       },
       "outPos": {
         "status": "confirmed",
-        "role": "Screening Midfielder",
+        "role": "Screening",
         "secondary": ""
       },
       "traits": [
-        "Chance Creator",
-        "Line Breaker",
-        "Ball Security"
+        "Final-Third Passer",
+        "Assist Provider",
+        "Last-Line Defender",
+        "Durability"
       ],
       "note": "中盤の底で味方からボールを引き取り、攻撃の速度と方向を決めるコントローラーだ。ボールを失いにくく、相手の守備ラインを越えるパスを90分あたり20.3本供給する。前線の選手を次の局面へ送り出すだけでなく、自らラストパスでシュートの機会まで作り出す。"
     }
@@ -73,19 +74,21 @@ window.PLAYERS = [
     "profile": {
       "group": "CB",
       "inPos": {
-        "status": "confirmed",
-        "role": "Ball-Carrying Centre-Back",
+        "status": "proxy_candidate",
+        "role": "Circulating",
         "secondary": ""
       },
       "outPos": {
-        "status": "confirmed",
-        "role": "Stopper",
+        "status": "proxy_candidate",
+        "role": "Box Defender",
         "secondary": ""
       },
       "traits": [
-        "Distribution Accuracy"
+        "Hard to Beat",
+        "Final-Third Passer",
+        "Ball Recovery"
       ],
-      "note": "左CBから相手の一列目を越え、空いた味方へ左足で届ける。守備では11月の地上戦11回で8勝。興味深いのは、彼が競り合う回数そのものだ。"
+      "note": "ScoutingStatsの選手ページ（300分以上の同ポジション）のパーセンタイルから出した暫定ロール。"
     }
   },
   {
@@ -115,19 +118,22 @@ window.PLAYERS = [
     "profile": {
       "group": "WG",
       "inPos": {
-        "status": "confirmed",
+        "status": "proxy_candidate",
         "role": "Ball-Carrying Winger",
-        "secondary": "Wide Playmaker"
+        "secondary": ""
       },
       "outPos": {
-        "status": "confirmed",
-        "role": "Outlet Winger",
+        "status": "proxy_candidate",
+        "role": "Pressing",
         "secondary": ""
       },
       "traits": [
-        "Aerial Dominance"
+        "Deadly Finisher",
+        "High Involvement",
+        "Final-Third Passer",
+        "Durability"
       ],
-      "note": ""
+      "note": "ScoutingStatsの選手ページ（300分以上の同ポジション）のパーセンタイルから出した暫定ロール。"
     }
   },
   {
@@ -157,20 +163,17 @@ window.PLAYERS = [
     "profile": {
       "group": "WG",
       "inPos": {
-        "status": "confirmed",
+        "status": "proxy_candidate",
         "role": "Ball-Carrying Winger",
         "secondary": ""
       },
       "outPos": {
-        "status": "confirmed",
-        "role": "Tracking Winger",
+        "status": "proxy_candidate",
+        "role": "Pressing",
         "secondary": ""
       },
-      "traits": [
-        "Dribbler",
-        "Tackling"
-      ],
-      "note": ""
+      "traits": [],
+      "note": "ScoutingStatsの選手ページ（300分以上の同ポジション）のパーセンタイルから出した暫定ロール。"
     }
   },
   {
@@ -226,17 +229,17 @@ window.PLAYERS = [
     "profile": {
       "group": "IH/AM",
       "inPos": {
-        "status": "confirmed",
-        "role": "Creator",
+        "status": "proxy_candidate",
+        "role": "Box Crasher",
         "secondary": ""
       },
       "outPos": {
-        "status": "confirmed",
-        "role": "Pressing Midfielder",
+        "status": "proxy_candidate",
+        "role": "Pressing",
         "secondary": ""
       },
       "traits": [],
-      "note": ""
+      "note": "ScoutingStatsの選手ページ（300分以上の同ポジション）のパーセンタイルから出した暫定ロール。"
     }
   },
   {
@@ -266,17 +269,21 @@ window.PLAYERS = [
     "profile": {
       "group": "WG",
       "inPos": {
-        "status": "confirmed",
+        "status": "proxy_candidate",
         "role": "Ball-Carrying Winger",
         "secondary": ""
       },
       "outPos": {
-        "status": "confirmed",
-        "role": "Tracking Winger",
+        "status": "proxy_candidate",
+        "role": "Screening",
         "secondary": ""
       },
-      "traits": [],
-      "note": ""
+      "traits": [
+        "Ball Recovery",
+        "Assist Provider",
+        "Durability"
+      ],
+      "note": "ScoutingStatsの選手ページ（300分以上の同ポジション）のパーセンタイルから出した暫定ロール。"
     }
   },
   {
@@ -306,17 +313,19 @@ window.PLAYERS = [
     "profile": {
       "group": "CF",
       "inPos": {
-        "status": "confirmed",
+        "status": "proxy_candidate",
         "role": "Finisher",
         "secondary": ""
       },
       "outPos": {
-        "status": "confirmed",
-        "role": "Pressing Forward",
+        "status": "proxy_candidate",
+        "role": "Screening",
         "secondary": ""
       },
-      "traits": [],
-      "note": ""
+      "traits": [
+        "Durability"
+      ],
+      "note": "ScoutingStatsの選手ページ（300分以上の同ポジション）のパーセンタイルから出した暫定ロール。"
     }
   },
   {
@@ -346,19 +355,22 @@ window.PLAYERS = [
     "accent": "purple",
     "createdAt": "2026-11-16T12:38:17.196Z",
     "profile": {
-      "group": "WB/SH",
+      "group": "CM",
       "inPos": {
-        "status": "confirmed",
-        "role": "Linking Wide Player",
+        "status": "proxy_candidate",
+        "role": "Box Crasher",
         "secondary": ""
       },
       "outPos": {
-        "status": "confirmed",
-        "role": "Tracking Wide Player",
+        "status": "proxy_candidate",
+        "role": "Ball Winner",
         "secondary": ""
       },
-      "traits": [],
-      "note": ""
+      "traits": [
+        "Deadly Finisher",
+        "Durability"
+      ],
+      "note": "ScoutingStatsの選手ページ（300分以上の同ポジション）のパーセンタイルから出した暫定ロール。"
     }
   },
   {
@@ -389,17 +401,17 @@ window.PLAYERS = [
     "profile": {
       "group": "WG",
       "inPos": {
-        "status": "confirmed",
-        "role": "Inside Forward",
+        "status": "proxy_candidate",
+        "role": "Traditional Winger",
         "secondary": ""
       },
       "outPos": {
-        "status": "confirmed",
-        "role": "Pressing Winger",
+        "status": "proxy_candidate",
+        "role": "Pressing",
         "secondary": ""
       },
       "traits": [],
-      "note": ""
+      "note": "ScoutingStatsの選手ページ（300分以上の同ポジション）のパーセンタイルから出した暫定ロール。"
     }
   },
   {
@@ -429,17 +441,22 @@ window.PLAYERS = [
     "profile": {
       "group": "WG",
       "inPos": {
-        "status": "confirmed",
+        "status": "proxy_candidate",
         "role": "Ball-Carrying Winger",
         "secondary": ""
       },
       "outPos": {
-        "status": "confirmed",
-        "role": "Outlet Winger",
+        "status": "proxy_candidate",
+        "role": "Pressing",
         "secondary": ""
       },
-      "traits": [],
-      "note": ""
+      "traits": [
+        "Chief Creator",
+        "Ground Duel Winner",
+        "High Involvement",
+        "Durability"
+      ],
+      "note": "ScoutingStatsの選手ページ（300分以上の同ポジション）のパーセンタイルから出した暫定ロール。"
     }
   },
   {
@@ -496,17 +513,22 @@ window.PLAYERS = [
     "profile": {
       "group": "IH/AM",
       "inPos": {
-        "status": "confirmed",
+        "status": "proxy_candidate",
         "role": "Box Crasher",
         "secondary": ""
       },
       "outPos": {
-        "status": "confirmed",
-        "role": "Pressing Midfielder",
-        "secondary": ""
+        "status": "proxy_candidate",
+        "role": "Screening",
+        "secondary": "Pressing"
       },
-      "traits": [],
-      "note": ""
+      "traits": [
+        "Goal Threat",
+        "Ball Recovery",
+        "Hard to Beat",
+        "Durability"
+      ],
+      "note": "ScoutingStatsの選手ページ（300分以上の同ポジション）のパーセンタイルから出した暫定ロール。"
     }
   },
   {
@@ -588,19 +610,23 @@ window.PLAYERS = [
     "accent": "red",
     "createdAt": "2026-11-16T12:42:30.837Z",
     "profile": {
-      "group": "CM",
+      "group": "DM",
       "inPos": {
-        "status": "confirmed",
-        "role": "Box Crasher",
+        "status": "proxy_candidate",
+        "role": "Recycler",
         "secondary": ""
       },
       "outPos": {
-        "status": "confirmed",
+        "status": "proxy_candidate",
         "role": "Ball Winner",
         "secondary": ""
       },
-      "traits": [],
-      "note": ""
+      "traits": [
+        "Deadly Finisher",
+        "Ball Recovery",
+        "Defensive Work Rate"
+      ],
+      "note": "ScoutingStatsの選手ページ（300分以上の同ポジション）のパーセンタイルから出した暫定ロール。"
     }
   },
   {
@@ -682,17 +708,20 @@ window.PLAYERS = [
     "profile": {
       "group": "IH/AM",
       "inPos": {
-        "status": "confirmed",
-        "role": "Orchestrator",
+        "status": "proxy_candidate",
+        "role": "Creator",
         "secondary": ""
       },
       "outPos": {
-        "status": "confirmed",
-        "role": "Screening Midfielder",
+        "status": "proxy_candidate",
+        "role": "Screening",
         "secondary": ""
       },
-      "traits": [],
-      "note": ""
+      "traits": [
+        "Chief Creator",
+        "Disciplined Defender"
+      ],
+      "note": "ScoutingStatsの選手ページ（300分以上の同ポジション）のパーセンタイルから出した暫定ロール。"
     }
   },
   {

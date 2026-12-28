@@ -46,7 +46,7 @@ def clean_profile(v):
         "group": str(v.get("group") or "")[:8],
         "inPos": phase(v.get("inPos")),
         "outPos": phase(v.get("outPos")),
-        "traits": [str(t)[:40] for t in (v.get("traits") or []) if isinstance(t, str) and t.strip()][:3],
+        "traits": [str(t)[:40] for t in (v.get("traits") or []) if isinstance(t, str) and t.strip()][:4],
         "note": str(v.get("note") or "")[:1500],
         "url": str(v.get("url") or "")[:500] if str(v.get("url") or "").startswith(("http://", "https://")) else "",
     }

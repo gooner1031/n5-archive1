@@ -17,9 +17,9 @@ N5 Scouting（@N5Scouting）の若手選手データベース。GitHub Pages で
 | `valueNow` / `valueNowM` | 最新の市場価値（任意）。入れると表示と並び替えがこの値になる |
 | `potential` | N5 独自の8段階評価 |
 | `postedAt` | N5 が紹介した日時 |
-| `profile` | 第2ポスト（📋 ROLE & TRAITS）の内容（任意）。`group`（ロール区分）、`inPos` / `outPos`（`status`・`role`・`secondary`）、`traits`（英字・最大3）、`note`（判定根拠）、`url` |
+| `profile` | 第2ポスト（📋 ROLE & TRAITS）の内容（任意）。`group`（ロール区分）、`inPos` / `outPos`（`status`・`role`・`secondary`）、`traits`（英字・最大3＋Durability）、`note`（判定根拠）、`url` |
 
-ロール名の辞書は `index.html` 内の `ROLES` / `TRAITS`（role_dictionary.json 2026-12-09 版）。英語の正式名を保存し、日本語は表示時に辞書から引きます。ロールが未確認の選手は `profile` を入れません（推定で埋めない）。
+ロール名の辞書は `index.html` 内の `ROLES` / `TRAITS`（判定ルールは `scripts/N5_RULES.md`）。英語の正式名を保存し、日本語は表示時に辞書から引きます。ロールが未確認の選手は `profile` を入れません（推定で埋めない）。
 
 ## 選手タイプ図鑑（league.js・league-view.js）
 「この選手はどんなタイプか」「同じタイプは誰か」が分かる画面です。26/27プレミアリーグ全20クラブの選手（今季・過去のスタッツつき）と、N5がXで紹介した選手（players.js）を、保持・非保持ロールと特性で並べます。入口は「探す」タブの一番上、ホーム、その他（`#premier`、選手ページは `#premier/<id>`）。
@@ -65,6 +65,21 @@ N5のタイプ分けJSON（`n5-big6-types-v1`）もそのまま取り込めま�
 | ライム（ボタン・現在のタブ・蛍光ペン `.hl`） | `#c6f432` |
 
 文字は Noto Sans JP（本文）と Barlow Condensed（名前・数字）の2種類。クラブカラーはカード上端や左端の細い線だけに使います。
+
+### ロールと特性の判定し直し
+ScoutingStats の数値から `scripts/N5_RULES.md` の基準で判定します（約10分。ネットワーク設定で scoutingstats.ai の許可が必要）。
+
+```
+python3 scripts/fetch_scoutingstats.py data.json    # robots.txt で許可されたデータだけを、間隔を空けて取得
+python3 scripts/judge.py data.json -o 判定.json       # players.js の紹介選手も書き換える
+python3 scripts/import_league.py 判定.json --replace
+```
+
+- プレミアの選手：ロールは同じポジション900分以上の中で順位化し、特性は選手ページのパーセンタイル（300分以上）を使います。
+- 今季900分未満：前季（900分以上）の一覧の数値で判定し、メモに書きます。一覧にない数値（パス関与率、ファイナルサードへのパス、ロングボール成功率など）が要る保持ロールは保留です。
+- 今季300分以上でロールが保留になる選手には、今季の数値（そろう指標だけ）から暫定ロールを付けます。アプリでは色を変えて「暫定」と出します。
+- プレミア以外の紹介選手：リーグ全体の数値が取れないため、選手ページのパーセンタイルから出した暫定ロールになります。
+- 回数が0の項目は、ページのパーセンタイルが高くても特性にしません。
 
 ## 掲示板（board.js・board-config.js・firestore.rules）
 ニックネームだけで誰でも書き込める掲示板です。種類は「語り合う」と「紹介リクエスト」。保存先は Firebase Firestore（無料の Spark プラン）。`board-config.js` の `firebase` が `null` のあいだは「準備中」の案内が出ます。

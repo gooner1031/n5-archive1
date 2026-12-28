@@ -131,6 +131,11 @@ def find_trait(name):
     return None
 
 
+def cap_traits(names):
+    """At most 3 traits, plus Durability."""
+    return [t for t in names if t != "Durability"][:3] + (["Durability"] if "Durability" in names else [])
+
+
 # ---------- league.js (read) / league-types.js (write) ----------
 def load_js(path, var):
     src = open(path, encoding="utf-8").read()
@@ -266,7 +271,8 @@ def import_json(path, clubs, find, elsewhere, club_ja, types, skipped, warnings,
             per_phase = r.get("role_basis_seasons") if isinstance(r.get("role_basis_seasons"), dict) else {}
             basis = per_phase.get("in" if ph == "inPos" else "out") if per_phase else r.get("role_basis_season")
             last_season = str(basis or "") not in ("", str(data.get("season") or "2026/27"))
-            if formal and last_season:
+            provisional = ph[:-3] in (r.get("provisional") or [])
+            if formal and (last_season or provisional):
                 a = {}
                 name, status = formal if isinstance(formal, str) else formal.get("english"), "proxy_candidate"
             elif formal:
@@ -287,7 +293,9 @@ def import_json(path, clubs, find, elsewhere, club_ja, types, skipped, warnings,
                 warnings.append("%s：辞書にないロール「%s」（そのまま入れました）" % (who, name))
             elif group and f["group"] != group:
                 warnings.append("%s：%s は %s のロールではありません（%s）" % (who, f["english"], group, f["group"]))
-            return {"status": status, "role": f["english"] if f else name, "secondary": ""}
+            second = r.get(formal_key + "2")
+            f2 = find_role(group, ph, second) if second else None
+            return {"status": status, "role": f["english"] if f else name, "secondary": f2["english"] if f2 else (second or "")}
 
         in_pos = phase("inPos", "in_role", "in_possession_assigned", "in_candidate", "in_status")
         out_pos = phase("outPos", "out_role", "out_of_possession_assigned", "out_candidate", "out_status")
@@ -303,16 +311,18 @@ def import_json(path, clubs, find, elsewhere, club_ja, types, skipped, warnings,
                     warnings.append("%s：辞書にない特性「%s」（そのまま入れました）" % (who, nm))
                 if (c or nm) not in out:
                     out.append(c or nm)
-            return out[:3]
+            return cap_traits(out)
         traits = trait_names(r.get("traits"))
         if str(r.get("role_basis_season") or "") not in ("", "2026/27") and traits:
             r = dict(r, assigned_traits=r.get("traits"), traits=[])
             traits = []
+        if r.get("out_not_applicable"):
+            out_pos = {"status": "not_applicable", "role": "", "secondary": ""}
         # No role at all for a phase = not enough play to judge it: keep it held rather than "not registered".
         held = {"status": "insufficient_data", "role": "", "secondary": ""}
         if group and (in_pos or out_pos or r.get("trait_assignment_reason")):
             in_pos, out_pos = in_pos or dict(held), out_pos or dict(held)
-        cands = [t for t in trait_names(r.get("assigned_traits") or r.get("trait_candidates")) if t not in traits][:3 - len(traits)]
+        cands = [t for t in trait_names(r.get("assigned_traits") or r.get("trait_candidates")) if t not in traits][:max(3 - len(traits), 0)]
         profile = {"group": group, "inPos": in_pos, "outPos": out_pos, "traits": traits, "note": basis_note(r.get("role_basis_annotation"))}
         entry = {"en": player["en"], "club": club, "ja": "", "positions": positions,
                  "profile": profile if (in_pos or out_pos or traits) else None}
