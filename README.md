@@ -17,9 +17,9 @@ N5 Scouting（@N5Scouting）の若手選手データベース。GitHub Pages で
 | `valueNow` / `valueNowM` | 最新の市場価値（任意）。入れると表示と並び替えがこの値になる |
 | `potential` | N5 独自の8段階評価 |
 | `postedAt` | N5 が紹介した日時 |
-| `profile` | 第2ポスト（📋 ROLE & TRAITS）の内容（任意）。`group`（ロール区分）、`inPos` / `outPos`（`status`・`role`・`secondary`）、`traits`（英字・最大3）、`note`（判定根拠）、`url` |
+| `profile` | 第2ポスト（📋 ROLE & TRAITS）の内容（任意）。`group`（ロール区分）、`inPos` / `outPos`（`status`・`role`・`secondary`）、`traits`（英字・最大3＋Durability）、`note`（判定根拠）、`url` |
 
-ロール名の辞書は `index.html` 内の `ROLES` / `TRAITS`（role_dictionary.json 2026-12-09 版）。英語の正式名を保存し、日本語は表示時に辞書から引きます。ロールが未確認の選手は `profile` を入れません（推定で埋めない）。
+ロール名の辞書は `index.html` 内の `ROLES` / `TRAITS`（判定ルールは `scripts/N5_RULES.md`）。英語の正式名を保存し、日本語は表示時に辞書から引きます。ロールが未確認の選手は `profile` を入れません（推定で埋めない）。
 
 ## 選手タイプ図鑑（league.js・league-view.js）
 「この選手はどんなタイプか」「同じタイプは誰か」が分かる画面です。26/27プレミアリーグ全20クラブの選手（今季・過去のスタッツつき）と、N5がXで紹介した選手（players.js）を、保持・非保持ロールと特性で並べます。入口は「探す」タブの一番上、ホーム、その他（`#premier`、選手ページは `#premier/<id>`）。
@@ -65,6 +65,16 @@ N5のタイプ分けJSON（`n5-big6-types-v1`）もそのまま取り込めま�
 | ライム（ボタン・現在のタブ・蛍光ペン `.hl`） | `#c6f432` |
 
 文字は Noto Sans JP（本文）と Barlow Condensed（名前・数字）の2種類。クラブカラーはカード上端や左端の細い線だけに使います。
+
+### ロールと特性の判定し直し
+ScoutingStats の数値（`n5-big6-types-v1` の `raw`）から `scripts/N5_RULES.md` の基準で判定します。
+
+```
+python3 scripts/judge.py ScoutingStatsのデータ.json -o 判定.json
+python3 scripts/import_league.py 判定.json --replace
+```
+
+検索一覧にない数値（Challenges won、Ball recoveries、Offsides provoked、Last-man tackles、High claims、Saves inside the box）を使う特性は付きません。
 
 ## 掲示板（board.js・board-config.js・firestore.rules）
 ニックネームだけで誰でも書き込める掲示板です。種類は「語り合う」と「紹介リクエスト」。保存先は Firebase Firestore（無料の Spark プラン）。`board-config.js` の `firebase` が `null` のあいだは「準備中」の案内が出ます。

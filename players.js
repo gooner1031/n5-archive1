@@ -35,13 +35,14 @@ window.PLAYERS = [
       },
       "outPos": {
         "status": "confirmed",
-        "role": "Screening Midfielder",
+        "role": "Screening",
         "secondary": ""
       },
       "traits": [
-        "Chance Creator",
-        "Line Breaker",
-        "Ball Security"
+        "Chief Creator",
+        "Final-Third Passer",
+        "Last-Line Defender",
+        "Durability"
       ],
       "note": "中盤の底で味方からボールを引き取り、攻撃の速度と方向を決めるコントローラーだ。ボールを失いにくく、相手の守備ラインを越えるパスを90分あたり20.3本供給する。前線の選手を次の局面へ送り出すだけでなく、自らラストパスでシュートの機会まで作り出す。"
     }
