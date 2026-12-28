@@ -178,15 +178,19 @@
   /* ---------- list ---------- */
   function typeLine(p) {
     var pr = p.profile; if (!pr) return null;
-    var parts = [], cand = false;
+    var parts = [];
     ['inPos', 'outPos'].forEach(function (ph) {
       var x = pr[ph]; if (!x || !x.role) return;
       var jr = N5.roleJa(N5.phaseGroup(pr, ph), ph, x.role) || x.role, fg = N5.phaseGroup(pr, ph);
-      parts.push(fg && fg !== p.group ? (GROUP_JA[fg] || fg) + 'の' + jr : jr);
-      if (x.status === 'proxy_candidate') cand = true;
+      if (fg && fg !== p.group) jr = (GROUP_JA[fg] || fg) + 'の' + jr;
+      if (parts.length) parts.push(' ／ ');
+      parts.push(x.status === 'proxy_candidate' ? el('span', { class: 'prov', text: jr }) : jr);
     });
     if (!parts.length) return null;
-    return el('span', { class: 'lg-type' + (cand ? ' cand' : '') }, parts.join(' ／ '), cand ? el('i', { text: '候補' }) : null);
+    var cand = ['inPos', 'outPos'].some(function (ph) { return pr[ph] && pr[ph].role && pr[ph].status === 'proxy_candidate'; });
+    var line = el('span', { class: 'lg-type' }, parts);
+    if (cand) line.appendChild(el('i', { text: '暫定' }));
+    return line;
   }
   function n5pill() { return el('span', { class: 'lg-n5', title: 'N5がXで紹介した選手', text: 'N5紹介' }); }
   function row(p, rank) {
@@ -377,18 +381,18 @@
       var pg = N5.phaseGroup(pr, ph), ja = N5.roleJa(pg, ph, x.role), ja2 = x.secondary ? N5.roleJa(pg, ph, x.secondary) : '';
       var cand = x.status === 'proxy_candidate';
       return el('div', { class: 'rt-sec' }, el('div', { class: 'rt-label' }, label,
-          cand ? el('span', { class: 'lg-cand', text: '候補' + (p.conf[ph] ? '・信頼度 ' + p.conf[ph] : '') }) : null),
+          cand ? el('span', { class: 'lg-cand', text: '暫定' + (p.conf[ph] ? '・信頼度 ' + p.conf[ph] : '') }) : null),
         el('div', { class: 'rt-role' + (cand ? ' cand' : '') }, el('a', { class: 'lg-gl', href: glRole(pg, ph, x.role), text: x.role })),
         ja ? el('div', { class: 'rt-ja', text: ja }) : null,
         x.secondary ? el('div', { class: 'rt-sub' }, '＋ ', el('a', { class: 'lg-gl', href: glRole(pg, ph, x.secondary), text: x.secondary }), ja2 ? el('span', { class: 'rt-ja', text: '（' + ja2 + '）' }) : null) : null);
     }
     return el('section', { class: 'lg-box' }, head,
       el('div', { class: 'rt' }, phase('IN POSSESSION', pr.inPos, 'inPos'), phase('OUT OF POSSESSION', pr.outPos, 'outPos'),
-        pr.traits.length || p.traitCand.length ? el('div', { class: 'rt-sec' }, el('div', { class: 'rt-label' }, 'TRAITS', !pr.traits.length ? el('span', { class: 'lg-cand', text: '候補' }) : null),
+        pr.traits.length || p.traitCand.length ? el('div', { class: 'rt-sec' }, el('div', { class: 'rt-label' }, 'TRAITS', !pr.traits.length ? el('span', { class: 'lg-cand', text: '暫定' }) : null),
           el('div', { class: 'tags' }, pr.traits.map(function (t) { return el('a', { class: 'tag lg-gl' + (N5.findTrait(t) ? '' : ' unk'), href: glTrait(t), text: t }); })
-            .concat(p.traitCand.map(function (t) { return el('a', { class: 'tag lg-tag-cand lg-gl', href: glTrait(t), title: '候補', text: t }); })))) : null,
+            .concat(p.traitCand.map(function (t) { return el('a', { class: 'tag lg-tag-cand lg-gl', href: glTrait(t), title: '暫定', text: t }); })))) : null,
         pr.note ? el('p', { class: 'rt-note', text: pr.note }) : null),
-      hasCand(p) ? el('p', { class: 'lg-fine', text: '「候補」はスタッツからの暫定的な判定です。信頼度は判定の確かさの目安です。' + (p.typeAsof ? '（' + fmtDate(p.typeAsof) + '時点）' : '') }) : null);
+      hasCand(p) ? el('p', { class: 'lg-fine', text: '色の違う「暫定」のロールは、判定の条件（900分以上など）を満たさない数値から出した仮のものです。' + (p.typeAsof ? '（' + fmtDate(p.typeAsof) + '時点）' : '') }) : null);
   }
   function hasCand(p) {
     var pr = p.profile || {};

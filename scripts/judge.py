@@ -147,6 +147,8 @@ def mean(xs):
 
 
 class Cohort:
+    lenient = False  # provisional roles: average the numbers there are
+
     def __init__(self, players, group, minimum):
         groups = DATA_COHORT.get(group, (group,))
         self.rows = [p for p in players if p["group"] in groups and p["mins"] >= minimum]
@@ -174,7 +176,7 @@ class Cohort:
         for k in keys:
             rate = bool(min_n) and k == "drib_pct"
             v = self.p(player, k, min_n=min_n if rate else None)
-            if v is None and not rate:
+            if v is None and not rate and not self.lenient:
                 return None
             got.append(v)
         return mean(got)
@@ -242,10 +244,12 @@ def pick(scores):
     return got[0], second
 
 
-def judge_roles(players, player, page_only=False):
-    """[main, second] for each phase. page_only: rank by the page percentiles (no league to compare with)."""
+def judge_roles(players, player, page_only=False, lenient=False):
+    """[main, second] for each phase. page_only: rank by the page percentiles (no league to compare with).
+    lenient: for provisional roles, rank with the numbers there are."""
     group = player["group"]
     c = PageCohort() if page_only else Cohort(players, group, ROLE_MIN)
+    c.lenient = lenient
     if group == "GK":
         share = None if page_only else c.p(player, "lgb_share")
         if share is None:
@@ -260,12 +264,12 @@ def judge_roles(players, player, page_only=False):
     axes = [s for name, s in scores if name != "Holding"]
     if axes and all(s is not None and s >= 70 for s in axes):
         ins = [("Complete", mean(axes)), None]
-    elif any(s is None for s in axes):
+    elif not lenient and any(s is None for s in axes):
         ins = None  # an axis cannot be computed, so which one is highest is unknown
     else:
         ins = list(pick(scores))
     out_scores = [(name, c.score(player, keys)) for name, keys in ROLE_OUT[group]]
-    outs = None if any(s is None for _, s in out_scores) else list(pick(out_scores))
+    outs = None if not lenient and any(s is None for _, s in out_scores) else list(pick(out_scores))
     return ins, outs
 
 
@@ -436,6 +440,24 @@ class Roster:
         return best[0][1]
 
 
+def add_provisional(keep, players, cur, page_only=False):
+    """300+ minutes this season and a role still held: give it from this season's numbers, marked provisional."""
+    if not cur or cur["mins"] < TRAIT_MIN:
+        return
+    want = ["in"] if cur["group"] == "GK" else ["in", "out"]
+    want = [k for k in want if not keep.get(k + "_role")]
+    if not want:
+        return
+    got = dict(zip(("in", "out"), judge_roles(players, cur, page_only, lenient=True)))
+    for key in want:
+        roles = got[key]
+        if roles and roles[0]:
+            keep[key + "_role"] = roles[0][0]
+            if roles[1]:
+                keep[key + "_role2"] = roles[1][0]
+            keep.setdefault("provisional", []).append(key)
+
+
 def judge(data):
     current, last_rows, pages = data["current"], data["last"], data["pages"]
     extra = {str(v): k for k, v in data["extra"].items()}
@@ -475,6 +497,7 @@ def judge(data):
             if cur and cur["mins"] >= ROLE_MIN:
                 roles_into(keep, *judge_roles(None, cur, page_only=True))
                 keep["traits"] = shown(judge_traits(None, cur))
+            add_provisional(keep, None, cur, page_only=True)
             results[extra[pid]] = keep
             continue
         if cur and cur["mins"] >= ROLE_MIN:
@@ -487,12 +510,19 @@ def judge(data):
             prev = dict(prev, group=group)
             roles_into(keep, *judge_roles(league_last, prev))
             keep["traits"] = shown(judge_traits(league_last, prev))
-            label = "2025/26シーズン（900分以上）の数値で判定"
-            if group != "GK" and not keep.get("in_role"):
-                label += "。保持ロールは前季の数値がそろわないため保留"
-            keep["role_basis_annotation"] = {"status": "previous", "label": label}
         else:
             keep["trait_assignment_reason"] = "900分未満"
+        add_provisional(keep, league_now, cur)
+        notes = []
+        if keep.get("basis") == "last":
+            label = "特性と確定ロール" if keep.get("provisional") else "判定"
+            notes.append(label + "は2025/26シーズン（900分以上）の数値")
+            if group != "GK" and not keep.get("in_role"):
+                notes.append("保持ロールは前季の数値がそろわないため保留")
+        if keep.get("provisional"):
+            notes.append("暫定ロールは今季（300分以上）の数値から")
+        if notes:
+            keep["role_basis_annotation"] = {"status": "previous", "label": "。".join(notes)}
         if group == "GK":
             keep["out_not_applicable"] = True
         out.append(keep)
@@ -522,14 +552,14 @@ def apply_to_players(results, types):
             role = r.get(key + "_role")
             if not role:
                 return {"status": "insufficient_data", "role": "", "secondary": ""}
-            return {"status": "proxy_candidate" if cand else "confirmed", "role": role, "secondary": r.get(key + "_role2", "")}
+            return {"status": "proxy_candidate" if cand or key in r.get("provisional", []) else "confirmed", "role": role, "secondary": r.get(key + "_role2", "")}
 
         new = {"group": "WB/SH" if r["position_group"] in ("WB", "SH") else r["position_group"],
                "inPos": phase("in"), "outPos": phase("out"), "traits": r.get("traits") or []}
         if not r.get("in_role") and not r.get("out_role"):
-            note = "今季900分未満（%d分）のため判定を保留。" % r["minutes"]
+            note = "今季300分未満（%d分）のため判定を保留。" % r["minutes"]
         elif cand:
-            note = "ScoutingStatsの選手ページ（300分以上の同ポジション）のパーセンタイルから出した候補。"
+            note = "ScoutingStatsの選手ページ（300分以上の同ポジション）のパーセンタイルから出した暫定ロール。"
         elif r.get("basis") == "last":
             note = "2025/26シーズン（900分以上）の数値で判定。"
         else:

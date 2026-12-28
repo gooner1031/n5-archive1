@@ -88,7 +88,7 @@ window.PLAYERS = [
         "Final-Third Passer",
         "Ball Recovery"
       ],
-      "note": "ScoutingStatsの選手ページ（300分以上の同ポジション）のパーセンタイルから出した候補。"
+      "note": "ScoutingStatsの選手ページ（300分以上の同ポジション）のパーセンタイルから出した暫定ロール。"
     }
   },
   {
@@ -133,7 +133,7 @@ window.PLAYERS = [
         "Final-Third Passer",
         "Durability"
       ],
-      "note": "ScoutingStatsの選手ページ（300分以上の同ポジション）のパーセンタイルから出した候補。"
+      "note": "ScoutingStatsの選手ページ（300分以上の同ポジション）のパーセンタイルから出した暫定ロール。"
     }
   },
   {
@@ -163,17 +163,17 @@ window.PLAYERS = [
     "profile": {
       "group": "WG",
       "inPos": {
-        "status": "insufficient_data",
-        "role": "",
+        "status": "proxy_candidate",
+        "role": "Ball-Carrying Winger",
         "secondary": ""
       },
       "outPos": {
-        "status": "insufficient_data",
-        "role": "",
+        "status": "proxy_candidate",
+        "role": "Pressing",
         "secondary": ""
       },
       "traits": [],
-      "note": "今季900分未満（372分）のため判定を保留。"
+      "note": "ScoutingStatsの選手ページ（300分以上の同ポジション）のパーセンタイルから出した暫定ロール。"
     }
   },
   {
@@ -229,17 +229,17 @@ window.PLAYERS = [
     "profile": {
       "group": "IH/AM",
       "inPos": {
-        "status": "insufficient_data",
-        "role": "",
+        "status": "proxy_candidate",
+        "role": "Box Crasher",
         "secondary": ""
       },
       "outPos": {
-        "status": "insufficient_data",
-        "role": "",
+        "status": "proxy_candidate",
+        "role": "Pressing",
         "secondary": ""
       },
       "traits": [],
-      "note": "今季900分未満（851分）のため判定を保留。"
+      "note": "ScoutingStatsの選手ページ（300分以上の同ポジション）のパーセンタイルから出した暫定ロール。"
     }
   },
   {
@@ -283,7 +283,7 @@ window.PLAYERS = [
         "Assist Provider",
         "Durability"
       ],
-      "note": "ScoutingStatsの選手ページ（300分以上の同ポジション）のパーセンタイルから出した候補。"
+      "note": "ScoutingStatsの選手ページ（300分以上の同ポジション）のパーセンタイルから出した暫定ロール。"
     }
   },
   {
@@ -313,8 +313,8 @@ window.PLAYERS = [
     "profile": {
       "group": "CF",
       "inPos": {
-        "status": "insufficient_data",
-        "role": "",
+        "status": "proxy_candidate",
+        "role": "Finisher",
         "secondary": ""
       },
       "outPos": {
@@ -325,7 +325,7 @@ window.PLAYERS = [
       "traits": [
         "Durability"
       ],
-      "note": "ScoutingStatsの選手ページ（300分以上の同ポジション）のパーセンタイルから出した候補。"
+      "note": "ScoutingStatsの選手ページ（300分以上の同ポジション）のパーセンタイルから出した暫定ロール。"
     }
   },
   {
@@ -370,7 +370,7 @@ window.PLAYERS = [
         "Deadly Finisher",
         "Durability"
       ],
-      "note": "ScoutingStatsの選手ページ（300分以上の同ポジション）のパーセンタイルから出した候補。"
+      "note": "ScoutingStatsの選手ページ（300分以上の同ポジション）のパーセンタイルから出した暫定ロール。"
     }
   },
   {
@@ -401,17 +401,17 @@ window.PLAYERS = [
     "profile": {
       "group": "WG",
       "inPos": {
-        "status": "insufficient_data",
-        "role": "",
+        "status": "proxy_candidate",
+        "role": "Traditional Winger",
         "secondary": ""
       },
       "outPos": {
-        "status": "insufficient_data",
-        "role": "",
+        "status": "proxy_candidate",
+        "role": "Pressing",
         "secondary": ""
       },
       "traits": [],
-      "note": "今季900分未満（769分）のため判定を保留。"
+      "note": "ScoutingStatsの選手ページ（300分以上の同ポジション）のパーセンタイルから出した暫定ロール。"
     }
   },
   {
@@ -456,7 +456,7 @@ window.PLAYERS = [
         "High Involvement",
         "Durability"
       ],
-      "note": "ScoutingStatsの選手ページ（300分以上の同ポジション）のパーセンタイルから出した候補。"
+      "note": "ScoutingStatsの選手ページ（300分以上の同ポジション）のパーセンタイルから出した暫定ロール。"
     }
   },
   {
@@ -528,7 +528,7 @@ window.PLAYERS = [
         "Hard to Beat",
         "Durability"
       ],
-      "note": "ScoutingStatsの選手ページ（300分以上の同ポジション）のパーセンタイルから出した候補。"
+      "note": "ScoutingStatsの選手ページ（300分以上の同ポジション）のパーセンタイルから出した暫定ロール。"
     }
   },
   {
@@ -626,7 +626,7 @@ window.PLAYERS = [
         "Ball Recovery",
         "Defensive Work Rate"
       ],
-      "note": "ScoutingStatsの選手ページ（300分以上の同ポジション）のパーセンタイルから出した候補。"
+      "note": "ScoutingStatsの選手ページ（300分以上の同ポジション）のパーセンタイルから出した暫定ロール。"
     }
   },
   {
@@ -708,8 +708,8 @@ window.PLAYERS = [
     "profile": {
       "group": "IH/AM",
       "inPos": {
-        "status": "insufficient_data",
-        "role": "",
+        "status": "proxy_candidate",
+        "role": "Creator",
         "secondary": ""
       },
       "outPos": {
@@ -721,7 +721,7 @@ window.PLAYERS = [
         "Chief Creator",
         "Disciplined Defender"
       ],
-      "note": "ScoutingStatsの選手ページ（300分以上の同ポジション）のパーセンタイルから出した候補。"
+      "note": "ScoutingStatsの選手ページ（300分以上の同ポジション）のパーセンタイルから出した暫定ロール。"
     }
   },
   {

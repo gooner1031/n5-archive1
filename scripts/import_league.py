@@ -271,7 +271,8 @@ def import_json(path, clubs, find, elsewhere, club_ja, types, skipped, warnings,
             per_phase = r.get("role_basis_seasons") if isinstance(r.get("role_basis_seasons"), dict) else {}
             basis = per_phase.get("in" if ph == "inPos" else "out") if per_phase else r.get("role_basis_season")
             last_season = str(basis or "") not in ("", str(data.get("season") or "2026/27"))
-            if formal and last_season:
+            provisional = ph[:-3] in (r.get("provisional") or [])
+            if formal and (last_season or provisional):
                 a = {}
                 name, status = formal if isinstance(formal, str) else formal.get("english"), "proxy_candidate"
             elif formal:
